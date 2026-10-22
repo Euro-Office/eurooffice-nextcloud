@@ -11,3 +11,7 @@
 # so tracking them just churns on every dependency bump. The hand-written
 # stylesheets in css/ are not affected.
 /css/eurooffice-*.css
+
+# Playwright
+/playwright-report
+/test-results
