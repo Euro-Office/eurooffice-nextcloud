@@ -18,3 +18,5 @@
 /vendor-bin/
 /tests/
 /phpunit.xml
+/playwright/
+/playwright.config.mjs
