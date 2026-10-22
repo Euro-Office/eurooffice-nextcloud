@@ -623,8 +623,8 @@ import { loadState } from '@nextcloud/initial-state'
 					// only controls the default click behaviour, not menu availability.
 					if (config.def && !config.defViewer) return false
 
-					// defViewer formats require write access — the action opens the full editor
-					const required = config.defViewer ? Permission.UPDATE : Permission.READ
+					// defViewer formats need content write access (W), the action opens the full editor
+					const required = config.defViewer ? Permission.WRITE : Permission.READ
 					if (required !== (files[0].permissions & required)) { return false }
 
 					return true
