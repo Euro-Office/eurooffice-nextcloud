@@ -185,12 +185,17 @@ import { loadState } from '@nextcloud/initial-state'
 			if (winEditor !== document && OCA.Eurooffice.setting.enableSharing
 				&& !OCA.Eurooffice.Desktop && !isPublicShare()) {
 				// Same target as the sharing branch below, but in the window opened beforehand.
-				window.OCP?.Files?.Router?.goToRoute(
+				// The route change is asynchronous, so read the URL once it has been applied.
+				Promise.resolve(window.OCP?.Files?.Router?.goToRoute(
 					null, // use default route
 					{ view: 'files', fileid: fileId },
 					{ ...OCP.Files.Router.query, openfile: 'true', enableSharing: 'true' },
-				)
-				url = window.location.href
+				)).catch(() => {}).then(() => {
+					const filesUrl = window.location.href
+					OCA.Eurooffice.SetDefaultUrl()
+					winEditor.location.href = filesUrl
+				})
+				return
 			}
 			OCA.Eurooffice.SetDefaultUrl()
 			winEditor.location.href = url
