@@ -74,7 +74,11 @@ import axios from '@nextcloud/axios'
 				const config = response.data
 				if (config) {
 					OCA.Eurooffice.device = config.type
-					OCA.Eurooffice.folderLink = config._folder_link || OC.generateUrl('/apps/files')
+					// A single-file public share has no folder link; return to the share page then.
+					OCA.Eurooffice.folderLink = config._folder_link
+						|| (OCA.Eurooffice.shareToken
+							? OC.generateUrl('/s/{shareToken}', { shareToken: OCA.Eurooffice.shareToken })
+							: OC.generateUrl('/apps/files'))
 					if (OCA.Eurooffice.device === 'mobile') {
 						OCA.Eurooffice.resizeEvents()
 					}
