@@ -49,7 +49,29 @@ class AppConfigTest extends TestCase {
         $this->assertSame($expected, $this->createAppConfig($storedDefFormats)->formatsSetting()["pdf"]["def"]);
     }
 
-    private function createAppConfig(string $storedDefFormats): AppConfig {
+    public static function savePdfDefaultProvider(): array {
+        return [
+            "unchanged computed off is not stored" => ["", true, ["docx" => true, "pdf" => false], '{"docx":true}'],
+            "unchanged computed on is not stored" => ["", false, ["docx" => true, "pdf" => true], '{"docx":true}'],
+            "changed from computed off is stored" => ["", true, ["docx" => true, "pdf" => true], '{"docx":true,"pdf":true}'],
+            "changed from computed on is stored" => ["", false, ["docx" => true, "pdf" => false], '{"docx":true,"pdf":false}'],
+            "explicit choice stays stored" => ['{"pdf":false}', true, ["docx" => true, "pdf" => false], '{"docx":true,"pdf":false}'],
+        ];
+    }
+
+    #[DataProvider("savePdfDefaultProvider")]
+    public function testSaveKeepsPdfDefaultUnsetUntilChanged(string $storedDefFormats, bool $pdfViewerEnabled, array $submitted, string $expectedStored): void {
+        $appManager = $this->createMock(IAppManager::class);
+        $appManager->method("isEnabledForUser")->with("files_pdfviewer")->willReturn($pdfViewerEnabled);
+        $this->overwriteService(IAppManager::class, $appManager);
+
+        $appConfig = $this->createAppConfig($storedDefFormats, $iAppConfig);
+        $iAppConfig->expects($this->once())->method("setValueString")->with("eurooffice", "defFormats", $expectedStored);
+
+        $appConfig->setDefaultFormats($submitted);
+    }
+
+    private function createAppConfig(string $storedDefFormats, ?IAppConfig &$appConfig = null): AppConfig {
         $appConfig = $this->createMock(IAppConfig::class);
         $appConfig->method("getValueString")->willReturnCallback(
             static fn (string $app, string $key, string $default = "") => $key === "defFormats" ? $storedDefFormats : $default
