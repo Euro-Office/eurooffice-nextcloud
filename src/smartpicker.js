@@ -114,7 +114,12 @@ export function listProviders() {
 	}
 }
 
-/** Guards against a second picker while one is open. */
+/**
+ * Guards against a second picker while one is open. Only the picker flow holds
+ * it: the Assistant guards itself (isAssistantDialogOpen), and its promise never
+ * settles when one of our action buttons closes the dialog, so holding the flag
+ * across it would leave it set until the page reloads.
+ */
 let busy = false
 
 /**
@@ -128,16 +133,17 @@ let busy = false
  * @return {Promise<void>}
  */
 export async function handleSmartPickerRequest({ selectedText, source, providerId, target }) {
+	if (source === 'contextmenu') {
+		await openAssistant(selectedText, target.isInsideViewer(), target)
+		return
+	}
 	if (busy) {
+		// Tell the editor the request was dropped, so its "/" menu does not wait.
+		target.cancel()
 		return
 	}
 	busy = true
 	try {
-		if (source === 'contextmenu') {
-			await openAssistant(selectedText, target.isInsideViewer(), target)
-			return
-		}
-
 		if (typeof getLinkWithPicker !== 'function') {
 			console.error('[EO picker] getLinkWithPicker is unavailable; @nextcloud/vue is too old')
 			return
