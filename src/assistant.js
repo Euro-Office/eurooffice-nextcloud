@@ -129,23 +129,41 @@ export function markdownToHtml(md) {
  * @return {string} HTML fragment
  */
 function inline(text) {
-	// The code-span placeholder below is a private-use code point. Drop any that
-	// the model emitted itself, so it can never collide with a placeholder.
-	let s = esc(String(text).replace(/\uE000/g, ''))
+	// The placeholders below are private-use code points. Drop any that the model
+	// emitted itself, so they can never collide with a placeholder.
+	let s = esc(String(text).replace(/[\uE000\uE001]/g, ''))
 	// Code spans first so their contents are not further transformed.
 	const codes = []
 	s = s.replace(/`([^`]+)`/g, (_m, code) => {
 		codes.push(code)
 		return '\uE000' + (codes.length - 1) + '\uE000'
 	})
-	s = s.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
-	s = s.replace(/__([^_]+)__/g, '<b>$1</b>')
-	s = s.replace(/(^|[^*])\*([^*]+)\*/g, '$1<i>$2</i>')
-	// Underscore emphasis only at word boundaries, as in Markdown itself, so
-	// identifiers such as file_name_value keep their underscores.
-	s = s.replace(/(^|[^\w])_([^_]+)_(?!\w)/g, '$1<i>$2</i>')
-	// Only http(s) links; the URL is already escaped, so quotes cannot break out.
-	s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2">$1</a>')
+	// Then links, so emphasis cannot reach into a URL ("/_foo_" or "a*b*c").
+	// Only http(s); the URL is already escaped, so quotes cannot break out. The
+	// link text is bounded so a long run of "[" cannot make the match quadratic.
+	const links = []
+	s = s.replace(/\[([^\][]{1,500})\]\((https?:\/\/[^)\s]+)\)/g, (_m, label, url) => {
+		links.push('<a href="' + url + '">' + emphasis(label) + '</a>')
+		return '\uE001' + (links.length - 1) + '\uE001'
+	})
+	s = emphasis(s)
+	s = s.replace(/\uE001(\d+)\uE001/g, (_m, i) => links[Number(i)])
 	s = s.replace(/\uE000(\d+)\uE000/g, (_m, i) => '<code>' + codes[Number(i)] + '</code>')
+	return s
+}
+
+/**
+ * Bold and italic. As in Markdown, the text right inside the markers must not
+ * start or end with a space, so "2 * 3 * 4" stays as it is, and underscores
+ * only count at word boundaries, so file_name_value and a__b__c keep them.
+ *
+ * @param {string} s already-escaped text
+ * @return {string} HTML fragment
+ */
+function emphasis(s) {
+	s = s.replace(/\*\*([^*\s](?:[^*]*[^*\s])?)\*\*/g, '<b>$1</b>')
+	s = s.replace(/(^|[^\w])__([^_\s](?:[^_]*[^_\s])?)__(?!\w)/g, '$1<b>$2</b>')
+	s = s.replace(/(^|[^*])\*([^*\s](?:[^*]*[^*\s])?)\*/g, '$1<i>$2</i>')
+	s = s.replace(/(^|[^\w])_([^_\s](?:[^_]*[^_\s])?)_(?!\w)/g, '$1<i>$2</i>')
 	return s
 }
