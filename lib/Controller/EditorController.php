@@ -1349,7 +1349,9 @@ class EditorController extends Controller {
         // so it has to be able to answer for itself. Relying on the surrounding page
         // to publish providers only works when there *is* one, which is not true when
         // this URL is opened directly.
-        if ($isLoggedIn) {
+        // Not on a share link: editor.js hides the picker whenever there is a
+        // share token, so the providers' scripts would load for nothing.
+        if ($isLoggedIn && empty($shareToken)) {
             $this->eventDispatcher->dispatchTyped(new RenderReferenceEvent());
         }
 

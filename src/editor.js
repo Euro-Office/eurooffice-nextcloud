@@ -172,10 +172,14 @@ import { createUserActivityHandler } from './userActivity.js'
 							if (typeof OCA.Eurooffice.docEditor.setAssistantAvailable === 'function') {
 								OCA.Eurooffice.docEditor.setAssistantAvailable(assistantAvailable)
 							}
-							// Give the editor the providers for its "/" menu. In-frame the
-							// parent pushes its list too; both pages dispatch
-							// RenderReferenceEvent for logged-in users, so either list works.
-							OCA.Eurooffice.pushSmartPickerProviders('app-ready', hasUser)
+							// Give the editor the providers for its "/" menu. Embedded in
+							// another page, the outer page serves every picker request
+							// (see onRequestSmartPicker), so only its list can be opened and
+							// listener.js pushes it on onDocumentReady. Push this page's own
+							// list only when it is the top-level page.
+							if (!(OCA.Eurooffice.inframe && window.parent !== window)) {
+								OCA.Eurooffice.pushSmartPickerProviders('app-ready', hasUser)
+							}
 						}
 
 						if ((OCA.Eurooffice.inframe && !OCA.Eurooffice.shareToken)
