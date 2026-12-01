@@ -1,4 +1,4 @@
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="utf-8"?>
 <info>
     <id>eurooffice</id>
     <name>Nextcloud Office</name>
@@ -16,7 +16,7 @@ Whether you’re working with internal teams or external collaborators, the Next
     <licence>AGPL-3.0-only</licence>
 	<author>Nextcloud Office contributors</author>
     <author mail="dev@onlyoffice.com" homepage="https://www.onlyoffice.com/">Ascensio System SIA</author>
-    <version>11.0.4</version>
+    <version>11.0.6</version>
     <namespace>Eurooffice</namespace>
     <types>
         <prevent_group_restriction/>
@@ -36,7 +36,7 @@ Whether you’re working with internal teams or external collaborators, the Next
     <screenshot>https://raw.githubusercontent.com/Euro-Office/eurooffice-nextcloud/main/screenshots/spreadsheet.webp</screenshot>
     <screenshot>https://raw.githubusercontent.com/Euro-Office/eurooffice-nextcloud/main/screenshots/presentation.webp</screenshot>
     <dependencies>
-        <nextcloud min-version="33" max-version="35"/>
+        <nextcloud min-version="33" max-version="36"/>
     </dependencies>
     <settings>
         <admin>OCA\Eurooffice\AdminSettings</admin>

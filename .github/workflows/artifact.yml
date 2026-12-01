@@ -12,20 +12,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
-      - uses: actions/setup-node@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 24
-      - name: Get Info
-        run: |
-          echo "version=$(grep -Eo '[0-9]+(\.[0-9]+)+' CHANGELOG.md | head -n 1)" >> $GITHUB_OUTPUT
-        id: info
+          node-version: 26
       - name: Build Artifact
         run: |
           cd ${{ github.workspace }}
           cwd=$(pwd)
           git submodule update --init --recursive
-          npm install
+          npm ci
           npm run build
           composer install --no-dev --optimize-autoloader
           mkdir -p eurooffice
@@ -34,9 +30,12 @@ jobs:
           rm -rf ./.github/
           rm -rf ./.git/
           rm -rf ./assets/document-templates/.git
+          rm -rf ./assets/document-templates/sample/
           rm -rf ./assets/document-formats/.git
           rm -rf ./node_modules/
           rm -rf ./src/
+          rm -rf ./tests/
+          rm ./phpunit.xml
           rm ./.eslintrc.js
           rm ./.gitignore
           rm ./.gitmodules
@@ -48,10 +47,68 @@ jobs:
           rm ./ruleset.xml
           rm ./stylelint.config.js
           rm ./vite.config.mjs
+          rm -rf ./vendor/
+          rm -rf ./vendor-bin/
           cd $cwd
           tar -czvf eurooffice.tar.gz eurooffice
+      - name: Verify what the artifact contains
+        run: |
+          set -eu
+          if tar tzf eurooffice.tar.gz | grep -q 'document-templates/sample/'; then
+            echo "::error::document-templates/sample/ leaked into the artifact"
+            exit 1
+          fi
+          if tar tzf eurooffice.tar.gz | grep -qE '/(tests/|phpunit\.xml)'; then
+            echo "::error::tests/ or phpunit.xml leaked into the artifact"
+            exit 1
+          fi
+          locales=$(tar tzf eurooffice.tar.gz | grep -c 'document-templates/new/.*/new\.docx' || true)
+          echo "bundled locales: $locales"
+          if [ "$locales" -lt 40 ]; then
+            echo "::error::empty-document templates are missing from the artifact ($locales locales)"
+            exit 1
+          fi
+
       - name: Upload Artifact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: eurooffice
           path: eurooffice.tar.gz
+
+  # The artifact job prunes with an explicit rm list; the appstore tarball is
+  # filtered by .nextcloudignore via krankerl instead. Those are two different
+  # mechanisms, and appstore-build-publish.yml only runs on release, so without
+  # this job the production filter is never exercised before a tag.
+  package-filter:
+    runs-on: ubuntu-latest
+    name: Packaging filter
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+      - name: Install krankerl
+        run: |
+          wget -q https://github.com/ChristophWurst/krankerl/releases/download/v0.14.0/krankerl_0.14.0_amd64.deb
+          sudo dpkg -i krankerl_0.14.0_amd64.deb
+      - name: Package with krankerl
+        run: krankerl package
+      - name: Verify what the appstore tarball contains
+        run: |
+          set -eu
+          tarball=build/artifacts/eurooffice.tar.gz
+          if tar tzf "$tarball" | grep -q 'document-templates/sample/'; then
+            echo "::error::document-templates/sample/ leaked into the appstore tarball; check .nextcloudignore"
+            exit 1
+          fi
+          if tar tzf "$tarball" | grep -qE '/(tests/|phpunit\.xml)'; then
+            echo "::error::tests/ or phpunit.xml leaked into the appstore tarball; check .nextcloudignore"
+            exit 1
+          fi
+          locales=$(tar tzf "$tarball" | grep -c 'document-templates/new/.*/new\.docx' || true)
+          echo "bundled locales: $locales"
+          if [ "$locales" -lt 40 ]; then
+            echo "::error::.nextcloudignore is excluding the templates themselves ($locales locales)"
+            exit 1
+          fi

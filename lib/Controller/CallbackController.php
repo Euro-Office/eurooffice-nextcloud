@@ -36,6 +36,8 @@ use OCA\Eurooffice\FileUtility;
 use OCA\Eurooffice\KeyManager;
 use OCA\Eurooffice\RemoteInstance;
 use OCA\Eurooffice\TemplateManager;
+use OCA\Eurooffice\Vendor\Firebase\JWT\JWT;
+use OCA\Eurooffice\Vendor\Firebase\JWT\Key;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataDownloadResponse;
@@ -153,7 +155,7 @@ class CallbackController extends Controller {
             $header = substr((string) $header, strlen("Bearer "));
 
             try {
-                $decodedHeader = \Firebase\JWT\JWT::decode($header, new \Firebase\JWT\Key($this->appConfig->getDocumentServerSecret(), "HS256"));
+                $decodedHeader = JWT::decode($header, new Key($this->appConfig->getDocumentServerSecret(), "HS256"));
             } catch (\UnexpectedValueException $e) {
                 $this->logger->error("Download with invalid jwt", ["exception" => $e]);
                 return new JSONResponse(["message" => $this->trans->t("Access denied")], Http::STATUS_FORBIDDEN);
@@ -197,7 +199,7 @@ class CallbackController extends Controller {
         }
 
         if ((!empty($user) && !$file->isReadable()) || !$canDownload) {
-            if ($this->userSession->getUser()?->getUID() != $userId) {
+            if ($this->userSession->getUser()?->getUID() !== $userId) {
                 $this->logger->error("Download error: expected $userId instead of " . $this->userSession->getUser()?->getUID());
             }
             $this->logger->error("Download without access right");
@@ -292,7 +294,7 @@ class CallbackController extends Controller {
             $header = substr((string) $header, strlen("Bearer "));
 
             try {
-                $decodedHeader = \Firebase\JWT\JWT::decode($header, new \Firebase\JWT\Key($this->appConfig->getDocumentServerSecret(), "HS256"));
+                $decodedHeader = JWT::decode($header, new Key($this->appConfig->getDocumentServerSecret(), "HS256"));
             } catch (\UnexpectedValueException $e) {
                 $this->logger->error("Download empty with invalid jwt", ["exception" => $e]);
                 return new JSONResponse(["message" => $this->trans->t("Access denied")], Http::STATUS_FORBIDDEN);
@@ -367,7 +369,7 @@ class CallbackController extends Controller {
         if (!empty($this->appConfig->getDocumentServerSecret())) {
             if (!empty($token)) {
                 try {
-                    $payload = \Firebase\JWT\JWT::decode($token, new \Firebase\JWT\Key($this->appConfig->getDocumentServerSecret(), "HS256"));
+                    $payload = JWT::decode($token, new Key($this->appConfig->getDocumentServerSecret(), "HS256"));
                 } catch (\UnexpectedValueException $e) {
                     $this->logger->error("Track with invalid jwt in body", ["exception" => $e]);
                     return new JSONResponse(["message" => $this->trans->t("Access denied")], Http::STATUS_FORBIDDEN);
@@ -382,7 +384,7 @@ class CallbackController extends Controller {
                 $header = substr((string) $header, strlen("Bearer "));
 
                 try {
-                    $decodedHeader = \Firebase\JWT\JWT::decode($header, new \Firebase\JWT\Key($this->appConfig->getDocumentServerSecret(), "HS256"));
+                    $decodedHeader = JWT::decode($header, new Key($this->appConfig->getDocumentServerSecret(), "HS256"));
 
                     $payload = $decodedHeader->payload;
                 } catch (\UnexpectedValueException $e) {
@@ -475,6 +477,8 @@ class CallbackController extends Controller {
                     return new JSONResponse(["message" => "Url not found"], Http::STATUS_BAD_REQUEST);
                 }
 
+                // Whether this request holds the key lock, so the catch below can release it.
+                $keyLocked = false;
                 try {
                     $url = $this->appConfig->replaceDocumentServerUrlToInternal($url);
 
@@ -515,8 +519,10 @@ class CallbackController extends Controller {
                             }
                             break;
                         }
+                        $keyLocked = $isForcesave;
                     } else {
                         $this->keyManager->lock($fileId, $isForcesave);
+                        $keyLocked = $isForcesave;
                     }
 
                     if ($isCorrupted) {
@@ -555,6 +561,7 @@ class CallbackController extends Controller {
                         $this->keyManager->lock($fileId, false);
                         $this->keyManager->setForcesave($fileId, $isForcesave && !$isCorrupted);
                     }
+                    $keyLocked = false;
 
                     if (!$isCorrupted
                         && !$isForcesave
@@ -592,16 +599,19 @@ class CallbackController extends Controller {
                     if ($isCorrupted) {
                         $result = self::CALLBACK_ERROR_UNKNOWN;
                         $this->notifyUnsaved($userId, $fileId, $file->getName());
+                    }
 
-                        if (!RemoteInstance::isRemoteFile($file)) {
-                            // Best-effort: the lock acquired above (line ~519) may not have been
-                            // released yet when the throw happened - don't leave the key-lock row
-                            // stuck at lock=1, which KeyManager::delete() otherwise never cleans up.
-                            try {
+                    if ($keyLocked) {
+                        // Best-effort: a stuck lock=1 stops KeyManager::delete() from rotating the
+                        // key on later writes until the next successful save clears it.
+                        try {
+                            if (RemoteInstance::isRemoteFile($file)) {
+                                RemoteInstance::lockRemoteKey($file, false, false);
+                            } else {
                                 $this->keyManager->lock($fileId, false);
-                            } catch (\Exception $lockException) {
-                                $this->logger->error("Track: $fileId failed to release key lock after error", ["exception" => $lockException]);
                             }
+                        } catch (\Exception $lockException) {
+                            $this->logger->error("Track: $fileId failed to release key lock after error", ["exception" => $lockException]);
                         }
                     }
                 }

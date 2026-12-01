@@ -287,6 +287,11 @@ class AppConfig {
     private string $_jwt_expiration = "jwt_expiration";
 
     /**
+     * The config key for the overall /converter polling deadline (seconds)
+     */
+    private string $_converter_poll_timeout = "converter_poll_timeout";
+
+    /**
      * The config key for store cache
      */
     private readonly ICache $cache;
@@ -585,8 +590,6 @@ class AppConfig {
      */
     public function setDefaultFormats(array $formats): void {
         $value = json_encode($formats);
-        $this->logger->info("Set default formats: $value", ["app" => $this->appName]);
-
         $this->appConfig->setValueString($this->appName, $this->_defFormats, $value);
     }
 
@@ -953,12 +956,28 @@ class AppConfig {
     }
 
     /**
+     * Normalize a setting value that can reach us either as a JSON boolean
+     * (admin panel, which posts application/json) or as a string ("true",
+     * "yes", "on" - occ commands, config.php, form encoded requests).
+     */
+    public static function isTrue(mixed $value): bool {
+        if (is_bool($value)) {
+            return $value;
+        }
+        if (is_string($value)) {
+            return in_array(strtolower($value), ["true", "yes", "on", "1"], true);
+        }
+        return (bool) $value;
+    }
+
+    /**
      * Save watermark settings
      */
     public function setWatermarkSettings(array $settings): void {
-        $this->logger->info("Set watermark enabled: " . $settings["enabled"], ["app" => $this->appName]);
+        $enabled = self::isTrue($settings["enabled"] ?? false);
+        $this->logger->info("Set watermark enabled: " . ($enabled ? "true" : "false"), ["app" => $this->appName]);
 
-        if ($settings["enabled"] !== "true") {
+        if (!$enabled) {
             $this->appConfig->setValueString(AppConfig::WATERMARK_APP_NAMESPACE, "watermark_enabled", "no");
             return;
         }
@@ -977,10 +996,7 @@ class AppConfig {
             "shareRead",
         ];
         foreach ($watermarkLabels as $key) {
-            if (empty($settings[$key])) {
-                $settings[$key] = [];
-            }
-            $value = $settings[$key] === "true" ? "yes" : "no";
+            $value = self::isTrue($settings[$key] ?? false) ? "yes" : "no";
             $this->appConfig->setValueString(AppConfig::WATERMARK_APP_NAMESPACE, "watermark_" . $key, $value);
         }
 
@@ -1268,7 +1284,22 @@ class AppConfig {
         return (bool)$this->getSystemValue($this->_disableDownload);
     }
     /**
-     * Get the editors check interval
+     * Get the editors check interval.
+     *
+     * Defaults to 5 minutes rather than once a day: Nextcloud's job
+     * scheduler (JobList::getNext()) only re-instantiates a TimedJob, and so
+     * only re-reads its configured interval, once the job's stored
+     * last_checked time arrives - which was itself computed from whatever
+     * interval applied at the previous run. A per-run "check more often
+     * while currently failed" interval can't reliably take effect under
+     * that scheduling model (the next run is parked using the interval from
+     * before the failure was detected, and a failure set outside cron - the
+     * admin settings page, occ eurooffice:documentserver --check - doesn't
+     * touch last_checked at all), so a single fixed interval is used
+     * instead. checkDocServiceUrl() does a healthcheck, a command request,
+     * and a full conversion round-trip, so this is heavier on the document
+     * server than the old default - acceptable for routine availability
+     * monitoring, but raise this value for less frequent checking.
      */
     public function getEditorsCheckInterval(): int {
         $interval = $this->getSystemValue($this->_editors_check_interval);
@@ -1277,7 +1308,7 @@ class AppConfig {
         }
 
         if (empty($interval) && $interval !== 0) {
-            $interval = 60 * 60 * 24;
+            $interval = 60 * 5;
         }
         return (int)$interval;
     }
@@ -1295,6 +1326,30 @@ class AppConfig {
     }
 
     /**
+     * Get the overall deadline (seconds) for polling /converter for a
+     * synchronous conversion result, settable via config.php for
+     * deployments that need a longer or shorter budget than the default.
+     *
+     * DocumentService::sendRequestToConvertService() signs its JWT once
+     * before the poll loop and reuses it for every poll, so a value set
+     * here much larger than getJwtExpiration() * 60 risks the token
+     * expiring before polling ends, which DocumentServer would reject.
+     * Not a concern with the defaults (120s poll vs. a 5 minute token).
+     */
+    public function getConverterPollTimeout(): int {
+        $timeout = $this->getSystemValue($this->_converter_poll_timeout);
+
+        if (is_string($timeout) && ctype_digit($timeout)) {
+            $timeout = (int)$timeout;
+        }
+
+        if (!is_int($timeout) || $timeout <= 0) {
+            return 120;
+        }
+        return $timeout;
+    }
+
+    /**
      * Get Nextcloud Office formats list
      */
     private function buildEuroofficeFormats(): array {
@@ -1303,28 +1358,26 @@ class AppConfig {
             $result = [];
             $additionalFormats = $this->getAdditionalFormatAttributes();
 
-            if ($euroofficeFormats !== false) {
-                foreach ($euroofficeFormats as $format) {
-                    if ($format["name"]
-                        && $format["mime"]
-                        && $format["type"]
-                        && $format["actions"]
-                        && $format["convert"]) {
-                        $result[$format["name"]] = [
-                            "mime" => $format["mime"],
-                            "type" => $format["type"],
-                            "edit" => in_array("edit", $format["actions"], true),
-                            "editable" => in_array("lossy-edit", $format["actions"], true),
-                            "conv" => in_array("auto-convert", $format["actions"], true),
-                            "fillForms" => in_array("fill", $format["actions"], true),
-                            "comment" => in_array("comment", $format["actions"], true),
-                            "saveas" => $format["convert"],
-                            "review" => in_array("review", $format["actions"], true),
-                            "modifyFilter" => in_array("customfilter", $format["actions"], true),
-                        ];
-                        if (isset($additionalFormats[$format["name"]])) {
-                            $result[$format["name"]] = array_merge($result[$format["name"]], $additionalFormats[$format["name"]]);
-                        }
+            foreach ($euroofficeFormats as $format) {
+                if ($format["name"]
+                    && $format["mime"]
+                    && $format["type"]
+                    && $format["actions"]
+                    && $format["convert"]) {
+                    $result[$format["name"]] = [
+                        "mime" => $format["mime"],
+                        "type" => $format["type"],
+                        "edit" => in_array("edit", $format["actions"], true),
+                        "editable" => in_array("lossy-edit", $format["actions"], true),
+                        "conv" => in_array("auto-convert", $format["actions"], true),
+                        "fillForms" => in_array("fill", $format["actions"], true),
+                        "comment" => in_array("comment", $format["actions"], true),
+                        "saveas" => $format["convert"],
+                        "review" => in_array("review", $format["actions"], true),
+                        "modifyFilter" => in_array("customfilter", $format["actions"], true),
+                    ];
+                    if (isset($additionalFormats[$format["name"]])) {
+                        $result[$format["name"]] = array_merge($result[$format["name"]], $additionalFormats[$format["name"]]);
                     }
                 }
             }
@@ -1353,6 +1406,7 @@ class AppConfig {
             ],
             "pdf" => [
                 "def" => true,
+                "defViewer" => true,
             ],
             "pptx" => [
                 "def" => true,
@@ -1378,15 +1432,34 @@ class AppConfig {
      * @return array
      */
     public function getFormats(): array {
+        $formatsFile = dirname(__DIR__) . DIRECTORY_SEPARATOR . "assets" . DIRECTORY_SEPARATOR . "document-formats" . DIRECTORY_SEPARATOR . "onlyoffice-docs-formats.json";
+
         $cachedFormats = $this->cache->get("document_formats");
         if ($cachedFormats !== null) {
-            return json_decode($cachedFormats, true);
+            $decoded = json_decode($cachedFormats, true);
+            if (is_array($decoded)) {
+                return $decoded;
+            }
+            // Cached value is corrupt (e.g. from a previous failed file read) — evict and re-read.
+            $this->cache->remove("document_formats");
         }
 
-        $formats = file_get_contents(dirname(__DIR__) . DIRECTORY_SEPARATOR . "assets" . DIRECTORY_SEPARATOR . "document-formats" . DIRECTORY_SEPARATOR . "onlyoffice-docs-formats.json");
+        $formats = file_get_contents($formatsFile);
+        if ($formats === false) {
+            $this->logger->error("Failed to read document formats file: " . $formatsFile, ["app" => $this->appName]);
+            return [];
+        }
+
+        $decoded = json_decode($formats, true);
+        if (!is_array($decoded)) {
+            $this->logger->error("Document formats file is not valid JSON: " . $formatsFile, ["app" => $this->appName]);
+            return [];
+        }
+
+        // Only cache content we have confirmed decodes to an array.
         $this->cache->set("document_formats", $formats, 6 * 3600);
         $this->logger->debug("Getting formats from file", ["app" => $this->appName]);
-        return json_decode($formats, true);
+        return $decoded;
     }
 
     /**

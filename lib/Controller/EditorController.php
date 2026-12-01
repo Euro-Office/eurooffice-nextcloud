@@ -38,6 +38,7 @@ use OCA\Eurooffice\FileUtility;
 use OCA\Eurooffice\FileVersions;
 use OCA\Eurooffice\KeyManager;
 use OCA\Eurooffice\TemplateManager;
+use OCA\Eurooffice\Vendor\Firebase\JWT\JWT;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\ContentSecurityPolicy;
@@ -372,7 +373,7 @@ class EditorController extends Controller {
      * @param string $searchString - string for searching
      */
     private function filterUser(IUser $user, string $currentUserId, string $operationType, string $searchString): bool {
-        return $user->getUID() != $currentUserId
+        return $user->getUID() !== $currentUserId
             && (!empty($user->getEMailAddress()) || $operationType === "protect")
             && $this->searchInUser($user, $searchString);
     }
@@ -642,7 +643,7 @@ class EditorController extends Controller {
             $exp = $now + $this->appConfig->getJwtExpiration() * 60;
             $response["iat"] = $iat;
             $response["exp"] = $exp;
-            $token = \Firebase\JWT\JWT::encode($response, $this->appConfig->getDocumentServerSecret(), "HS256");
+            $token = JWT::encode($response, $this->appConfig->getDocumentServerSecret(), "HS256");
             $response["token"] = $token;
         }
 
@@ -1045,7 +1046,7 @@ class EditorController extends Controller {
             $exp = $now + $this->appConfig->getJwtExpiration() * 60;
             $result["iat"] = $iat;
             $result["exp"] = $exp;
-            $token = \Firebase\JWT\JWT::encode($result, $this->appConfig->getDocumentServerSecret(), "HS256");
+            $token = JWT::encode($result, $this->appConfig->getDocumentServerSecret(), "HS256");
             $result["token"] = $token;
         }
 
@@ -1162,7 +1163,7 @@ class EditorController extends Controller {
             $exp = $now + $this->appConfig->getJwtExpiration() * 60;
             $result["iat"] = $iat;
             $result["exp"] = $exp;
-            $token = \Firebase\JWT\JWT::encode($result, $this->appConfig->getDocumentServerSecret(), "HS256");
+            $token = JWT::encode($result, $this->appConfig->getDocumentServerSecret(), "HS256");
             $result["token"] = $token;
         }
 
@@ -1239,7 +1240,6 @@ class EditorController extends Controller {
                 $ext,
                 $toExtension,
                 $key,
-                false,
                 "",
                 false,
                 $thumbnail,
@@ -1383,6 +1383,9 @@ class EditorController extends Controller {
         } else {
             $csp->addAllowedFrameDomain("'self'");
         }
+        // blob: URLs are needed for the "Save as picture" feature — the editor
+        // downloads chart images via URL.createObjectURL() to avoid data: URIs.
+        $csp->addAllowedFrameDomain("blob:");
         $response->setContentSecurityPolicy($csp);
 
         return $response;
