@@ -287,6 +287,35 @@ import { loadState } from '@nextcloud/initial-state'
 		}
 	}
 
+	/**
+	 * Keep the Files app in step after the file was renamed in the editor
+	 *
+	 * @param {object} param paths of the file in the user's folder
+	 * @param {string} param.oldPath path before the rename
+	 * @param {string} param.path path after the rename
+	 */
+	OCA.Eurooffice.onEditorRenamed = function({ oldPath, path }) {
+		const oldName = oldPath.split('/').pop()
+		// Used by the share dialog and the versions sidebar
+		if (OCA.Eurooffice.context?.fileName === oldName) {
+			OCA.Eurooffice.context.fileName = path.split('/').pop()
+		}
+
+		davGetClient().stat(davGetRootPath() + path, {
+			details: true,
+			data: davGetDefaultPropfind(),
+		}).then((result) => {
+			const node = davResultToNode(result.data)
+			// The events of a rename in the Files app
+			emit('files:node:updated', node)
+			emit('files:node:renamed', node)
+			emit('files:node:moved', {
+				node,
+				oldSource: node.source.slice(0, node.source.lastIndexOf('/') + 1) + oldName,
+			})
+		})
+	}
+
 	OCA.Eurooffice.RefreshVersionsDialog = function() {
 		if (OCA.Eurooffice.context) {
 			const sidebar = getSidebar()

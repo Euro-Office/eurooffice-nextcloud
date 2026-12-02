@@ -25,6 +25,7 @@
 
 import moment from '@nextcloud/moment'
 import axios from '@nextcloud/axios'
+import { generateUrl } from '@nextcloud/router'
 import { describeRegistry, handleSmartPickerRequest, hasProviderRegistry, listProviders } from './smartpicker.js'
 import { createUserActivityHandler } from './userActivity.js'
 
@@ -117,14 +118,24 @@ import { createUserActivityHandler } from './userActivity.js'
 
 						let docIsChanged = null
 						let docIsChangedTimeout = null
+						OCA.Eurooffice.documentTitle = config.document.title
+
+						const showPageTitle = function() {
+							OCA.Eurooffice.currentWindow.document.title = OCA.Eurooffice.documentTitle + (docIsChanged ? ' *' : '') + ' - ' + OC.theme.title
+						}
+
+						OCA.Eurooffice.setDocumentTitle = function(title) {
+							OCA.Eurooffice.documentTitle = title
+							showPageTitle()
+						}
 
 						const setPageTitle = function(event) {
 							clearTimeout(docIsChangedTimeout)
 
 							if (docIsChanged !== event.data) {
 								const titleChange = function() {
-									OCA.Eurooffice.currentWindow.document.title = config.document.title + (event.data ? ' *' : '') + ' - ' + OC.theme.title
 									docIsChanged = event.data
+									showPageTitle()
 								}
 
 								if (event === false || event.data) {
@@ -203,6 +214,11 @@ import { createUserActivityHandler } from './userActivity.js'
 
 							if (!OCA.Eurooffice.filePath) {
 								OCA.Eurooffice.filePath = config._file_path
+							}
+
+							// Makes the title editable, so only when the server allows the rename
+							if (config._canRename && OCA.Eurooffice.currentUser.uid && !OCA.Eurooffice.shareToken) {
+								config.events.onRequestRename = OCA.Eurooffice.onRequestRename
 							}
 
 							if (!OCA.Eurooffice.template) {
@@ -761,7 +777,86 @@ import { createUserActivityHandler } from './userActivity.js'
 		}
 	}
 
+	OCA.Eurooffice.onRequestRename = function(event) {
+		OCA.Eurooffice.renamePending = true
+		axios.post(generateUrl('/apps/' + OCA.Eurooffice.AppName + '/ajax/rename'), {
+			fileId: OCA.Eurooffice.fileId,
+			filePath: OCA.Eurooffice.filePath || '',
+			name: event.data,
+		})
+			.then((response) => {
+				const data = response.data
+				OCA.Eurooffice.setDocumentTitle(data.name)
+				OCA.Eurooffice.setFilePath(data.path)
+
+				let message = data.message || ''
+				if (!data.titleUpdated) {
+					message += (message ? ' ' : '') + t(OCA.Eurooffice.AppName, 'Reload the page to see the current name.')
+				}
+				if (message) {
+					OCA.Eurooffice.showMessage(message)
+				}
+			})
+			.catch((error) => {
+				const data = error.response?.data || {}
+				let message = data.error || t(OCA.Eurooffice.AppName, 'The file could not be renamed')
+				// Without the server's answer nothing has put the old name back in
+				// the editor, which still shows the typed one
+				if (!data.titleUpdated) {
+					message += ' ' + t(OCA.Eurooffice.AppName, 'Reload the page to see the current name.')
+				}
+				OCA.Eurooffice.showMessage(message, 'error')
+			})
+			.finally(() => {
+				OCA.Eurooffice.renamePending = false
+			})
+	}
+
+	/**
+	 * Keep what depends on the file's path in step after a rename
+	 *
+	 * @param {string} path the file's path in the user's folder
+	 */
+	OCA.Eurooffice.setFilePath = function(path) {
+		const oldPath = OCA.Eurooffice.filePath
+		if (!path || !oldPath || path === oldPath) {
+			return
+		}
+		OCA.Eurooffice.filePath = path
+
+		// A reload of this page has to find the file by its new path too
+		const url = new URL(window.location.href)
+		if (url.searchParams.has('filePath')) {
+			url.searchParams.set('filePath', path)
+			window.history.replaceState(window.history.state, '', url)
+		}
+
+		if (OCA.Eurooffice.inframe) {
+			window.parent.postMessage({
+				method: 'editorRenamed',
+				param: { oldPath, path },
+			},
+			'*')
+		}
+	}
+
 	OCA.Eurooffice.onMetaChange = function(event) {
+		// Sent to every editor of the document when someone renames the file
+		if (event.data.title !== undefined && event.data.title !== OCA.Eurooffice.documentTitle) {
+			OCA.Eurooffice.setDocumentTitle(event.data.title)
+
+			// The file has a new path for this user if it was renamed in a folder
+			// they share, but not if someone renamed only their own mount of a
+			// share. Ask the server. After this user's own rename, the answer
+			// to the rename request has the new path.
+			if (!OCA.Eurooffice.renamePending && OCA.Eurooffice.filePath && !OCA.Eurooffice.shareToken) {
+				axios.get(OCA.Eurooffice.getConfigUrl())
+					.then((response) => {
+						OCA.Eurooffice.setFilePath(response.data._file_path)
+					})
+			}
+		}
+
 		if (event.data.favorite !== undefined) {
 			axios.post(OC.generateUrl('apps/files/api/v1/files' + OC.encodePath(OCA.Eurooffice.filePath)), {
 				tags: event.data.favorite ? [OC.TAG_FAVORITE] : [],
