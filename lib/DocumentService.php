@@ -410,8 +410,10 @@ class DocumentService {
      * Send command
      *
      * @param string $method - type of command
+     * @param string $key - document key, for a command about one document
+     * @param array|null $meta - new meta information, for the "meta" command
      */
-    public function commandRequest(string $method): array {
+    public function commandRequest(string $method, string $key = "", ?array $meta = null): array {
 
         $documentServerUrl = $this->appConfig->getDocumentServerInternalUrl();
 
@@ -424,6 +426,16 @@ class DocumentService {
         $data = [
             "c" => $method
         ];
+
+        if ($key !== "") {
+            $data["key"] = $key;
+            // Lets a sharded Document Server route the command to the node that has the document
+            $urlCommand .= "?shardkey=" . rawurlencode($key);
+        }
+
+        if ($meta !== null) {
+            $data["meta"] = $meta;
+        }
 
         $opts = [
             "headers" => [
