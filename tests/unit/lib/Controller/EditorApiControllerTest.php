@@ -17,6 +17,7 @@ use OCA\Eurooffice\AuditLog\Operation;
 use OCA\Eurooffice\Controller\EditorApiController;
 use OCA\Eurooffice\Crypt;
 use OCA\Eurooffice\ExtraPermissions;
+use OCA\Eurooffice\FileRenamer;
 use OCA\Eurooffice\FileUtility;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Files\File;
@@ -104,7 +105,8 @@ class EditorApiControllerTest extends TestCase {
             $this->createStub(IAvatarManager::class),
             $this->createStub(ExtraPermissions::class),
             $this->createStub(IFactory::class),
-            $eventDispatcher
+            $eventDispatcher,
+            $this->createStub(FileRenamer::class)
         );
 
         $controller->config(42);
