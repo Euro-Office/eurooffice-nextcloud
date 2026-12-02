@@ -29,6 +29,11 @@ msgstr "%1$s 提到 %2$s: \"%3$s\"."
 msgid "%1$s mentioned you in the document comment"
 msgstr "%1$s 在文档的批注中提及了您"
 
+#: lib/Controller/RenameController.php
+#, php-format
+msgid "A file with this name already exists. The file was renamed to \"%s\"."
+msgstr ""
+
 #: lib/Controller/CallbackController.php
 msgid "Access denied"
 msgstr "禁止访问"
@@ -319,6 +324,7 @@ msgstr "文件已被转换。其内容可能看起来有所不同。"
 #: lib/Controller/CallbackController.php
 #: lib/Controller/EditorApiController.php
 #: lib/Controller/EditorController.php
+#: lib/Controller/RenameController.php
 #: lib/FileUtility.php
 msgid "File not found"
 msgstr "文件未找到"
@@ -334,6 +340,10 @@ msgstr "文件已保存"
 #: src/editor.js
 msgid "FileId is empty"
 msgstr "文件ID为空"
+
+#: lib/FileRenamer.php
+msgid "Filename is too long"
+msgstr ""
 
 #: lib/Controller/CallbackController.php
 msgid "Files not found"
@@ -381,9 +391,22 @@ msgstr "信息"
 msgid "Insert image"
 msgstr "插入图片"
 
+#: src/smartpicker.js
+msgid "Insert into document"
+msgstr ""
+
+#: src/smartpicker.js
+msgid "Insert this result into the document"
+msgstr ""
+
 #: lib/Controller/TemplateController.php
 msgid "Invalid file provided"
 msgstr "提供了无效文件"
+
+#: lib/Controller/RenameController.php
+#: lib/FileRenamer.php
+msgid "Invalid filename"
+msgstr ""
 
 #: lib/Controller/CallbackController.php
 #: lib/Controller/EditorApiController.php
@@ -506,6 +529,7 @@ msgstr ""
 #: lib/Controller/CallbackController.php
 #: lib/Controller/EditorApiController.php
 #: lib/Controller/EditorController.php
+#: lib/Controller/RenameController.php
 #: lib/DirectEditor.php
 msgid "Not permitted"
 msgstr "没有权限"
@@ -588,6 +612,10 @@ msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
 msgid "Regeneration failed: {error}"
+msgstr ""
+
+#: src/editor.js
+msgid "Reload the page to see the current name."
 msgstr ""
 
 #: src/share.js
@@ -792,9 +820,25 @@ msgid ""
 "The domain in the file url does not match the domain of the Document server"
 msgstr "文件 URL 中的域与文档服务器的域不匹配"
 
+#: lib/Controller/RenameController.php
+#: src/editor.js
+msgid "The file could not be renamed"
+msgstr ""
+
+#: lib/Controller/RenameController.php
+msgid "The file is locked and cannot be renamed"
+msgstr ""
+
 #: lib/Controller/EditorController.php
 msgid "The required folder was not found"
 msgstr "未找到所需文件夹"
+
+#: lib/DocumentService.php
+msgid ""
+"The secret key must be at least 32 characters long. Generate a new one, for "
+"example with \"openssl rand -hex 32\", and set the same key in the Euro-"
+"Office DocumentServer and in the Nextcloud Office settings."
+msgstr ""
 
 #: lib/EmailManager.php
 msgid ""
@@ -888,6 +932,10 @@ msgstr "您正在使用 Nextcloud Office 公开的演示服务器，请勿存储
 #: lib/FileUtility.php
 msgid "You do not have enough permissions to view the file"
 msgstr "您没有足够权限浏览该文件"
+
+#: lib/Controller/RenameController.php
+msgid "You do not have permission to rename this file"
+msgstr ""
 
 #: lib/Controller/EditorController.php
 msgid "You don't have enough permission to create"
