@@ -30,6 +30,7 @@ use OCA\Eurooffice\AppConfig;
 use OCA\Eurooffice\Crypt;
 use OCA\Eurooffice\DocumentService;
 use OCA\Eurooffice\ExtraPermissions;
+use OCA\Eurooffice\FileRenamer;
 use OCA\Eurooffice\FileUtility;
 use OCA\Eurooffice\TemplateManager;
 use OCA\Eurooffice\Vendor\Firebase\JWT\JWT;
@@ -87,7 +88,8 @@ class EditorApiController extends OCSController {
         private readonly FileUtility $fileUtility,
         private readonly IAvatarManager $avatarManager,
         private readonly ExtraPermissions $extraPermissions,
-        private readonly IFactory $l10nFactory
+        private readonly IFactory $l10nFactory,
+        private readonly FileRenamer $renamer
     ) {
         parent::__construct($appName, $request);
     }
@@ -437,6 +439,13 @@ class EditorApiController extends OCSController {
                 $params["document"]["info"]["favorite"] = $this->isFavorite($fileId, $userId);
             }
             $params["_file_path"] = $userFolder->getRelativePath($file->getPath());
+
+            // editor.js sets events.onRequestRename only then, which makes the title
+            // editable. RenameController checks again.
+            $params["_canRename"] = !$template
+                && empty($directToken)
+                && !$isTempLock
+                && $this->renamer->canRename($file);
         }
 
         $canGoBack = $folderLink !== null;

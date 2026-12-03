@@ -29,6 +29,11 @@ msgstr "%1$s említve a(z) %2$s: \"%3$s\"."
 msgid "%1$s mentioned you in the document comment"
 msgstr "%1$s megemlített Téged a dokumentum megjegyzésében"
 
+#: lib/Controller/RenameController.php
+#, php-format
+msgid "A file with this name already exists. The file was renamed to \"%s\"."
+msgstr ""
+
 #: lib/Controller/CallbackController.php
 msgid "Access denied"
 msgstr "Hozzáférés megtagadva."
@@ -324,6 +329,7 @@ msgstr "A fájl konvertálva. Tartalma eltérő lehet."
 #: lib/Controller/CallbackController.php
 #: lib/Controller/EditorApiController.php
 #: lib/Controller/EditorController.php
+#: lib/Controller/RenameController.php
 #: lib/FileUtility.php
 msgid "File not found"
 msgstr "Fájl nem található"
@@ -339,6 +345,10 @@ msgstr "Fájl mentve"
 #: src/editor.js
 msgid "FileId is empty"
 msgstr "FileId üres"
+
+#: lib/FileRenamer.php
+msgid "Filename is too long"
+msgstr ""
 
 #: lib/Controller/CallbackController.php
 msgid "Files not found"
@@ -386,9 +396,22 @@ msgstr "Info"
 msgid "Insert image"
 msgstr "Kép beszúrása"
 
+#: src/smartpicker.js
+msgid "Insert into document"
+msgstr ""
+
+#: src/smartpicker.js
+msgid "Insert this result into the document"
+msgstr ""
+
 #: lib/Controller/TemplateController.php
 msgid "Invalid file provided"
 msgstr "Érvénytelen fájl megadva"
+
+#: lib/Controller/RenameController.php
+#: lib/FileRenamer.php
+msgid "Invalid filename"
+msgstr ""
 
 #: lib/Controller/CallbackController.php
 #: lib/Controller/EditorApiController.php
@@ -520,6 +543,7 @@ msgstr ""
 #: lib/Controller/CallbackController.php
 #: lib/Controller/EditorApiController.php
 #: lib/Controller/EditorController.php
+#: lib/Controller/RenameController.php
 #: lib/DirectEditor.php
 msgid "Not permitted"
 msgstr "Nem engedélyezett"
@@ -605,6 +629,10 @@ msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
 msgid "Regeneration failed: {error}"
+msgstr ""
+
+#: src/editor.js
+msgid "Reload the page to see the current name."
 msgstr ""
 
 #: src/share.js
@@ -818,9 +846,25 @@ msgid ""
 msgstr ""
 "A fájl url-ben szereplő domain nem egyezik a Dokumentumszerver domain-nel."
 
+#: lib/Controller/RenameController.php
+#: src/editor.js
+msgid "The file could not be renamed"
+msgstr ""
+
+#: lib/Controller/RenameController.php
+msgid "The file is locked and cannot be renamed"
+msgstr ""
+
 #: lib/Controller/EditorController.php
 msgid "The required folder was not found"
 msgstr "A szükséges mappa nem található."
+
+#: lib/DocumentService.php
+msgid ""
+"The secret key must be at least 32 characters long. Generate a new one, for "
+"example with \"openssl rand -hex 32\", and set the same key in the Euro-"
+"Office DocumentServer and in the Nextcloud Office settings."
+msgstr ""
 
 #: lib/EmailManager.php
 msgid ""
@@ -923,6 +967,10 @@ msgstr ""
 #: lib/FileUtility.php
 msgid "You do not have enough permissions to view the file"
 msgstr "Nincs megfelelő jogosultság a fájl megtekintéséhez."
+
+#: lib/Controller/RenameController.php
+msgid "You do not have permission to rename this file"
+msgstr ""
 
 #: lib/Controller/EditorController.php
 msgid "You don't have enough permission to create"

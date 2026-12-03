@@ -29,6 +29,11 @@ msgstr "%1$s nævnt i %2$s: \"%3$s\"."
 msgid "%1$s mentioned you in the document comment"
 msgstr "%1$s nævnte dig i dokumentkommentaren"
 
+#: lib/Controller/RenameController.php
+#, php-format
+msgid "A file with this name already exists. The file was renamed to \"%s\"."
+msgstr ""
+
 #: lib/Controller/CallbackController.php
 msgid "Access denied"
 msgstr "Adgang nægtet"
@@ -322,6 +327,7 @@ msgstr "Filen er blevet konverteret. Dens indhold kan se anderledes ud."
 #: lib/Controller/CallbackController.php
 #: lib/Controller/EditorApiController.php
 #: lib/Controller/EditorController.php
+#: lib/Controller/RenameController.php
 #: lib/FileUtility.php
 msgid "File not found"
 msgstr "Fil ikke fundet"
@@ -337,6 +343,10 @@ msgstr "Filen er gemt"
 #: src/editor.js
 msgid "FileId is empty"
 msgstr "Fil-ID er tom"
+
+#: lib/FileRenamer.php
+msgid "Filename is too long"
+msgstr ""
 
 #: lib/Controller/CallbackController.php
 msgid "Files not found"
@@ -384,9 +394,22 @@ msgstr "Info"
 msgid "Insert image"
 msgstr "Indsæt billede"
 
+#: src/smartpicker.js
+msgid "Insert into document"
+msgstr ""
+
+#: src/smartpicker.js
+msgid "Insert this result into the document"
+msgstr ""
+
 #: lib/Controller/TemplateController.php
 msgid "Invalid file provided"
 msgstr "Ugyldig fil angivet"
+
+#: lib/Controller/RenameController.php
+#: lib/FileRenamer.php
+msgid "Invalid filename"
+msgstr ""
 
 #: lib/Controller/CallbackController.php
 #: lib/Controller/EditorApiController.php
@@ -516,6 +539,7 @@ msgstr ""
 #: lib/Controller/CallbackController.php
 #: lib/Controller/EditorApiController.php
 #: lib/Controller/EditorController.php
+#: lib/Controller/RenameController.php
 #: lib/DirectEditor.php
 msgid "Not permitted"
 msgstr "Ikke tilladt"
@@ -601,6 +625,10 @@ msgstr "Der opstod en fejl under genereringen: {error}"
 #: specialVueFakeDummyForL10nScript.js
 msgid "Regeneration failed: {error}"
 msgstr "Genereringen mislykkedes: {error}"
+
+#: src/editor.js
+msgid "Reload the page to see the current name."
+msgstr ""
 
 #: src/share.js
 msgid "Review only"
@@ -808,9 +836,25 @@ msgid ""
 "The domain in the file url does not match the domain of the Document server"
 msgstr "Domænet i filens URL matcher ikke domænet for dokumentserveren"
 
+#: lib/Controller/RenameController.php
+#: src/editor.js
+msgid "The file could not be renamed"
+msgstr ""
+
+#: lib/Controller/RenameController.php
+msgid "The file is locked and cannot be renamed"
+msgstr ""
+
 #: lib/Controller/EditorController.php
 msgid "The required folder was not found"
 msgstr "Den nødvendige mappe blev ikke fundet"
+
+#: lib/DocumentService.php
+msgid ""
+"The secret key must be at least 32 characters long. Generate a new one, for "
+"example with \"openssl rand -hex 32\", and set the same key in the Euro-"
+"Office DocumentServer and in the Nextcloud Office settings."
+msgstr ""
 
 #: lib/EmailManager.php
 msgid ""
@@ -917,6 +961,10 @@ msgstr ""
 #: lib/FileUtility.php
 msgid "You do not have enough permissions to view the file"
 msgstr "Du har ikke tilstrækkelige tilladelser til at se filen"
+
+#: lib/Controller/RenameController.php
+msgid "You do not have permission to rename this file"
+msgstr ""
 
 #: lib/Controller/EditorController.php
 msgid "You don't have enough permission to create"
