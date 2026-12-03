@@ -37,6 +37,7 @@ use OCA\Eurooffice\EmailManager;
 use OCA\Eurooffice\FileUtility;
 use OCA\Eurooffice\FileVersions;
 use OCA\Eurooffice\KeyManager;
+use OCA\Eurooffice\TaskTarget;
 use OCA\Eurooffice\TemplateManager;
 use OCA\Eurooffice\Vendor\Firebase\JWT\JWT;
 use OCP\App\IAppManager;
@@ -98,6 +99,7 @@ class EditorController extends Controller {
         private readonly IInitialState $initialState,
         private readonly IAppManager $appManager,
         private readonly IEventDispatcher $eventDispatcher,
+        private readonly TaskTarget $taskTarget,
     ) {
         parent::__construct($appName, $request);
     }
@@ -561,6 +563,46 @@ class EditorController extends Controller {
         }
 
         return new DataResponse(["message" => $this->trans->t("Notification sent successfully")]);
+    }
+
+    /**
+     * Remember the Deck board and list that tasks created from a document go to
+     *
+     * Only somebody who may change the document may change where its tasks go.
+     * Whether the user may use the board is not checked here: the editor page
+     * reads the board from Deck with the user's own session right afterwards,
+     * and a board the user cannot see simply yields no task entries.
+     *
+     * @param int $fileId - file identifier
+     * @param int $boardId - Deck board identifier
+     * @param int $stackId - identifier of the list on that board
+     *
+     * @return DataResponse
+     */
+    #[NoAdminRequired]
+    public function taskTarget(int $fileId, int $boardId, int $stackId): DataResponse {
+        if (!$this->appConfig->isUserAllowedToUse() || !$this->appManager->isEnabledForUser('deck')) {
+            return new DataResponse(["error" => $this->trans->t("Not permitted")]);
+        }
+
+        $userId = $this->userSession->getUser()?->getUID();
+        [$file, $error] = $this->getFile($userId, $fileId);
+        if (isset($error)) {
+            $this->logger->error("Task target: $fileId $error");
+            // TRANSLATORS Error message: the Deck board chosen for tasks from a document could not be stored.
+            return new DataResponse(["error" => $this->trans->t("The task board could not be saved")]);
+        }
+
+        if (!$file->isUpdateable()) {
+            return new DataResponse(["error" => $this->trans->t("Not permitted")]);
+        }
+
+        if (!$this->taskTarget->remember($file->getId(), $boardId, $stackId)) {
+            // TRANSLATORS Error message: the Deck board chosen for tasks from a document could not be stored.
+            return new DataResponse(["error" => $this->trans->t("The task board could not be saved")]);
+        }
+
+        return new DataResponse([]);
     }
 
     /**
@@ -1353,6 +1395,7 @@ class EditorController extends Controller {
         // share token, so the providers' scripts would load for nothing.
         if ($isLoggedIn && empty($shareToken)) {
             $this->eventDispatcher->dispatchTyped(new RenderReferenceEvent());
+            $this->provideTaskConfig($fileId);
         }
 
         $response = null;
@@ -1575,6 +1618,27 @@ class EditorController extends Controller {
         }
 
         return [null, false];
+    }
+
+    /**
+     * Tell the editor page where tasks from this document go
+     *
+     * The page shows its task entries only when it gets this, so nothing is
+     * provided without Deck. target is the board chosen for the document, or
+     * null while the user still has to choose one. It is only told to somebody
+     * who can open the file.
+     *
+     * @param ?int $fileId - file identifier
+     */
+    private function provideTaskConfig(?int $fileId): void {
+        if (!$this->appManager->isEnabledForUser('deck')) {
+            return;
+        }
+
+        [$file] = $this->getFile($this->userSession->getUser()?->getUID(), $fileId);
+        $this->initialState->provideInitialState('deck-task-config', [
+            "target" => $file === null ? null : $this->taskTarget->forFile($file->getId()),
+        ]);
     }
 
     /**
