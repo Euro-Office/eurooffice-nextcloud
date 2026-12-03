@@ -144,7 +144,10 @@ import { loadState } from '@nextcloud/initial-state'
 
 				if (open) {
 					const fileName = data.name
-					OCA.Eurooffice.OpenEditor(data.id, dir, fileName, winEditor)
+					const extension = OCA.Eurooffice.getFileExtension(fileName)
+					// Without a default action the Files route would open another viewer.
+					const isDefault = !!OCA.Eurooffice.setting.formats?.[extension]?.def
+					OCA.Eurooffice.OpenEditor(data.id, dir, fileName, winEditor, isDefault)
 
 					OCA.Eurooffice.context = {
 						fileName: data.name,
@@ -220,7 +223,7 @@ import { loadState } from '@nextcloud/initial-state'
 
 		if (winEditor && winEditor.location) {
 			if (winEditor !== document && OCA.Eurooffice.setting.enableSharing
-				&& !OCA.Eurooffice.Desktop && !isPublicShare()) {
+				&& !OCA.Eurooffice.Desktop && !isPublicShare() && isDefault) {
 				// Same target as the sharing branch below, but in the window opened beforehand.
 				OCA.Eurooffice.OpenSharingRoute(fileId, winEditor, url)
 				return
