@@ -56,41 +56,53 @@ class TemplateFields {
      */
     public static function extract(string $docx): array {
         $fields = [];
-        self::walk($docx, false, static function (DOMElement $sdt, DOMXPath $xpath, string $index) use (&$fields): void {
-            $type = self::type($sdt, $xpath);
-            if ($type === null) {
-                return;
-            }
+        $path = tempnam(sys_get_temp_dir(), "eotf");
+        if ($path === false) {
+            throw new \RuntimeException("Could not create a temporary file");
+        }
 
-            $field = [
-                "index" => $index,
-                "type" => $type,
-                "alias" => self::property($sdt, $xpath, "w:alias"),
-                "tag" => self::property($sdt, $xpath, "w:tag"),
-                "id" => ($id = self::property($sdt, $xpath, "w:id")) !== null ? (int)$id : null,
-            ];
-            if ($type === "checkbox") {
-                $field["checked"] = self::isChecked($sdt, $xpath);
-            } else {
-                $field["content"] = self::isPlaceholder($sdt, $xpath) ? "" : self::text($sdt, $xpath);
+        try {
+            if (file_put_contents($path, $docx) === false) {
+                throw new \RuntimeException("Could not write a temporary file");
             }
-            $fields[] = $field;
-        });
+            self::walk($path, false, static function (DOMElement $sdt, DOMXPath $xpath, string $index) use (&$fields): void {
+                $type = self::type($sdt, $xpath);
+                if ($type === null) {
+                    return;
+                }
+
+                $field = [
+                    "index" => $index,
+                    "type" => $type,
+                    "alias" => self::property($sdt, $xpath, "w:alias"),
+                    "tag" => self::property($sdt, $xpath, "w:tag"),
+                    "id" => ($id = self::property($sdt, $xpath, "w:id")) !== null ? (int)$id : null,
+                ];
+                if ($type === "checkbox") {
+                    $field["checked"] = self::isChecked($sdt, $xpath);
+                } else {
+                    $field["content"] = self::isPlaceholder($sdt, $xpath) ? "" : self::text($sdt, $xpath);
+                }
+                $fields[] = $field;
+            });
+        } finally {
+            @unlink($path);
+        }
 
         return $fields;
     }
 
     /**
-     * Fill content controls and return the new file content.
+     * Fill content controls in a local .docx file.
      *
      * @param array $values as Nextcloud's dialog sends them: ["ContentControls.ByIndex.0" => ["content" => "…"]]
      */
-    public static function fill(string $docx, array $values): string {
+    public static function fill(string $path, array $values): void {
         if (empty($values)) {
-            return $docx;
+            return;
         }
 
-        return self::walk($docx, true, static function (DOMElement $sdt, DOMXPath $xpath, string $index) use ($values): void {
+        self::walk($path, true, static function (DOMElement $sdt, DOMXPath $xpath, string $index) use ($values): void {
             $value = $values[$index] ?? null;
             if (!is_array($value)) {
                 return;
@@ -107,21 +119,13 @@ class TemplateFields {
 
     /**
      * Visit every content control in document order. When $write is set, save
-     * the changes and return the new file; a part that cannot be read is then
+     * the changes in place; a part that cannot be read is then
      * an error, while listing fields just skips it.
      */
-    private static function walk(string $docx, bool $write, callable $visit): string {
-        $path = tempnam(sys_get_temp_dir(), "eotf");
-        if ($path === false) {
-            throw new \RuntimeException("Could not create a temporary file");
-        }
-
+    private static function walk(string $path, bool $write, callable $visit): void {
         $zip = null;
         $libxmlErrors = libxml_use_internal_errors(true);
         try {
-            if (file_put_contents($path, $docx) === false) {
-                throw new \RuntimeException("Could not write a temporary file");
-            }
             $archive = new ZipArchive();
             if ($archive->open($path) !== true) {
                 throw new \RuntimeException("Not a valid .docx file");
@@ -167,14 +171,11 @@ class TemplateFields {
             if (!$written) {
                 throw new \RuntimeException("Could not write the .docx file");
             }
-
-            return file_get_contents($path);
         } finally {
             libxml_clear_errors();
             libxml_use_internal_errors($libxmlErrors);
             // Drop pending changes, so the archive does not rewrite the file when it is freed
             $zip?->unchangeAll();
-            @unlink($path);
         }
     }
 
