@@ -156,7 +156,7 @@ class RemoteInstance {
             self::update($remote, $status);
         }
 
-        $logger->debug("Remote instance " . $remote . " was stored to database status " . $status, ["app" => self::APP_NAME]);
+        $logger->debug("Remote instance " . $remote . " was stored to database status " . (int)$status, ["app" => self::APP_NAME]);
 
         self::$healthRemote[$remote] = $status;
 
@@ -204,7 +204,9 @@ class RemoteInstance {
         } catch (\Exception $e) {
             $logger->error("Failed to request federated key " . $file->getId(), ['exception' => $e]);
 
-            if ($e->getResponse()->getStatusCode() === 404) {
+            if (method_exists($e, 'getResponse')
+                && $e->getResponse() !== null
+                && $e->getResponse()->getStatusCode() === 404) {
                 self::update($remote, false);
                 $logger->debug("Changed status for remote instance $remote to false", ["app" => self::APP_NAME]);
             }
