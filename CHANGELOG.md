@@ -1,5 +1,29 @@
 # Change Log
 
+## 11.0.7
+
+### Added
+
+- Templates: creating a .docx from a template now asks for the values of its content controls (text, rich text and checkboxes) in Nextcloud's template dialog and fills them in. .dotx templates are not covered yet. @bargib [#271](https://github.com/Euro-Office/eurooffice-nextcloud/pull/271)
+- Smart Picker: type `/` in a document, spreadsheet or presentation to open Nextcloud's pickers. Needs a DocumentServer that includes [web-apps#130](https://github.com/Euro-Office/web-apps/pull/130); older versions ignore it. @chrip [#70](https://github.com/Euro-Office/eurooffice-nextcloud/pull/70)
+- Romanian translation. @chelbanst [#244](https://github.com/Euro-Office/eurooffice-nextcloud/pull/244)
+- Norwegian Bokmål translation. @aksellno [#28](https://github.com/Euro-Office/eurooffice-nextcloud/pull/28)
+
+### Changed
+
+- PDF: Nextcloud's own PDF viewer stays the default for PDFs. Euro-Office opens PDFs only after an admin enables PDF under the default formats setting, and then does so the same way in Files and Talk. @juliusknorr [#211](https://github.com/Euro-Office/eurooffice-nextcloud/pull/211)
+- App store summary is now "Nextcloud Office, powered by Euro-Office", to tell it apart from Nextcloud Office (Collabora). @mritzmann [#107](https://github.com/Euro-Office/eurooffice-nextcloud/pull/107)
+- Translations are now managed in Weblate. @juliusknorr [#223](https://github.com/Euro-Office/eurooffice-nextcloud/pull/223)
+- French translations corrected to match Nextcloud's terminology, and the missing font manager strings added. @yharroch [#272](https://github.com/Euro-Office/eurooffice-nextcloud/pull/272) [#273](https://github.com/Euro-Office/eurooffice-nextcloud/pull/273)
+- firebase/php-jwt updated to 7.2.2. [#286](https://github.com/Euro-Office/eurooffice-nextcloud/pull/286)
+
+### Fixed
+
+- Public links: a session opened with a link's password no longer keeps access after the password is changed. @juliusknorr [#289](https://github.com/Euro-Office/eurooffice-nextcloud/pull/289)
+- Auto logout: editing a document now counts as activity, so users are no longer logged out mid-edit when `auto_logout` is on. Needs a DocumentServer that includes [web-apps#385](https://github.com/Euro-Office/web-apps/pull/385). @moodyjmz [#269](https://github.com/Euro-Office/eurooffice-nextcloud/pull/269)
+- Documents in federated shares open instead of failing with a 500 error. @timm2k [#232](https://github.com/Euro-Office/eurooffice-nextcloud/pull/232)
+- Connection check: a JWT secret shorter than 32 characters now gets a clear message instead of "Provided key is too short". @juliusknorr [#215](https://github.com/Euro-Office/eurooffice-nextcloud/pull/215)
+
 ## 11.0.6
 
 ### Fixed
