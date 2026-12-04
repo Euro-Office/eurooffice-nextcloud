@@ -4,37 +4,25 @@
 
 ### Added
 
-- feat(templates): fill content controls from Nextcloud's template dialog @bargib [#271](https://github.com/Euro-Office/eurooffice-nextcloud/pull/271)
-- feat(l10n): add Romanian translation @chelbanst [#244](https://github.com/Euro-Office/eurooffice-nextcloud/pull/244)
-- feat(l10n): manage translations with gettext and weblate @juliusknorr [#223](https://github.com/Euro-Office/eurooffice-nextcloud/pull/223)
-- feat(smartpicker): open Nextcloud's pickers from the editors @chrip [#70](https://github.com/Euro-Office/eurooffice-nextcloud/pull/70)
-- feat(l10n): add Norwegian Bokmål translation @aksellno [#28](https://github.com/Euro-Office/eurooffice-nextcloud/pull/28)
+- Templates: creating a .docx from a template now asks for the values of its content controls (text, rich text and checkboxes) in Nextcloud's template dialog and fills them in. .dotx templates are not covered yet. @bargib [#271](https://github.com/Euro-Office/eurooffice-nextcloud/pull/271)
+- Smart Picker: type `/` in a document, spreadsheet or presentation to open Nextcloud's pickers. Needs a DocumentServer that includes [web-apps#130](https://github.com/Euro-Office/web-apps/pull/130); older versions ignore it. @chrip [#70](https://github.com/Euro-Office/eurooffice-nextcloud/pull/70)
+- Romanian translation. @chelbanst [#244](https://github.com/Euro-Office/eurooffice-nextcloud/pull/244)
+- Norwegian Bokmål translation. @aksellno [#28](https://github.com/Euro-Office/eurooffice-nextcloud/pull/28)
+
+### Changed
+
+- PDF: Nextcloud's own PDF viewer stays the default for PDFs. Euro-Office opens PDFs only after an admin enables PDF under the default formats setting, and then does so the same way in Files and Talk. @juliusknorr [#211](https://github.com/Euro-Office/eurooffice-nextcloud/pull/211)
+- App store summary is now "Nextcloud Office, powered by Euro-Office", to tell it apart from Nextcloud Office (Collabora). @mritzmann [#107](https://github.com/Euro-Office/eurooffice-nextcloud/pull/107)
+- Translations are now managed in Weblate. @juliusknorr [#223](https://github.com/Euro-Office/eurooffice-nextcloud/pull/223)
+- French translations corrected to match Nextcloud's terminology, and the missing font manager strings added. @yharroch [#272](https://github.com/Euro-Office/eurooffice-nextcloud/pull/272) [#273](https://github.com/Euro-Office/eurooffice-nextcloud/pull/273)
+- firebase/php-jwt updated to 7.2.2. [#286](https://github.com/Euro-Office/eurooffice-nextcloud/pull/286)
 
 ### Fixed
 
-- fix(share): check the share password hash for public links @juliusknorr [#289](https://github.com/Euro-Office/eurooffice-nextcloud/pull/289)
-- fix(l10n): align French translations with Nextcloud terminology @yharroch [#273](https://github.com/Euro-Office/eurooffice-nextcloud/pull/273)
-- fix(l10n): add missing French font manager translations @yharroch [#272](https://github.com/Euro-Office/eurooffice-nextcloud/pull/272)
-- fix: 🐛 count editing in the editor as activity for auto_logout @moodyjmz [#269](https://github.com/Euro-Office/eurooffice-nextcloud/pull/269)
-- fix: open federated shared documents @timm2k [#232](https://github.com/Euro-Office/eurooffice-nextcloud/pull/232)
-- fix: explain JWT secret minimum length in connection check @juliusknorr [#215](https://github.com/Euro-Office/eurooffice-nextcloud/pull/215)
-- fix(pdf): make Euro-Office opt-in as default PDF viewer @juliusknorr [#211](https://github.com/Euro-Office/eurooffice-nextcloud/pull/211)
-
-### Other
-
-- chore(deps): update php tool constraint to 8.6.* @renovate[bot] [#305](https://github.com/Euro-Office/eurooffice-nextcloud/pull/305)
-- chore(deps): update icewind1991/nextcloud-version-matrix action to v1.3.6 @renovate[bot] [#304](https://github.com/Euro-Office/eurooffice-nextcloud/pull/304)
-- ci: sync workflows from organization templates @eo-robot [#303](https://github.com/Euro-Office/eurooffice-nextcloud/pull/303)
-- chore(deps): update dependency firebase/php-jwt to v7.2.2 @renovate[bot] [#286](https://github.com/Euro-Office/eurooffice-nextcloud/pull/286)
-- chore(renovate): use the org preset and group vue and vite @juliusknorr [#277](https://github.com/Euro-Office/eurooffice-nextcloud/pull/277)
-- chore(deps): update peter-evans/create-pull-request action to v8.1.3 @renovate[bot] [#276](https://github.com/Euro-Office/eurooffice-nextcloud/pull/276)
-- chore(deps): update icewind1991/nextcloud-version-matrix action to v1.3.4 @renovate[bot] [#266](https://github.com/Euro-Office/eurooffice-nextcloud/pull/266)
-- chore(deps): update dependency node to v26 @renovate[bot] [#256](https://github.com/Euro-Office/eurooffice-nextcloud/pull/256)
-- ci: sync workflows from organization templates @eo-robot [#237](https://github.com/Euro-Office/eurooffice-nextcloud/pull/237)
-- chore(deps): update peter-evans/create-pull-request action to v8 @renovate[bot] [#236](https://github.com/Euro-Office/eurooffice-nextcloud/pull/236)
-- ci(release): fix and document the release process @juliusknorr [#231](https://github.com/Euro-Office/eurooffice-nextcloud/pull/231)
-- chore(deps): update shivammathur/setup-php action to v2.40.0 @renovate[bot] [#229](https://github.com/Euro-Office/eurooffice-nextcloud/pull/229)
-- chore(appinfo): rename app summary to "Nextcloud Office, powered by Euro-Office" @mritzmann [#107](https://github.com/Euro-Office/eurooffice-nextcloud/pull/107)
+- Public links: a session opened with a link's password no longer keeps access after the password is changed. @juliusknorr [#289](https://github.com/Euro-Office/eurooffice-nextcloud/pull/289)
+- Auto logout: editing a document now counts as activity, so users are no longer logged out mid-edit when `auto_logout` is on. Needs a DocumentServer that includes [web-apps#385](https://github.com/Euro-Office/web-apps/pull/385). @moodyjmz [#269](https://github.com/Euro-Office/eurooffice-nextcloud/pull/269)
+- Documents in federated shares open instead of failing with a 500 error. @timm2k [#232](https://github.com/Euro-Office/eurooffice-nextcloud/pull/232)
+- Connection check: a JWT secret shorter than 32 characters now gets a clear message instead of "Provided key is too short". @juliusknorr [#215](https://github.com/Euro-Office/eurooffice-nextcloud/pull/215)
 
 ## 11.0.6
 
