@@ -276,3 +276,8 @@ When the _Log-in credentials, save in session_ authentication type is used, the 
 
 * When a file is opened for editing in Euro-Office while being simultaneously edited in other tools, changes may be overwritten or lost. To avoid conflicts and ensure smooth collaboration, we recommend using the Temporary File Lock application: https://apps.nextcloud.com/apps/files_lock. This helps prevent parallel editing and safeguards your work.
 
+## License 📄
+
+The Euro-Office app for Nextcloud is based on the original ONLYOFFICE app for Nextcloud developed by Ascensio System SIA ([ONLYOFFICE/onlyoffice-nextcloud](https://github.com/ONLYOFFICE/onlyoffice-nextcloud)). Euro-Office is not affiliated with, endorsed by, or sponsored by Ascensio System SIA. ONLYOFFICE is a trademark of Ascensio System SIA.
+
+It is licensed under the GNU Affero General Public License v3.0 (AGPL-3.0-only), see [LICENSE](LICENSE), with the additional term under Section 7(a) stated in the upstream file headers (Ascensio System SIA excludes the warranty of non-infringement of third-party rights). GUI elements (including illustrations and icon sets) and technical writing content are licensed under CC BY-SA 4.0, as stated in the upstream file headers. Third-party components are listed in [3rd-Party.license](3rd-Party.license).
