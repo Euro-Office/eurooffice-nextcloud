@@ -1,5 +1,41 @@
 # Change Log
 
+## 11.0.7
+
+### Added
+
+- feat(templates): fill content controls from Nextcloud's template dialog @bargib [#271](https://github.com/Euro-Office/eurooffice-nextcloud/pull/271)
+- feat(l10n): add Romanian translation @chelbanst [#244](https://github.com/Euro-Office/eurooffice-nextcloud/pull/244)
+- feat(l10n): manage translations with gettext and weblate @juliusknorr [#223](https://github.com/Euro-Office/eurooffice-nextcloud/pull/223)
+- feat(smartpicker): open Nextcloud's pickers from the editors @chrip [#70](https://github.com/Euro-Office/eurooffice-nextcloud/pull/70)
+- feat(l10n): add Norwegian Bokmål translation @aksellno [#28](https://github.com/Euro-Office/eurooffice-nextcloud/pull/28)
+
+### Fixed
+
+- fix(share): check the share password hash for public links @juliusknorr [#289](https://github.com/Euro-Office/eurooffice-nextcloud/pull/289)
+- fix(l10n): align French translations with Nextcloud terminology @yharroch [#273](https://github.com/Euro-Office/eurooffice-nextcloud/pull/273)
+- fix(l10n): add missing French font manager translations @yharroch [#272](https://github.com/Euro-Office/eurooffice-nextcloud/pull/272)
+- fix: 🐛 count editing in the editor as activity for auto_logout @moodyjmz [#269](https://github.com/Euro-Office/eurooffice-nextcloud/pull/269)
+- fix: open federated shared documents @timm2k [#232](https://github.com/Euro-Office/eurooffice-nextcloud/pull/232)
+- fix: explain JWT secret minimum length in connection check @juliusknorr [#215](https://github.com/Euro-Office/eurooffice-nextcloud/pull/215)
+- fix(pdf): make Euro-Office opt-in as default PDF viewer @juliusknorr [#211](https://github.com/Euro-Office/eurooffice-nextcloud/pull/211)
+
+### Other
+
+- chore(deps): update php tool constraint to 8.6.* @renovate[bot] [#305](https://github.com/Euro-Office/eurooffice-nextcloud/pull/305)
+- chore(deps): update icewind1991/nextcloud-version-matrix action to v1.3.6 @renovate[bot] [#304](https://github.com/Euro-Office/eurooffice-nextcloud/pull/304)
+- ci: sync workflows from organization templates @eo-robot [#303](https://github.com/Euro-Office/eurooffice-nextcloud/pull/303)
+- chore(deps): update dependency firebase/php-jwt to v7.2.2 @renovate[bot] [#286](https://github.com/Euro-Office/eurooffice-nextcloud/pull/286)
+- chore(renovate): use the org preset and group vue and vite @juliusknorr [#277](https://github.com/Euro-Office/eurooffice-nextcloud/pull/277)
+- chore(deps): update peter-evans/create-pull-request action to v8.1.3 @renovate[bot] [#276](https://github.com/Euro-Office/eurooffice-nextcloud/pull/276)
+- chore(deps): update icewind1991/nextcloud-version-matrix action to v1.3.4 @renovate[bot] [#266](https://github.com/Euro-Office/eurooffice-nextcloud/pull/266)
+- chore(deps): update dependency node to v26 @renovate[bot] [#256](https://github.com/Euro-Office/eurooffice-nextcloud/pull/256)
+- ci: sync workflows from organization templates @eo-robot [#237](https://github.com/Euro-Office/eurooffice-nextcloud/pull/237)
+- chore(deps): update peter-evans/create-pull-request action to v8 @renovate[bot] [#236](https://github.com/Euro-Office/eurooffice-nextcloud/pull/236)
+- ci(release): fix and document the release process @juliusknorr [#231](https://github.com/Euro-Office/eurooffice-nextcloud/pull/231)
+- chore(deps): update shivammathur/setup-php action to v2.40.0 @renovate[bot] [#229](https://github.com/Euro-Office/eurooffice-nextcloud/pull/229)
+- chore(appinfo): rename app summary to "Nextcloud Office, powered by Euro-Office" @mritzmann [#107](https://github.com/Euro-Office/eurooffice-nextcloud/pull/107)
+
 ## 11.0.6
 
 ### Fixed
