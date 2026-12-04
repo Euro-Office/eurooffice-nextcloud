@@ -391,6 +391,14 @@ msgstr "Information"
 msgid "Insert image"
 msgstr "Insérer une image"
 
+#: src/smartpicker.js
+msgid "Insert into document"
+msgstr ""
+
+#: src/smartpicker.js
+msgid "Insert this result into the document"
+msgstr ""
+
 #: lib/Controller/TemplateController.php
 msgid "Invalid file provided"
 msgstr "Fichier non valide"
@@ -497,10 +505,6 @@ msgid "Nextcloud Office address for internal requests from the server"
 msgstr ""
 "Adresse de Nextcloud Office pour les requêtes internes provenant du serveur"
 
-#: specialAppInfoFakeDummyForL10nScript.php
-msgid "Nextcloud Office app"
-msgstr ""
-
 #: lib/Controller/EditorController.php
 #: lib/DirectEditor.php
 #: lib/DocumentService.php
@@ -517,6 +521,10 @@ msgstr ""
 #: lib/Cron/EditorsCheck.php
 msgid "Nextcloud Office server is not available"
 msgstr "Le serveur Nextcloud Office n'est pas disponible"
+
+#: specialAppInfoFakeDummyForL10nScript.php
+msgid "Nextcloud Office, powered by Euro-Office"
+msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
 msgid ""
@@ -834,6 +842,13 @@ msgstr ""
 #: lib/Controller/EditorController.php
 msgid "The required folder was not found"
 msgstr "Le dossier requis n'a pas été trouvé"
+
+#: lib/DocumentService.php
+msgid ""
+"The secret key must be at least 32 characters long. Generate a new one, for "
+"example with \"openssl rand -hex 32\", and set the same key in the Euro-"
+"Office DocumentServer and in the Nextcloud Office settings."
+msgstr ""
 
 #: lib/EmailManager.php
 msgid ""

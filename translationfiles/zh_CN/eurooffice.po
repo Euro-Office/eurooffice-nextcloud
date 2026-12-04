@@ -381,6 +381,14 @@ msgstr "信息"
 msgid "Insert image"
 msgstr "插入图片"
 
+#: src/smartpicker.js
+msgid "Insert into document"
+msgstr ""
+
+#: src/smartpicker.js
+msgid "Insert this result into the document"
+msgstr ""
+
 #: lib/Controller/TemplateController.php
 msgid "Invalid file provided"
 msgstr "提供了无效文件"
@@ -479,10 +487,6 @@ msgstr "Nextcloud Office地址"
 msgid "Nextcloud Office address for internal requests from the server"
 msgstr "服务器内部请求 Nextcloud Office 的地址"
 
-#: specialAppInfoFakeDummyForL10nScript.php
-msgid "Nextcloud Office app"
-msgstr ""
-
 #: lib/Controller/EditorController.php
 #: lib/DirectEditor.php
 #: lib/DocumentService.php
@@ -496,6 +500,10 @@ msgstr "Nextcloud Office 服务器无法连接，请联系管理员。"
 #: lib/Cron/EditorsCheck.php
 msgid "Nextcloud Office server is not available"
 msgstr "Nextcloud Office 服务器不可用"
+
+#: specialAppInfoFakeDummyForL10nScript.php
+msgid "Nextcloud Office, powered by Euro-Office"
+msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
 msgid ""
@@ -795,6 +803,13 @@ msgstr "文件 URL 中的域与文档服务器的域不匹配"
 #: lib/Controller/EditorController.php
 msgid "The required folder was not found"
 msgstr "未找到所需文件夹"
+
+#: lib/DocumentService.php
+msgid ""
+"The secret key must be at least 32 characters long. Generate a new one, for "
+"example with \"openssl rand -hex 32\", and set the same key in the Euro-"
+"Office DocumentServer and in the Nextcloud Office settings."
+msgstr ""
 
 #: lib/EmailManager.php
 msgid ""
