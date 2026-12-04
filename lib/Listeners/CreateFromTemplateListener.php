@@ -68,7 +68,37 @@ class CreateFromTemplateListener implements IEventListener {
         if (!empty($fields) && $template->getMimeType() === TemplateFields::MIMETYPE
             && !$this->appManager->isEnabledForUser("richdocuments")) {
             try {
-                $targetFile->putContent(TemplateFields::fill($template->getContent(), $fields));
+                $path = tempnam(sys_get_temp_dir(), "eotf");
+                if ($path === false) {
+                    throw new \RuntimeException("Could not create a temporary file");
+                }
+                try {
+                    $input = $template->fopen("rb");
+                    if (!is_resource($input)) {
+                        throw new \RuntimeException("Could not open the template");
+                    }
+                    try {
+                        if (file_put_contents($path, $input) === false) {
+                            throw new \RuntimeException("Could not copy the template");
+                        }
+                    } finally {
+                        fclose($input);
+                    }
+                    TemplateFields::fill($path, $fields);
+                    $output = fopen($path, "rb");
+                    if ($output === false) {
+                        throw new \RuntimeException("Could not open the filled template");
+                    }
+                    try {
+                        $targetFile->putContent($output);
+                    } finally {
+                        if (is_resource($output)) {
+                            fclose($output);
+                        }
+                    }
+                } finally {
+                    unlink($path);
+                }
             } catch (\Throwable $e) {
                 // Remove the unfilled copy; Nextcloud then reports that the file could not be created
                 $this->logger->error("Could not fill the template fields of " . $targetFile->getName(), ["exception" => $e]);
