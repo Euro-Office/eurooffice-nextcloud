@@ -271,6 +271,17 @@ class AppConfig {
     public $_customizationPlugins = "customization_plugins";
 
     /**
+     * The config key for the Deck board that tasks go to from a document
+     * nobody has chosen a board for
+     */
+    private string $_taskBoardId = "taskBoardId";
+
+    /**
+     * The config key for the list (Deck calls it a stack) on that board
+     */
+    private string $_taskStackId = "taskStackId";
+
+    /**
      * The config key for the disable downloading
      *
      * @var string
@@ -1292,6 +1303,20 @@ class AppConfig {
      */
     public function getCustomizationPlugins(): bool {
         return $this->appConfig->getValueString($this->appName, $this->_customizationPlugins, "true") === "true";
+    }
+
+    /**
+     * Get the default Deck board for tasks, 0 when none is set
+     */
+    public function getTaskBoardId(): int {
+        return (int)$this->appConfig->getValueString($this->appName, $this->_taskBoardId, "0");
+    }
+
+    /**
+     * Get the list on the default Deck board for tasks, 0 when none is set
+     */
+    public function getTaskStackId(): int {
+        return (int)$this->appConfig->getValueString($this->appName, $this->_taskStackId, "0");
     }
 
     /**

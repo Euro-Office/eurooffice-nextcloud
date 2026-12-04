@@ -199,8 +199,9 @@ import { describeRegistry, handleSmartPickerRequest, hasProviderRegistry, listPr
 	 * cannot work this out for itself.
 	 */
 	OCA.Eurooffice.pushSmartPickerProviders = function() {
-		const docEditor = document.querySelector(OCA.Eurooffice.frameSelector)
-			?.contentWindow?.OCA?.Eurooffice?.docEditor
+		const connector = document.querySelector(OCA.Eurooffice.frameSelector)
+			?.contentWindow?.OCA?.Eurooffice
+		const docEditor = connector?.docEditor
 		if (typeof docEditor?.setSmartPickerProviders !== 'function') {
 			return
 		}
@@ -209,7 +210,10 @@ import { describeRegistry, handleSmartPickerRequest, hasProviderRegistry, listPr
 				describeRegistry())
 			return
 		}
-		docEditor.setSmartPickerProviders({ providers: listProviders() })
+		// The task entries belong to the connector page, which serves them
+		// itself; they are only passed through so this list keeps them.
+		const taskProviders = connector.listTaskProviders?.() ?? []
+		docEditor.setSmartPickerProviders({ providers: [...listProviders(), ...taskProviders] })
 	}
 
 	OCA.Eurooffice.onDocumentReady = function() {
@@ -295,6 +299,9 @@ import { describeRegistry, handleSmartPickerRequest, hasProviderRegistry, listPr
 			break
 		case 'editorRequestSmartPicker':
 			OCA.Eurooffice.onSmartPickerRequest(event.data.param?.selectedText, event.data.param?.source, event.data.param?.providerId)
+			break
+		case 'editorSmartPickerProvidersChanged':
+			OCA.Eurooffice.pushSmartPickerProviders()
 			break
 		case 'editorRequestMailMergeRecipients':
 			OCA.Eurooffice.onRequestMailMergeRecipients(event.data.param)

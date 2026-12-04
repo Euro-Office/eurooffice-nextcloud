@@ -36,6 +36,7 @@ return [
        ["name" => "editor#users", "url" => "/ajax/users", "verb" => "GET"],
        ["name" => "editor#user_info", "url" => "/ajax/userInfo", "verb" => "GET"],
        ["name" => "editor#mention", "url" => "/ajax/mention", "verb" => "POST"],
+       ["name" => "editor#task_target", "url" => "/ajax/tasktarget", "verb" => "POST"],
        ["name" => "editor#reference", "url" => "/ajax/reference", "verb" => "POST"],
        ["name" => "editor#create", "url" => "/ajax/new", "verb" => "POST"],
        ["name" => "editor#convert", "url" => "/ajax/convert", "verb" => "POST"],
