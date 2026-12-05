@@ -166,40 +166,32 @@ import { loadState } from '@nextcloud/initial-state'
 	}
 
 	/**
-	 * Navigates Files to the file with the sharing sidebar and loads that URL in winEditor
-	 * once the route change has been applied. If the navigation fails or ends on another
-	 * route, winEditor opens the editor URL directly instead.
+	 * Loads the Files view of the file with the sharing sidebar in winEditor. The URL is
+	 * built here instead of navigating the current tab, so Files in this tab never sees
+	 * openfile=true and cannot start a second editor through the default action.
 	 *
 	 * @param {number} fileId the file to open
+	 * @param {string} fileDir directory of the file
 	 * @param {Window|null} winEditor the window opened during the user action
-	 * @param {string} editorUrl fallback URL of the editor
 	 */
-	OCA.Eurooffice.OpenSharingRoute = function(fileId, winEditor, editorUrl) {
-		const openIn = (target) => {
-			OCA.Eurooffice.SetDefaultUrl()
-			if (winEditor) {
-				winEditor.location.href = target
-			} else {
-				window.open(target, '_blank')
-			}
-		}
-
-		Promise.resolve(window.OCP?.Files?.Router?.goToRoute(
-			null, // use default route
-			{ view: 'files', fileid: fileId },
-			{ ...OCP.Files.Router.query, openfile: 'true', enableSharing: 'true' },
-		)).then(() => {
-			const params = window.OCP?.Files?.Router?.params
-			const query = window.OCP?.Files?.Router?.query
-			if (String(params?.fileid) === String(fileId) && query?.openfile === 'true') {
-				openIn(window.location.href)
-			} else {
-				openIn(editorUrl)
-			}
-		}, (error) => {
-			console.error('Eurooffice: navigation to the shared file failed', error)
-			openIn(editorUrl)
+	OCA.Eurooffice.OpenSharingRoute = function(fileId, fileDir, winEditor) {
+		// eslint-disable-next-line no-unused-vars
+		const { openfile, enableSharing, ...query } = window.OCP?.Files?.Router?.query || {}
+		const params = new URLSearchParams({
+			...query,
+			dir: fileDir || query.dir || '/',
+			openfile: 'true',
+			enableSharing: 'true',
 		})
+		const target = generateUrl('/apps/files/files/{fileId}', { fileId }) + '?' + params.toString()
+
+		// Clears openfile if this tab itself was opened with it.
+		OCA.Eurooffice.SetDefaultUrl()
+		if (winEditor) {
+			winEditor.location.href = target
+		} else {
+			window.open(target, '_blank')
+		}
 	}
 
 	OCA.Eurooffice.OpenEditor = function(fileId, fileDir, fileName, winEditor, isDefault = true) {
@@ -225,7 +217,7 @@ import { loadState } from '@nextcloud/initial-state'
 			if (winEditor !== document && OCA.Eurooffice.setting.enableSharing
 				&& !OCA.Eurooffice.Desktop && !isPublicShare() && isDefault) {
 				// Same target as the sharing branch below, but in the window opened beforehand.
-				OCA.Eurooffice.OpenSharingRoute(fileId, winEditor, url)
+				OCA.Eurooffice.OpenSharingRoute(fileId, fileDir, winEditor)
 				return
 			}
 			OCA.Eurooffice.SetDefaultUrl()
@@ -239,11 +231,13 @@ import { loadState } from '@nextcloud/initial-state'
 		} else {
 			if (OCA.Eurooffice.setting.enableSharing
 				&& !isPublicShare()
+				// Without a default action the Files route would open another viewer.
+				&& isDefault
 				&& (window.OCP?.Files?.Router?.query?.openfile === undefined || window.OCP?.Files?.Router?.query?.openfile === 'false'
 					|| window.OCP?.Files?.Router?.query?.enableSharing === undefined
 				)) {
-				// Open the window during the click, the route change below is asynchronous.
-				OCA.Eurooffice.OpenSharingRoute(fileId, window.open('', '_blank'), url)
+				// Open the Files view in a new window, this tab keeps its current route.
+				OCA.Eurooffice.OpenSharingRoute(fileId, fileDir, window.open('', '_blank'))
 				return
 			}
 			OCA.Eurooffice.frameSelector = '#euroofficeFrame'
