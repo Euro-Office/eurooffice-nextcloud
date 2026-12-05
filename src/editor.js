@@ -463,6 +463,9 @@ import { createUserActivityHandler } from './userActivity.js'
 		// provider, so we open that provider's picker directly instead of the
 		// Nextcloud provider-selection modal.
 		const providerId = event?.data?.providerId ?? event?.providerId ?? ''
+		// What the user wrote in front of the "/", for the picker to start from.
+		// Only editors that can read it send it.
+		const contextText = typeof event?.data?.contextText === 'string' ? event.data.contextText : ''
 		// Only relay when there really is an outer page. When the editor is opened
 		// standalone this page IS the top level, so window.parent is window and the
 		// message would be posted straight back to ourselves -- it looked like the
@@ -470,7 +473,7 @@ import { createUserActivityHandler } from './userActivity.js'
 		if (OCA.Eurooffice.inframe && window.parent !== window) {
 			window.parent.postMessage({
 				method: 'editorRequestSmartPicker',
-				param: { selectedText, source, providerId },
+				param: { selectedText, source, providerId, contextText },
 			}, '*')
 			return
 		}
@@ -479,6 +482,7 @@ import { createUserActivityHandler } from './userActivity.js'
 			selectedText,
 			source,
 			providerId,
+			contextText,
 			target: {
 				// Standalone means not in the Viewer, so no focus trap to join.
 				isInsideViewer: () => false,
