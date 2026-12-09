@@ -57,6 +57,40 @@ describe('listener frame removal', () => {
 		expect(document.querySelector('link[rel="icon"]').getAttribute('href')).toBe('/favicon.ico')
 	})
 
+	it('resets title and favicon when the Viewer closes around the frame', async () => {
+		const viewer = document.createElement('div')
+		viewer.id = 'viewer'
+		document.body.appendChild(viewer)
+		addViewerWrapper(viewer)
+
+		viewer.remove()
+		await flushObserver()
+
+		expect(OCA.Eurooffice.frameSelector).toBeNull()
+		expect(document.title).toBe('Files')
+		expect(document.querySelector('link[rel="icon"]').getAttribute('href')).toBe('/favicon.ico')
+	})
+
+	it('resets title and favicon when the inline editor closes while the Viewer root stays mounted', async () => {
+		const viewer = document.createElement('div')
+		viewer.id = 'viewer'
+		document.body.appendChild(viewer)
+		const container = document.createElement('div')
+		container.className = 'eurooffice-iframe-container'
+		const frame = document.createElement('iframe')
+		frame.id = 'euroofficeFrame'
+		container.appendChild(frame)
+		document.body.appendChild(container)
+		OCA.Eurooffice.frameSelector = '#euroofficeFrame'
+
+		frame.remove()
+		await flushObserver()
+
+		expect(OCA.Eurooffice.frameSelector).toBeNull()
+		expect(document.title).toBe('Files')
+		expect(document.querySelector('link[rel="icon"]').getAttribute('href')).toBe('/favicon.ico')
+	})
+
 	it('keeps the title of the open viewer file when a hidden previous office frame is removed', async () => {
 		const viewer = document.createElement('div')
 		viewer.id = 'viewer'
