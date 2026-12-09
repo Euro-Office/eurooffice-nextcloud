@@ -30,6 +30,11 @@ msgstr "%1$s te-a menționat în %2$s: „%3$s”."
 msgid "%1$s mentioned you in the document comment"
 msgstr "%1$s te-a menționat într-un comentariu din document"
 
+#: lib/Controller/RenameController.php
+#, php-format
+msgid "A file with this name already exists. The file was renamed to \"%s\"."
+msgstr ""
+
 #: lib/Controller/CallbackController.php
 msgid "Access denied"
 msgstr "Acces refuzat"
@@ -322,6 +327,7 @@ msgstr "Fișierul a fost convertit. Conținutul poate arăta diferit."
 #: lib/Controller/CallbackController.php
 #: lib/Controller/EditorApiController.php
 #: lib/Controller/EditorController.php
+#: lib/Controller/RenameController.php
 #: lib/FileUtility.php
 msgid "File not found"
 msgstr "Fișierul nu a fost găsit"
@@ -337,6 +343,10 @@ msgstr "Fișier salvat"
 #: src/editor.js
 msgid "FileId is empty"
 msgstr "ID-ul fișierului este gol"
+
+#: lib/FileRenamer.php
+msgid "Filename is too long"
+msgstr ""
 
 #: lib/Controller/CallbackController.php
 msgid "Files not found"
@@ -395,6 +405,11 @@ msgstr ""
 #: lib/Controller/TemplateController.php
 msgid "Invalid file provided"
 msgstr "A fost furnizat un fișier invalid"
+
+#: lib/Controller/RenameController.php
+#: lib/FileRenamer.php
+msgid "Invalid filename"
+msgstr ""
 
 #: lib/Controller/CallbackController.php
 #: lib/Controller/EditorApiController.php
@@ -523,6 +538,7 @@ msgstr ""
 #: lib/Controller/CallbackController.php
 #: lib/Controller/EditorApiController.php
 #: lib/Controller/EditorController.php
+#: lib/Controller/RenameController.php
 #: lib/DirectEditor.php
 msgid "Not permitted"
 msgstr "Nepermis"
@@ -607,6 +623,10 @@ msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
 msgid "Regeneration failed: {error}"
+msgstr ""
+
+#: src/editor.js
+msgid "Reload the page to see the current name."
 msgstr ""
 
 #: src/share.js
@@ -818,6 +838,15 @@ msgstr ""
 "Domeniul din URL-ul fișierului nu corespunde domeniului serverului de "
 "documente"
 
+#: lib/Controller/RenameController.php
+#: src/editor.js
+msgid "The file could not be renamed"
+msgstr ""
+
+#: lib/Controller/RenameController.php
+msgid "The file is locked and cannot be renamed"
+msgstr ""
+
 #: lib/Controller/EditorController.php
 msgid "The required folder was not found"
 msgstr "Dosarul necesar nu a fost găsit"
@@ -928,6 +957,10 @@ msgstr ""
 #: lib/FileUtility.php
 msgid "You do not have enough permissions to view the file"
 msgstr "Nu ai suficiente permisiuni pentru a vizualiza fișierul"
+
+#: lib/Controller/RenameController.php
+msgid "You do not have permission to rename this file"
+msgstr ""
 
 #: lib/Controller/EditorController.php
 msgid "You don't have enough permission to create"

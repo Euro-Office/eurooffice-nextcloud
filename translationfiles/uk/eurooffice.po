@@ -32,6 +32,11 @@ msgstr "%1$s згадав у %2$s: \"%3$s\"."
 msgid "%1$s mentioned you in the document comment"
 msgstr "%1$s згадав(ла) вас у коментарі до документа"
 
+#: lib/Controller/RenameController.php
+#, php-format
+msgid "A file with this name already exists. The file was renamed to \"%s\"."
+msgstr ""
+
 #: lib/Controller/CallbackController.php
 msgid "Access denied"
 msgstr "Доступ заборонено"
@@ -323,6 +328,7 @@ msgstr "Файл конвертовано. При цьому форматува�
 #: lib/Controller/CallbackController.php
 #: lib/Controller/EditorApiController.php
 #: lib/Controller/EditorController.php
+#: lib/Controller/RenameController.php
 #: lib/FileUtility.php
 msgid "File not found"
 msgstr "Файл не знайдено"
@@ -338,6 +344,10 @@ msgstr "Файл збережено"
 #: src/editor.js
 msgid "FileId is empty"
 msgstr "Ідентифікатор файлу не визначено"
+
+#: lib/FileRenamer.php
+msgid "Filename is too long"
+msgstr ""
 
 #: lib/Controller/CallbackController.php
 msgid "Files not found"
@@ -396,6 +406,11 @@ msgstr ""
 #: lib/Controller/TemplateController.php
 msgid "Invalid file provided"
 msgstr "Вибрано недійсний файл"
+
+#: lib/Controller/RenameController.php
+#: lib/FileRenamer.php
+msgid "Invalid filename"
+msgstr ""
 
 #: lib/Controller/CallbackController.php
 #: lib/Controller/EditorApiController.php
@@ -527,6 +542,7 @@ msgstr ""
 #: lib/Controller/CallbackController.php
 #: lib/Controller/EditorApiController.php
 #: lib/Controller/EditorController.php
+#: lib/Controller/RenameController.php
 #: lib/DirectEditor.php
 msgid "Not permitted"
 msgstr "Операцію не дозволено"
@@ -611,6 +627,10 @@ msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
 msgid "Regeneration failed: {error}"
+msgstr ""
+
+#: src/editor.js
+msgid "Reload the page to see the current name."
 msgstr ""
 
 #: src/share.js
@@ -821,6 +841,15 @@ msgid ""
 "The domain in the file url does not match the domain of the Document server"
 msgstr "Домен у посиланні на файл не збігається з доменом сервера документів"
 
+#: lib/Controller/RenameController.php
+#: src/editor.js
+msgid "The file could not be renamed"
+msgstr ""
+
+#: lib/Controller/RenameController.php
+msgid "The file is locked and cannot be renamed"
+msgstr ""
+
 #: lib/Controller/EditorController.php
 msgid "The required folder was not found"
 msgstr "Каталог не знайдено"
@@ -929,6 +958,10 @@ msgstr ""
 #: lib/FileUtility.php
 msgid "You do not have enough permissions to view the file"
 msgstr "Недостатньо прав для перегляду файлу"
+
+#: lib/Controller/RenameController.php
+msgid "You do not have permission to rename this file"
+msgstr ""
 
 #: lib/Controller/EditorController.php
 msgid "You don't have enough permission to create"
