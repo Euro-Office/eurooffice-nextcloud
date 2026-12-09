@@ -333,7 +333,8 @@ import { describeRegistry, handleSmartPickerRequest, hasProviderRegistry, listPr
 			.some(node => node.matches?.(selector) || node.querySelector?.(selector)))
 		if (frameRemoved && !document.querySelector(selector)) {
 			OCA.Eurooffice.changeFavicon(OCA.Eurooffice.favIconBase)
-			if (!document.getElementById('viewer')) {
+			// Only the Viewer frame leaves the title to the Viewer: its #viewer root can stay in the page after it closes
+			if (selector !== '#euroofficeViewerFrame' || !document.getElementById('viewer')) {
 				window.document.title = OCA.Eurooffice.titleBase
 			}
 			OCA.Eurooffice.frameSelector = null
