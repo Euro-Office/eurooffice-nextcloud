@@ -25,6 +25,8 @@
 
 import moment from '@nextcloud/moment'
 import axios from '@nextcloud/axios'
+import { describeRegistry, handleSmartPickerRequest, hasProviderRegistry, listProviders } from './smartpicker.js'
+import { createUserActivityHandler } from './userActivity.js'
 
 /**
  * @param {object} OCA Nextcloud OCA object
@@ -151,9 +153,32 @@ import axios from '@nextcloud/axios'
 							// the 'eurooffice' namespace so it works on every editor layout
 							// (including the inframe 'base' layout that doesn't run the
 							// Assistant app's own initial-state bootstrap).
-							const assistantAvailable = !!OCP?.InitialState?.loadState?.('eurooffice', 'assistant-enabled', false)
+							//
+							// Both features need a real Nextcloud user: the Reference and
+							// TaskProcessing OCS routes are user-scoped, so on a public
+							// share or an anonymous session they would only produce 401s.
+							// Hide the affordances instead of offering something that fails.
+							const hasUser = !!OCA.Eurooffice.currentUser?.uid && !OCA.Eurooffice.shareToken
+							const assistantAvailable = hasUser
+								&& !!OCP?.InitialState?.loadState?.('eurooffice', 'assistant-enabled', false)
+							// Unlike the Assistant, the Smart Picker has no app or admin
+							// switch to read: reference providers are part of Nextcloud
+							// itself, so a logged-in user is the only condition. The typeof
+							// guards keep older document servers working; the editor side of
+							// these calls came with Euro-Office/web-apps#130.
+							if (typeof OCA.Eurooffice.docEditor.setSmartPickerAvailable === 'function') {
+								OCA.Eurooffice.docEditor.setSmartPickerAvailable(hasUser)
+							}
 							if (typeof OCA.Eurooffice.docEditor.setAssistantAvailable === 'function') {
 								OCA.Eurooffice.docEditor.setAssistantAvailable(assistantAvailable)
+							}
+							// Give the editor the providers for its "/" menu. Embedded in
+							// another page, the outer page serves every picker request
+							// (see onRequestSmartPicker), so only its list can be opened and
+							// listener.js pushes it on onDocumentReady. Push this page's own
+							// list only when it is the top-level page.
+							if (!(OCA.Eurooffice.inframe && window.parent !== window)) {
+								OCA.Eurooffice.pushSmartPickerProviders('app-ready', hasUser)
 							}
 						}
 
@@ -190,6 +215,14 @@ import axios from '@nextcloud/axios'
 
 						if (OCA.Eurooffice.directEditor || OCA.Eurooffice.inframe) {
 							config.events.onRequestClose = OCA.Eurooffice.onRequestClose
+						}
+
+						// Core skips idle tracking for guests, so there is nothing to report for them
+						if (OCA.Eurooffice.currentUser?.uid) {
+							const onUserActivity = createUserActivityHandler(OCA.Eurooffice.currentWindow)
+							if (onUserActivity) {
+								config.events.onUserActivity = onUserActivity
+							}
 						}
 
 						if (OCA.Eurooffice.inframe
@@ -289,6 +322,8 @@ import axios from '@nextcloud/axios'
 	}
 
 	OCA.Eurooffice.onDocumentReady = function() {
+		OCA.Eurooffice.pushSmartPickerProviders('document-ready',
+			!!OCA.Eurooffice.currentUser?.uid && !OCA.Eurooffice.shareToken)
 		if (OCA.Eurooffice.inframe) {
 			window.parent.postMessage({
 				method: 'onDocumentReady',
@@ -395,16 +430,67 @@ import axios from '@nextcloud/axios'
 			})
 	}
 
+	/**
+	 * Send the editor the providers for its "/" menu.
+	 *
+	 * Called more than once on purpose. The provider list is server-rendered, but
+	 * each app's picker component registers itself when its script runs, and only
+	 * registered ones are openable -- so the answer can improve after app-ready.
+	 * Pushing again later costs nothing and removes the race.
+	 *
+	 * @param {string} reason which moment triggered this, for logs
+	 * @param {boolean} hasUser whether a Nextcloud user is present
+	 */
+	OCA.Eurooffice.pushSmartPickerProviders = function(reason, hasUser) {
+		if (!hasUser || typeof OCA.Eurooffice.docEditor?.setSmartPickerProviders !== 'function') {
+			return
+		}
+		if (!hasProviderRegistry()) {
+			console.warn('[EO picker] no openable providers in this page at ' + reason,
+				{ inframe: OCA.Eurooffice.inframe, ...describeRegistry() })
+			return
+		}
+		OCA.Eurooffice.docEditor.setSmartPickerProviders({ providers: listProviders() })
+	}
+
 	OCA.Eurooffice.onRequestSmartPicker = function(event) {
 		// The web-apps Gateway delivers the user's current selection via
 		// event.data.selectedText so the NC Assistant can seed its input
 		// with the text the user wants to operate on.
 		const selectedText = event?.data?.selectedText ?? event?.selectedText ?? ''
 		const source = event?.data?.source ?? event?.source ?? 'smartpicker'
-		window.parent.postMessage({
-			method: 'editorRequestSmartPicker',
-			param: { selectedText, source },
-		}, '*')
+		// When the editor presented the provider list itself it names the chosen
+		// provider, so we open that provider's picker directly instead of the
+		// Nextcloud provider-selection modal.
+		const providerId = event?.data?.providerId ?? event?.providerId ?? ''
+		// Only relay when there really is an outer page. When the editor is opened
+		// standalone this page IS the top level, so window.parent is window and the
+		// message would be posted straight back to ourselves -- it looked like the
+		// picker silently doing nothing. Serve it here instead.
+		if (OCA.Eurooffice.inframe && window.parent !== window) {
+			window.parent.postMessage({
+				method: 'editorRequestSmartPicker',
+				param: { selectedText, source, providerId },
+			}, '*')
+			return
+		}
+
+		handleSmartPickerRequest({
+			selectedText,
+			source,
+			providerId,
+			target: {
+				// Standalone means not in the Viewer, so no focus trap to join.
+				isInsideViewer: () => false,
+				insertLink: (link) => OCA.Eurooffice.docEditor?.insertLink(link),
+				insertResult: (result) => OCA.Eurooffice.docEditor?.insertAssistantResult?.(result),
+				cancel: () => {
+					if (typeof OCA.Eurooffice.docEditor?.setSmartPickerCancel === 'function') {
+						OCA.Eurooffice.docEditor.setSmartPickerCancel()
+					}
+				},
+			},
+		})
 	}
 
 	OCA.Eurooffice.onRequestMailMergeRecipients = function() {
