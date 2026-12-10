@@ -27,12 +27,14 @@ namespace OCA\Eurooffice\Controller;
 
 use OCA\Files_Sharing\SharedStorage;
 use OCA\Eurooffice\AppConfig;
+use OCA\Eurooffice\AuditLog\Operation;
 use OCA\Eurooffice\ExtraPermissions;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\OCSController;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use OCP\IRequest;
@@ -54,7 +56,8 @@ class SharingApiController extends OCSController {
         private readonly IUserSession $userSession,
         private readonly IManager $shareManager,
         private readonly AppConfig $appConfig,
-        private readonly ExtraPermissions $extraPermissions
+        private readonly ExtraPermissions $extraPermissions,
+        private readonly IEventDispatcher $eventDispatcher
     ) {
         parent::__construct($appName, $request);
     }
@@ -124,6 +127,15 @@ class SharingApiController extends OCSController {
             $this->logger->error("setShares: couldn't set extra permissions for: " . $shareId);
             return new DataResponse([], Http::STATUS_BAD_REQUEST);
         }
+
+        $this->eventDispatcher->dispatchTyped(Operation::SharePermissionsUpdated->event(
+            "Euro-Office advanced permissions of share %s on file %s were set to %s",
+            [
+                "shareId" => $shareId,
+                "fileId" => $fileId,
+                "permissions" => $permissions,
+            ]
+        ));
 
         $extra = $this->extraPermissions->getExtra($shareId);
 
