@@ -200,6 +200,18 @@ When a user creates a file from a **.docx** template in their template folder (*
 * **Left unchanged:** other control types (date, drop-down list, picture and so on), controls bound to custom XML, and controls that contain tables, images, fields, notes, comments, tracked changes or page breaks.
 * **richdocuments:** when the richdocuments app is enabled for the user, it handles template fields itself and this app does not report them, so the dialog shows richdocuments' fields only.
 
+## Audit log 📝
+
+With the Nextcloud Auditing / Logging app (`admin_audit`) enabled, the following actions are written to the audit log. The secret key and watermark text are never logged. On Nextcloud 36 and later each entry carries its operation id.
+
+| Operation | Logged when |
+| --- | --- |
+| `eurooffice.server_settings.updated` | The Euro-Office Docs address, internal address, storage address, certificate verification, demo server or secret key settings were saved |
+| `eurooffice.common_settings.updated` | The common settings were saved (groups allowed to use the editor, sharing settings) |
+| `eurooffice.security_settings.updated` | The security settings were saved (watermark enabled, plugins, macros, protection) |
+| `eurooffice.version_history.cleared` | The version history of all users was cleared |
+| `eurooffice.share_permissions.updated` | Advanced permissions of a share were changed |
+
 ## How it works ⚙️
 
 * When creating a new file, the user navigates to a document folder within Nextcloud and clicks the **Document**, **Spreadsheet** or **Presentation** item in the _new_ (+) menu.
