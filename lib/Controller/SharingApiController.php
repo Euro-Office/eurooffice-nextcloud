@@ -81,6 +81,9 @@ class SharingApiController extends OCSController {
         $userId = $user->getUID();
 
         $sourceFile = $this->getFile($fileId, $userId);
+        if ($sourceFile === null) {
+            return new DataResponse([], Http::STATUS_BAD_REQUEST);
+        }
         $fileStorage = $sourceFile->getStorage();
         if ($fileStorage->instanceOfStorage(SharedStorage::class)) {
             return new DataResponse([]);
@@ -118,12 +121,15 @@ class SharingApiController extends OCSController {
         $userId = $user->getUID();
 
         $sourceFile = $this->getFile($fileId, $userId);
+        if ($sourceFile === null) {
+            return new DataResponse([], Http::STATUS_BAD_REQUEST);
+        }
         $fileStorage = $sourceFile->getStorage();
         if ($fileStorage->instanceOfStorage(SharedStorage::class)) {
             return new DataResponse([], Http::STATUS_BAD_REQUEST);
         }
 
-        if (!$this->extraPermissions->setExtra($shareId, $permissions, $extraId)) {
+        if (!$this->extraPermissions->setExtra($shareId, $permissions, $extraId, $fileId, $userId)) {
             $this->logger->error("setShares: couldn't set extra permissions for: " . $shareId);
             return new DataResponse([], Http::STATUS_BAD_REQUEST);
         }
