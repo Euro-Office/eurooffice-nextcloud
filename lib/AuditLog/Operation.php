@@ -22,6 +22,7 @@ enum Operation: string {
     case SecuritySettingsUpdated = "eurooffice.security_settings.updated";
     case VersionHistoryCleared = "eurooffice.version_history.cleared";
     case SharePermissionsUpdated = "eurooffice.share_permissions.updated";
+    case DocumentOpened = "eurooffice.document.opened";
 
     /**
      * Builds the audit event; the operation is attached on servers whose event supports it (Nextcloud 36+).
