@@ -178,14 +178,22 @@ class ExtraPermissions {
      * @param integer $shareId - share identifier
      * @param integer $permissions - extra permissions bitmask
      * @param integer $extraId - extra permission identifier
+     * @param integer $fileId - file the share must belong to
+     * @param string $userId - user who must own or have created the share
      *
      * @return bool
      */
-    public function setExtra(string $shareId, int $permissions, int $extraId): bool {
+    public function setExtra(string $shareId, int $permissions, int $extraId, int $fileId, string $userId): bool {
         $result = false;
 
         $share = $this->getShare($shareId);
         if (!$share instanceof IShare) {
+            return $result;
+        }
+
+        if ($share->getNodeId() !== $fileId
+            || !in_array($userId, [$share->getSharedBy(), $share->getShareOwner()], true)) {
+            $this->logger->debug("Share " . $shareId . " does not belong to file " . $fileId . " of " . $userId);
             return $result;
         }
 

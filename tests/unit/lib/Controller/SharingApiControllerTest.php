@@ -15,6 +15,7 @@ use OCA\Eurooffice\AppConfig;
 use OCA\Eurooffice\AuditLog\Operation;
 use OCA\Eurooffice\Controller\SharingApiController;
 use OCA\Eurooffice\ExtraPermissions;
+use OCP\AppFramework\Http;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Files\File;
 use OCP\Files\Folder;
@@ -41,23 +42,30 @@ class SharingApiControllerTest extends TestCase {
 
     public function setUp(): void {
         parent::setUp();
-        $user = $this->createStub(IUser::class);
-        $user->method("getUID")->willReturn("alice");
-        $userSession = $this->createStub(IUserSession::class);
-        $userSession->method("getUser")->willReturn($user);
         $storage = $this->createStub(IStorage::class);
         $storage->method("instanceOfStorage")->willReturn(false);
         $file = $this->createStub(File::class);
         $file->method("getStorage")->willReturn($storage);
+        $this->extraPermissions = $this->createStub(ExtraPermissions::class);
+        $this->eventDispatcher = $this->createMock(IEventDispatcher::class);
+        $this->controller = $this->createController([$file]);
+    }
+
+    /**
+     * @param File[] $files - files the user folder finds for any id
+     */
+    private function createController(array $files): SharingApiController {
+        $user = $this->createStub(IUser::class);
+        $user->method("getUID")->willReturn("alice");
+        $userSession = $this->createStub(IUserSession::class);
+        $userSession->method("getUser")->willReturn($user);
         $folder = $this->createStub(interface_exists(IUserFolder::class) ? IUserFolder::class : Folder::class);
-        $folder->method("getById")->willReturn([$file]);
+        $folder->method("getById")->willReturn($files);
         $root = $this->createStub(IRootFolder::class);
         $root->method("getUserFolder")->willReturn($folder);
         $appConfig = $this->createStub(AppConfig::class);
         $appConfig->method("getAdvanced")->willReturn(true);
-        $this->extraPermissions = $this->createStub(ExtraPermissions::class);
-        $this->eventDispatcher = $this->createMock(IEventDispatcher::class);
-        $this->controller = new SharingApiController(
+        return new SharingApiController(
             "eurooffice",
             $this->createStub(IRequest::class),
             $root,
@@ -92,6 +100,17 @@ class SharingApiControllerTest extends TestCase {
         $this->eventDispatcher->expects($this->never())->method("dispatchTyped");
 
         $this->controller->setShares(0, "ocinternal:12", 42, 4);
+    }
+
+    /**
+     * A file the user cannot see is a bad request, for reading and for setting permissions.
+     */
+    public function testUnknownFileIsBadRequest(): void {
+        $controller = $this->createController([]);
+        $this->eventDispatcher->expects($this->never())->method("dispatchTyped");
+
+        $this->assertSame(Http::STATUS_BAD_REQUEST, $controller->getShares(42)->getStatus());
+        $this->assertSame(Http::STATUS_BAD_REQUEST, $controller->setShares(0, "12", 42, 4)->getStatus());
     }
 
     private function assertOperation(Operation $operation, CriticalActionPerformedEvent $event): void {
