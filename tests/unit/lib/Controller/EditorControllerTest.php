@@ -20,6 +20,7 @@ use OCP\App\IAppManager;
 use OCP\AppFramework\Http\RedirectResponse;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Files\IRootFolder;
 use OCP\IAvatarManager;
 use OCP\IGroupManager;
@@ -83,7 +84,8 @@ class EditorControllerTest extends TestCase {
             null,
             null,
             $this->initialState,
-            $appManager
+            $appManager,
+            $this->createStub(IEventDispatcher::class),
         );
     }
 
