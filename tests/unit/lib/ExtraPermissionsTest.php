@@ -13,6 +13,7 @@ namespace OCA\Eurooffice\Tests\Unit;
 
 use OCA\Eurooffice\AppConfig;
 use OCA\Eurooffice\ExtraPermissions;
+use OCP\Files\File;
 use OCP\IDBConnection;
 use OCP\Share\IManager;
 use OCP\Share\IShare;
@@ -34,6 +35,7 @@ class ExtraPermissionsTest extends TestCase {
         $share->method("getNodeId")->willReturn(42);
         $share->method("getSharedBy")->willReturn("alice");
         $share->method("getShareOwner")->willReturn("bob");
+        $share->method("getNode")->willReturn($this->createStub(File::class));
         $shareManager = $this->createStub(IManager::class);
         $shareManager->method("getShareById")->willReturn($share);
         $this->connection = $this->createMock(IDBConnection::class);
