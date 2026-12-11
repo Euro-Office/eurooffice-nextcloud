@@ -26,12 +26,15 @@
 namespace OCA\Eurooffice\Controller;
 
 use OCA\Eurooffice\AppConfig;
+use OCA\Eurooffice\AuditLog\Operation;
 use OCA\Eurooffice\DocumentService;
 use OCA\Eurooffice\FileVersions;
 use OCA\Eurooffice\TemplateManager;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\Http\TemplateResponse;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IURLGenerator;
@@ -49,7 +52,8 @@ class SettingsController extends Controller {
         private readonly IL10N $trans,
         private readonly AppConfig $appConfig,
         private readonly IMimeIconProvider $mimeIconProvider,
-        private readonly DocumentService $documentService
+        private readonly DocumentService $documentService,
+        private readonly IEventDispatcher $eventDispatcher
     ) {
         parent::__construct($appName, $request);
     }
@@ -118,6 +122,7 @@ class SettingsController extends Controller {
         $demo
     ): DataResponse {
         $error = null;
+        $previousSecret = $this->appConfig->getDocumentServerSecret(true);
         if (!$this->appConfig->selectDemo($demo === true)) {
             $error = $this->trans->t("The 30-day test period is over, you can no longer connect to demo Nextcloud Office server.");
         }
@@ -129,6 +134,18 @@ class SettingsController extends Controller {
             $this->appConfig->setJwtHeader($jwtHeader);
         }
         $this->appConfig->setStorageUrl($storageUrl);
+
+        $this->eventDispatcher->dispatchTyped(Operation::ServerSettingsUpdated->event(
+            "Euro-Office Docs server settings were changed: address %s, internal address %s, storage address %s, certificate verification disabled %s, demo server %s, secret changed %s",
+            [
+                "documentServerUrl" => $this->appConfig->getDocumentServerUrl(true),
+                "documentServerInternalUrl" => $this->appConfig->getDocumentServerInternalUrl(true),
+                "storageUrl" => $this->appConfig->getStorageUrl(),
+                "verifyPeerOff" => $this->appConfig->getVerifyPeerOff() ? "yes" : "no",
+                "demo" => $demo === true && $error === null ? "yes" : "no",
+                "secretChanged" => $previousSecret !== $this->appConfig->getDocumentServerSecret(true) ? "yes" : "no",
+            ]
+        ));
 
         $version = null;
         if (empty($error)) {
@@ -215,6 +232,14 @@ class SettingsController extends Controller {
         $this->appConfig->setCustomizationTheme($theme);
         $this->appConfig->setUnknownAuthor($unknownAuthor);
 
+        $this->eventDispatcher->dispatchTyped(Operation::CommonSettingsUpdated->event(
+            "Euro-Office common settings were changed: editor limited to groups %s, sharing settings enabled %s",
+            [
+                "limitGroups" => implode(", ", $limitGroups),
+                "enableSharing" => $enableSharing ? "yes" : "no",
+            ]
+        ));
+
         return new DataResponse();
     }
 
@@ -245,6 +270,16 @@ class SettingsController extends Controller {
         $this->appConfig->setCustomizationMacros($macros);
         $this->appConfig->setProtection($protection);
 
+        $this->eventDispatcher->dispatchTyped(Operation::SecuritySettingsUpdated->event(
+            "Euro-Office security settings were changed: watermark enabled %s, plugins enabled %s, macros enabled %s, protection %s",
+            [
+                "watermarkEnabled" => AppConfig::isTrue($watermarks["enabled"] ?? false) ? "yes" : "no",
+                "plugins" => $plugins ? "yes" : "no",
+                "macros" => $macros ? "yes" : "no",
+                "protection" => $protection,
+            ]
+        ));
+
         return new DataResponse();
     }
 
@@ -255,7 +290,13 @@ class SettingsController extends Controller {
      */
     public function clearHistory(): DataResponse {
 
-        FileVersions::clearHistory();
+        if (!FileVersions::clearHistory()) {
+            return new DataResponse([], Http::STATUS_INTERNAL_SERVER_ERROR);
+        }
+
+        $this->eventDispatcher->dispatchTyped(Operation::VersionHistoryCleared->event(
+            "Euro-Office version history of all users was cleared"
+        ));
 
         return new DataResponse();
     }
