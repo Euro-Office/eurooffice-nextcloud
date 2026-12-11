@@ -31,6 +31,7 @@ use OCA\Eurooffice\DocumentService;
 use OCA\Eurooffice\FileVersions;
 use OCA\Eurooffice\TemplateManager;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -289,7 +290,9 @@ class SettingsController extends Controller {
      */
     public function clearHistory(): DataResponse {
 
-        FileVersions::clearHistory();
+        if (!FileVersions::clearHistory()) {
+            return new DataResponse([], Http::STATUS_INTERNAL_SERVER_ERROR);
+        }
 
         $this->eventDispatcher->dispatchTyped(Operation::VersionHistoryCleared->event(
             "Euro-Office version history of all users was cleared"
