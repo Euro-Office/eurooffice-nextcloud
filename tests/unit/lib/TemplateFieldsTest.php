@@ -27,6 +27,17 @@ class TemplateFieldsTest extends TestCase {
     private const W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
     private const W14 = "http://schemas.microsoft.com/office/word/2010/wordml";
 
+    private static function fill(string $docx, array $values): string {
+        $path = tempnam(sys_get_temp_dir(), "eotf-test");
+        try {
+            file_put_contents($path, $docx);
+            TemplateFields::fill($path, $values);
+            return file_get_contents($path);
+        } finally {
+            unlink($path);
+        }
+    }
+
     private static function sdtPr(string $alias, string $tag, int $id, string $extra = ""): string {
         return "<w:sdtPr><w:alias w:val=\"{$alias}\"/><w:tag w:val=\"{$tag}\"/><w:id w:val=\"{$id}\"/>{$extra}</w:sdtPr>";
     }
@@ -96,7 +107,7 @@ class TemplateFieldsTest extends TestCase {
     }
 
     public function testFillWritesTextCheckboxAndHeader(): void {
-        $filled = TemplateFields::fill(self::docx(), [
+        $filled = self::fill(self::docx(), [
             "ContentControls.ByIndex.0" => ["content" => "Ishøj Kommune & <Borgerservice>"],
             "ContentControls.ByIndex.1" => ["content" => "Linje 1\nLinje 2"],
             "ContentControls.ByIndex.2" => ["checked" => true],
@@ -130,7 +141,7 @@ class TemplateFieldsTest extends TestCase {
         $this->assertSame(["name", "case"], array_column($fields, "tag"));
         $this->assertSame("ContentControls.ByIndex.3", $fields[0]["index"], "skipped controls still count, so indexes stay stable");
 
-        $filled = TemplateFields::fill($docx, [
+        $filled = self::fill($docx, [
             "ContentControls.ByIndex.0" => ["content" => "x"],
             "ContentControls.ByIndex.1" => ["content" => "x"],
             "ContentControls.ByIndex.2" => ["content" => "x"],
@@ -147,7 +158,7 @@ class TemplateFieldsTest extends TestCase {
         $docx = self::docx($body);
         $this->assertFalse(TemplateFields::extract($docx)[0]["checked"]);
 
-        $filled = TemplateFields::fill($docx, ["ContentControls.ByIndex.0" => ["checked" => true]]);
+        $filled = self::fill($docx, ["ContentControls.ByIndex.0" => ["checked" => true]]);
 
         $this->assertTrue(TemplateFields::extract($filled)[0]["checked"]);
         $this->assertStringContainsString("☒", self::part($filled, "word/document.xml"));
@@ -158,7 +169,7 @@ class TemplateFieldsTest extends TestCase {
         $docx = self::docx(null, "");
 
         $this->assertCount(4, TemplateFields::extract($docx));
-        $filled = TemplateFields::fill($docx, ["ContentControls.ByIndex.0" => ["content" => "x"]]);
+        $filled = self::fill($docx, ["ContentControls.ByIndex.0" => ["content" => "x"]]);
         $this->assertSame("x", TemplateFields::extract($filled)[0]["content"]);
 
         $this->assertSame($before, glob(sys_get_temp_dir() . "/eotf*") ?: [], "the temporary copy is removed");
@@ -185,7 +196,7 @@ class TemplateFieldsTest extends TestCase {
             . "<w:p><w:sdt>" . self::sdtPr("Kort", "short", 62, "<w:text/>")
             . "<w:sdtContent><w:r><w:t>Gammel</w:t></w:r></w:sdtContent></w:sdt></w:p>";
 
-        $filled = TemplateFields::fill(self::docx($body), [
+        $filled = self::fill(self::docx($body), [
             "ContentControls.ByIndex.0" => ["content" => "Storegade 1\n2635 Ishøj"],
             "ContentControls.ByIndex.1" => ["content" => "Én linje"],
         ]);
@@ -202,7 +213,7 @@ class TemplateFieldsTest extends TestCase {
             . "<w:p><w:pPr><w:jc w:val=\"center\"/></w:pPr><w:bookmarkStart w:id=\"7\" w:name=\"Bodytext\"/><w:r><w:t>Gammel</w:t></w:r><w:bookmarkEnd w:id=\"7\"/></w:p>"
             . "</w:sdtContent></w:sdt>";
 
-        $filled = TemplateFields::fill(self::docx($body), ["ContentControls.ByIndex.0" => ["content" => "Første\nAnden\nTredje"]]);
+        $filled = self::fill(self::docx($body), ["ContentControls.ByIndex.0" => ["content" => "Første\nAnden\nTredje"]]);
         $document = self::part($filled, "word/document.xml");
 
         $this->assertSame("Første\nAnden\nTredje", TemplateFields::extract($filled)[0]["content"]);
@@ -215,9 +226,9 @@ class TemplateFieldsTest extends TestCase {
     }
 
     public function testFillCanClearACheckboxAndEmptyATextControl(): void {
-        $docx = TemplateFields::fill(self::docx(), ["ContentControls.ByIndex.2" => ["checked" => true]]);
+        $docx = self::fill(self::docx(), ["ContentControls.ByIndex.2" => ["checked" => true]]);
 
-        $filled = TemplateFields::fill($docx, [
+        $filled = self::fill($docx, [
             "ContentControls.ByIndex.1" => ["content" => ""],
             "ContentControls.ByIndex.2" => ["checked" => false],
         ]);
@@ -232,7 +243,7 @@ class TemplateFieldsTest extends TestCase {
         $body = "<w:p><w:sdt>" . self::sdtPr("Haster", "urgent", 61, "<w14:checkbox><w14:checked w14:val=\"0\"/></w14:checkbox>")
             . "<w:sdtContent/></w:sdt></w:p>";
 
-        $filled = TemplateFields::fill(self::docx($body), ["ContentControls.ByIndex.0" => ["checked" => true]]);
+        $filled = self::fill(self::docx($body), ["ContentControls.ByIndex.0" => ["checked" => true]]);
 
         $this->assertTrue(TemplateFields::extract($filled)[0]["checked"]);
         $this->assertStringContainsString("☒", self::part($filled, "word/document.xml"));
@@ -245,7 +256,7 @@ class TemplateFieldsTest extends TestCase {
         $this->assertCount(4, TemplateFields::extract($brokenPart), "listing fields skips a broken part");
         foreach (["not a zip", $brokenPart] as $broken) {
             try {
-                TemplateFields::fill($broken, ["ContentControls.ByIndex.0" => ["content" => "x"]]);
+                self::fill($broken, ["ContentControls.ByIndex.0" => ["content" => "x"]]);
                 $this->fail("filling a file with a broken part must throw");
             } catch (\RuntimeException) {
                 $this->assertTrue(true);
@@ -308,7 +319,7 @@ class TemplateFieldsTest extends TestCase {
     }
 
     public function testCharactersXmlDoesNotAllowAreRemovedOrTurnedIntoLineBreaks(): void {
-        $filled = TemplateFields::fill(self::docx(), ["ContentControls.ByIndex.0" => ["content" => "Linje 1\x0BLinje 2\x01\x1F slut"]]);
+        $filled = self::fill(self::docx(), ["ContentControls.ByIndex.0" => ["content" => "Linje 1\x0BLinje 2\x01\x1F slut"]]);
 
         $this->assertSame("Linje 1\nLinje 2 slut", TemplateFields::extract($filled)[0]["content"]);
         $document = self::part($filled, "word/document.xml");
@@ -316,7 +327,7 @@ class TemplateFieldsTest extends TestCase {
     }
 
     public function testTabsAreWrittenAsTabElements(): void {
-        $filled = TemplateFields::fill(self::docx(), ["ContentControls.ByIndex.0" => ["content" => "Navn\tAdresse"]]);
+        $filled = self::fill(self::docx(), ["ContentControls.ByIndex.0" => ["content" => "Navn\tAdresse"]]);
 
         $this->assertSame("Navn\tAdresse", TemplateFields::extract($filled)[0]["content"]);
         $document = self::part($filled, "word/document.xml");
@@ -334,6 +345,6 @@ class TemplateFieldsTest extends TestCase {
     public function testFillWithoutValuesReturnsTheFileUnchanged(): void {
         $docx = self::docx();
 
-        $this->assertSame($docx, TemplateFields::fill($docx, []));
+        $this->assertSame($docx, self::fill($docx, []));
     }
 }
