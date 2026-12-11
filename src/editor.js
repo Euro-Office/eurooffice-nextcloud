@@ -25,6 +25,7 @@
 
 import moment from '@nextcloud/moment'
 import axios from '@nextcloud/axios'
+import { handleTaskRequest, isTaskProvider, listTaskProviders, loadTaskBoard } from './decktasks.js'
 import { describeRegistry, handleSmartPickerRequest, hasProviderRegistry, listProviders } from './smartpicker.js'
 import { createUserActivityHandler } from './userActivity.js'
 
@@ -115,6 +116,10 @@ import { createUserActivityHandler } from './userActivity.js'
 							return
 						}
 
+						// For anything that names the document elsewhere, such as a task
+						// created from it.
+						OCA.Eurooffice.fileName = config.document.title
+
 						let docIsChanged = null
 						let docIsChangedTimeout = null
 
@@ -180,6 +185,15 @@ import { createUserActivityHandler } from './userActivity.js'
 							if (!(OCA.Eurooffice.inframe && window.parent !== window)) {
 								OCA.Eurooffice.pushSmartPickerProviders('app-ready', hasUser)
 							}
+							// The task entries name the members of the document's task
+							// board. Have the list sent again once that board is loaded.
+							// Without a task configuration from the server this asks
+							// for nothing.
+							loadTaskBoard().then((board) => {
+								if (board) {
+									refreshTaskProviders()
+								}
+							})
 						}
 
 						if ((OCA.Eurooffice.inframe && !OCA.Eurooffice.shareToken)
@@ -450,7 +464,27 @@ import { createUserActivityHandler } from './userActivity.js'
 				{ inframe: OCA.Eurooffice.inframe, ...describeRegistry() })
 			return
 		}
-		OCA.Eurooffice.docEditor.setSmartPickerProviders({ providers: listProviders() })
+		OCA.Eurooffice.docEditor.setSmartPickerProviders({
+			providers: [...listProviders(), ...listTaskProviders()],
+		})
+	}
+
+	// When this page is embedded, the outer page pushes the provider list. It
+	// reads the task entries from here, so its list includes them.
+	OCA.Eurooffice.listTaskProviders = listTaskProviders
+
+	/**
+	 * The task entries changed: have the provider list sent to the editor again,
+	 * by whichever page is in charge of it: the outer page when this one is
+	 * embedded, this one otherwise.
+	 */
+	function refreshTaskProviders() {
+		if (OCA.Eurooffice.inframe && window.parent !== window) {
+			window.parent.postMessage({ method: 'editorSmartPickerProvidersChanged' }, '*')
+			return
+		}
+		// Task entries only exist for a Nextcloud user.
+		OCA.Eurooffice.pushSmartPickerProviders('task-board', true)
 	}
 
 	OCA.Eurooffice.onRequestSmartPicker = function(event) {
@@ -463,6 +497,31 @@ import { createUserActivityHandler } from './userActivity.js'
 		// provider, so we open that provider's picker directly instead of the
 		// Nextcloud provider-selection modal.
 		const providerId = event?.data?.providerId ?? event?.providerId ?? ''
+		// A task entry opens no picker, so it is served right here in both
+		// layouts and never relayed to the surrounding page.
+		if (isTaskProvider(providerId)) {
+			const docEditor = OCA.Eurooffice.docEditor
+			handleTaskRequest({
+				providerId,
+				// null when the editor cannot tell what was written.
+				contextText: typeof event?.data?.contextText === 'string' ? event.data.contextText : null,
+				file: { id: OCA.Eurooffice.fileId, name: OCA.Eurooffice.fileName },
+				target: {
+					// The link reads as its text where the editor can do that,
+					// and as its address everywhere else.
+					insertLink: ({ url, text }) => docEditor?.insertLink(event?.data?.linkLabel ? { url, text } : url),
+					cancel: () => docEditor?.setSmartPickerCancel?.(),
+					showMessage: (message, type) => OCA.Eurooffice.showMessage(message, type),
+					// A list for the menu the user is in, shown once.
+					reopen: event?.data?.reopen
+						? (providers) => docEditor?.setSmartPickerProviders({ providers, reopen: true })
+						: null,
+					// The standing list changed, e.g. after a board was chosen.
+					refresh: refreshTaskProviders,
+				},
+			})
+			return
+		}
 		// Only relay when there really is an outer page. When the editor is opened
 		// standalone this page IS the top level, so window.parent is window and the
 		// message would be posted straight back to ourselves -- it looked like the
