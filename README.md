@@ -211,6 +211,7 @@ With the Nextcloud Auditing / Logging app (`admin_audit`) enabled, the following
 | `eurooffice.security_settings.updated` | The security settings were saved (watermark enabled, plugins, macros, protection) |
 | `eurooffice.version_history.cleared` | The version history of all users was cleared |
 | `eurooffice.share_permissions.updated` | Advanced permissions of a share were changed |
+| `eurooffice.document.opened` | The editor was loaded for a file (file id, path, share link, can edit). Joining an open session or reloading the editor writes a new entry |
 
 ## How it works ⚙️
 
