@@ -16,16 +16,9 @@ on:
       - 'composer.json'
       - 'phpunit.xml'
       - '.github/workflows/phpunit.yml'
+  # No paths filter on pull requests: phpunit-summary is a required check and
+  # must report on every pull request, also when no PHP file changed.
   pull_request:
-    paths:
-      - 'lib/**'
-      - 'tests/**'
-      - 'assets/**'
-      - '.gitmodules'
-      - 'appinfo/info.xml'
-      - 'composer.json'
-      - 'phpunit.xml'
-      - '.github/workflows/phpunit.yml'
 
 permissions:
   contents: read
@@ -91,3 +84,14 @@ jobs:
       - name: Run the unit tests
         working-directory: nextcloud/apps/eurooffice
         run: composer test
+
+  # The matrix job names follow info.xml, so the ruleset requires this job instead.
+  summary:
+    runs-on: ubuntu-latest
+    needs: [matrix, phpunit]
+    if: always()
+    name: phpunit-summary
+    steps:
+      - name: Fail if any unit test job did not pass
+        if: needs.matrix.result != 'success' || needs.phpunit.result != 'success'
+        run: exit 1
