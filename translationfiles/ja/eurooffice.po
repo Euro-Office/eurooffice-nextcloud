@@ -62,6 +62,10 @@ msgstr "すべてのユーザー"
 msgid "Allow the following groups to access the editors"
 msgstr "以下のグループにエディタへのアクセスを許可する"
 
+#: templates/settings.php
+msgid "Always open end-to-end encrypted files in the browser only"
+msgstr ""
+
 #: lib/Controller/EditorApiController.php
 msgid "Anonymous"
 msgstr "匿名"
@@ -317,6 +321,10 @@ msgstr "ファイルが作成されました"
 msgid "File has been converted. Its content might look different."
 msgstr "ファイルが変換されました。 その内容は異なって見えるかもしれません。"
 
+#: src/editor.js
+msgid "File name is empty"
+msgstr ""
+
 #: lib/Controller/CallbackController.php
 #: lib/Controller/EditorApiController.php
 #: lib/Controller/EditorController.php
@@ -433,6 +441,10 @@ msgstr ""
 msgid "Markup"
 msgstr "マークアップ"
 
+#: templates/settings.php
+msgid "Maximum document size for browser-only viewing (MB)"
+msgstr ""
+
 #: lib/DocumentService.php
 msgid ""
 "Mixed Active Content is not allowed. HTTPS address for Nextcloud Office is "
@@ -541,6 +553,12 @@ msgstr ""
 msgid "Open"
 msgstr "開く"
 
+#: templates/settings.php
+msgid ""
+"Open documents without a file (for example mail attachments) and end-to-end "
+"encrypted files in the browser only, without a Document Server session"
+msgstr ""
+
 #: lib/EmailManager.php
 msgid "Open file"
 msgstr "ファイルを開く"
@@ -560,6 +578,11 @@ msgid ""
 msgstr ""
 "編集できるファイルフォーマット (フォーマットの制限により、以下のフォーマット"
 "を保存する時にデータが失われる可能性があります)"
+
+#: lib/Controller/EditorApiController.php
+#: lib/Controller/EditorController.php
+msgid "Opening documents in the browser only is disabled"
+msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
 msgid "Origin format"
@@ -763,6 +786,12 @@ msgstr ""
 "30日間のテスト期間が終了したら、Nextcloud Office デモサーバーには繋がらなくな"
 "ります。"
 
+#: src/editor.js
+msgid ""
+"The Document Server does not support opening documents in the browser only. "
+"Please contact admin"
+msgstr ""
+
 #: specialAppInfoFakeDummyForL10nScript.php
 msgid ""
 "The Nextcloud Office app for Nextcloud brings powerful document editing and "
@@ -793,6 +822,10 @@ msgid ""
 "workflows, and ensures your files remain secure."
 msgstr ""
 
+#: src/viewer.js
+msgid "The Viewer app is required to open this document"
+msgstr ""
+
 #: templates/settings.php
 msgid "The customization section allows personalizing the editor interface"
 msgstr "エディターインターフェイスのカスタマイズ"
@@ -804,6 +837,28 @@ msgstr "データソースは現在の文書であってはなりません"
 #: templates/settings.php
 msgid "The default application for opening the format"
 msgstr "以下のファイルフォーマットをデフォルトで開く"
+
+#: src/editor.js
+msgid "The document converter could not be loaded"
+msgstr ""
+
+#: src/editor.js
+msgid "The document could not be converted"
+msgstr ""
+
+#: src/localSession.js
+msgid "The document could not be downloaded"
+msgstr ""
+
+#: src/editor.js
+#: src/viewer.js
+msgid "The document could not be opened"
+msgstr ""
+
+#: src/editor.js
+#: src/localSession.js
+msgid "The document is too large to be opened in the browser only"
+msgstr ""
 
 #: lib/Controller/EditorController.php
 msgid ""
@@ -819,6 +874,14 @@ msgid ""
 "The secret key must be at least 32 characters long. Generate a new one, for "
 "example with \"openssl rand -hex 32\", and set the same key in the Euro-"
 "Office DocumentServer and in the Nextcloud Office settings."
+msgstr ""
+
+#: src/viewer.js
+msgid "This document cannot be opened in the browser only"
+msgstr ""
+
+#: src/editor.js
+msgid "This format cannot be opened in the browser only"
 msgstr ""
 
 #: lib/EmailManager.php
