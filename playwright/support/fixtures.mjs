@@ -60,7 +60,12 @@ export async function createShare(page, share) {
  */
 export async function loggedInPage(browser, baseURL, user) {
 	const page = await browser.newPage({ storageState: undefined, baseURL })
-	await login(page.request, user)
+	try {
+		await login(page.request, user)
+	} catch (error) {
+		await page.close()
+		throw error
+	}
 	return page
 }
 
