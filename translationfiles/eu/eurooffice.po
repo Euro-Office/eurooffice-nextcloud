@@ -29,6 +29,13 @@ msgstr "%1$s iruzkindu du hemen %2$s: \"%3$s\"."
 msgid "%1$s mentioned you in the document comment"
 msgstr "%1$s-k dokumentuaren iruzkinean aipatu zaitu"
 
+#: lib/Notifier.php
+#, php-format
+msgid ""
+"%1$s was changed outside the editor while you were editing it. Your changes "
+"were saved as %2$s."
+msgstr ""
+
 #: lib/Controller/CallbackController.php
 msgid "Access denied"
 msgstr "Sarbidea debekatuta"
@@ -948,6 +955,12 @@ msgstr "bertsioa"
 
 #: lib/Notifier.php
 msgid "{file} could not be saved. Please open the file again."
+msgstr ""
+
+#: lib/Notifier.php
+msgid ""
+"{file} was changed outside the editor while you were editing it. Your "
+"changes were saved as {copy}."
 msgstr ""
 
 #: lib/Notifier.php

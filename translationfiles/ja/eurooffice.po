@@ -29,6 +29,13 @@ msgstr "%1$s は %2$s: \"%3$s\"に記載されました。"
 msgid "%1$s mentioned you in the document comment"
 msgstr "%1$s さんは文書コメントであなたをメンションしました"
 
+#: lib/Notifier.php
+#, php-format
+msgid ""
+"%1$s was changed outside the editor while you were editing it. Your changes "
+"were saved as %2$s."
+msgstr ""
+
 #: lib/Controller/CallbackController.php
 msgid "Access denied"
 msgstr "アクセスが拒否されました"
@@ -944,6 +951,12 @@ msgstr "バージョン"
 #: lib/Notifier.php
 msgid "{file} could not be saved. Please open the file again."
 msgstr "{file}を保存できませんでした。ファイルを再度開いてください。"
+
+#: lib/Notifier.php
+msgid ""
+"{file} was changed outside the editor while you were editing it. Your "
+"changes were saved as {copy}."
+msgstr ""
 
 #: lib/Notifier.php
 #, php-format
