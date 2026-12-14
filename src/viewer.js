@@ -73,8 +73,8 @@ import { getSharingToken, isPublicShare } from '@nextcloud/sharing/public'
 		data() {
 			return {
 				url: isPublicShare()
-					? OC.generateUrl('/apps/' + OCA.Eurooffice.AppName + '/s/{shareToken}?inframe=true&inviewer=true',
-						{ shareToken: getSharingToken() })
+					? OC.generateUrl('/apps/' + OCA.Eurooffice.AppName + '/s/{shareToken}?fileId={fileId}&inframe=true&inviewer=true',
+						{ shareToken: getSharingToken(), fileId: this.fileid })
 					: OC.generateUrl('/apps/' + OCA.Eurooffice.AppName + '/{fileId}?filePath={filePath}&inframe=true&inviewer=true',
 						{
 							fileId: this.fileid,
