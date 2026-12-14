@@ -3,7 +3,7 @@
 Development and tagging happen in [Euro-Office/eurooffice-nextcloud](https://github.com/Euro-Office/eurooffice-nextcloud). The app store release is built from [nextcloud-releases/eurooffice](https://github.com/nextcloud-releases/eurooffice), which holds the signing and app store secrets.
 
 1. Run the [Prepare release](../../actions/workflows/prepare-release.yml) workflow and pick `patch`, `minor` or `major`. It:
-   - bumps the version in `appinfo/info.xml`, `package.json` and `npm-shrinkwrap.json`
+   - bumps the version in `appinfo/info.xml`, `package.json` and `package-lock.json`
    - adds a `CHANGELOG.md` section from the titles of pull requests merged since the last tag, grouped into Added (`feat`), Fixed (`fix`) and Other
    - opens a `release/X.Y.Z` pull request
 
