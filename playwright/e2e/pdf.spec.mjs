@@ -7,6 +7,12 @@ import { runOcc } from '@nextcloud/e2e-test-server/docker'
 import { createRandomUser } from '@nextcloud/e2e-test-server/playwright'
 import { createShare, expect, loggedInPage, test } from '../support/fixtures.mjs'
 
+// Pages the helpers open next to the owner's page, closed after each test
+const extraPages = []
+test.afterEach(async () => {
+	await Promise.all(extraPages.splice(0).map((extra) => extra.close()))
+})
+
 const SAMPLE_PDF = 'assets/document-templates/sample/sample.pdf'
 const PDFVIEWER_FRAME = 'iframe[src*="/apps/files_pdfviewer/"]'
 const EUROOFFICE_FRAME = '#euroofficeViewerFrame'
@@ -82,6 +88,7 @@ async function openSharedActions(page, browser, baseURL, permissions) {
 	await createShare(page, { path: '/sample.pdf', shareType: 0, shareWith: recipient.userId, permissions })
 
 	const recipientPage = await loggedInPage(browser, baseURL, recipient)
+	extraPages.push(recipientPage)
 	await gotoWithPdfDefault(recipientPage, 'apps/files/', false)
 	return openActions(recipientPage, 'sample.pdf')
 }
@@ -98,6 +105,7 @@ async function openSharedActions(page, browser, baseURL, permissions) {
 async function openPublicLink(page, browser, baseURL, pdfDefault, path = '/sample.pdf') {
 	const token = await createShare(page, { path, shareType: 3 })
 	const visitor = await browser.newPage({ storageState: undefined, baseURL })
+	extraPages.push(visitor)
 	await gotoWithPdfDefault(visitor, `s/${token}`, pdfDefault)
 	return visitor
 }
