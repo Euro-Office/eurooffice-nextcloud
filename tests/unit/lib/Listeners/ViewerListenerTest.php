@@ -21,6 +21,11 @@ use OCP\Share\IShare;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
+// The Viewer app is not installed in the unit test job.
+if (!class_exists(LoadViewer::class)) {
+    class_alias(get_class(new class extends \OCP\EventDispatcher\Event {}), LoadViewer::class);
+}
+
 #[CoversClass(ViewerListener::class)]
 class ViewerListenerTest extends TestCase {
     private function handle(bool $loggedIn, string $pathInfo, bool $sharerAllowed, bool $expectLoaded): void {
