@@ -11,6 +11,11 @@ declare(strict_types=1);
 
 namespace OCA\Eurooffice\Tests\Unit\Controller;
 
+use NCU\Governance\ILabelManager;
+use NCU\Governance\LabelModification;
+use NCU\Governance\LabelType;
+use NCU\Governance\ResourceLabel;
+use NCU\Resource\ResourceReference;
 use OCA\DAV\CalDAV\TimezoneService;
 use OCA\Eurooffice\AppConfig;
 use OCA\Eurooffice\AuditLog\Operation;
@@ -18,6 +23,8 @@ use OCA\Eurooffice\Controller\EditorApiController;
 use OCA\Eurooffice\Crypt;
 use OCA\Eurooffice\ExtraPermissions;
 use OCA\Eurooffice\FileUtility;
+use OCP\Actor\Actor;
+use OCP\AppFramework\Http\JSONResponse;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Files\File;
 use OCP\Files\Folder;
@@ -49,6 +56,90 @@ class EditorApiControllerTest extends TestCase {
      * Loading the editor logs the file, whether it came through a share link and whether the user can edit.
      */
     public function testConfigLogsDocumentOpened(): void {
+        $eventDispatcher = $this->createMock(IEventDispatcher::class);
+        $eventDispatcher->expects($this->once())->method("dispatchTyped")->willReturnCallback(function (CriticalActionPerformedEvent $event): void {
+            $this->assertSame([
+                "fileId" => 42,
+                "path" => "/alice/files/report.docx",
+                "shareLink" => "no",
+                "canEdit" => "yes",
+            ], $event->getParameters());
+            if (method_exists($event, "getOperation")) {
+                $this->assertSame(Operation::DocumentOpened->value, $event->getOperation());
+            }
+        });
+
+        $this->createController(["enabled" => false], $eventDispatcher)->config(42);
+    }
+
+    public function testWatermarkKeepsUnknownPlaceholders(): void {
+        $this->assertSame("alice {unknown}", $this->watermarkText("{userId} {unknown}"));
+    }
+
+    public function testWatermarkLeavesMissingEmailEmpty(): void {
+        $this->assertSame("|alice", $this->watermarkText("{email}|{userId}"));
+    }
+
+    public function testWatermarkClassificationIsEmptyWithoutGovernance(): void {
+        if (interface_exists(ILabelManager::class)) {
+            $labelManager = $this->createMock(ILabelManager::class);
+            $labelManager->method("isAvailable")->willReturn(false);
+            $labelManager->expects($this->never())->method("getAssignedLabels");
+            $this->overwriteService(ILabelManager::class, $labelManager);
+        }
+
+        $this->assertSame("|alice", $this->watermarkText("{classification}|{userId}"));
+    }
+
+    public function testWatermarkShowsSensitivityLabels(): void {
+        if (!interface_exists(ILabelManager::class)) {
+            $this->markTestSkipped("The label API needs Nextcloud 36");
+        }
+        $label = fn(LabelType $type, string $name, int $priority) => new ResourceLabel(
+            "id-" . $name,
+            $type,
+            $name,
+            null,
+            null,
+            $priority,
+            true,
+            LabelModification::No,
+            LabelModification::No
+        );
+        $labelManager = $this->createMock(ILabelManager::class);
+        $labelManager->method("isAvailable")->willReturn(true);
+        $labelManager->expects($this->once())->method("getAssignedLabels")
+            ->willReturnCallback(function (Actor $actor, ResourceReference $resource) use ($label): array {
+                $this->assertSame("alice", $actor->principal->id);
+                $this->assertSame("files:node/42", $resource->key());
+                return [
+                    $label(LabelType::Sensitivity, "Confidential", 2),
+                    $label(LabelType::Retention, "Keep 10 years", 0),
+                    $label(LabelType::Sensitivity, "Internal", 1),
+                ];
+            });
+        $this->overwriteService(ILabelManager::class, $labelManager);
+
+        $this->assertSame("Internal, Confidential", $this->watermarkText("{classification}"));
+    }
+
+    private function watermarkText(string $template): string {
+        $controller = $this->createController([
+            "enabled" => true,
+            "text" => $template,
+            "shareAll" => true,
+            "shareRead" => false,
+            "allGroups" => false,
+            "allTags" => false,
+        ], $this->createStub(IEventDispatcher::class));
+
+        $response = $controller->config(42);
+
+        $this->assertInstanceOf(JSONResponse::class, $response);
+        return $response->getData()["document"]["options"]["watermark_on_draw"]["paragraphs"][0]["runs"][0]["text"];
+    }
+
+    private function createController(array $watermarkSettings, IEventDispatcher $eventDispatcher): EditorApiController {
         $user = $this->createStub(IUser::class);
         $user->method("getUID")->willReturn("alice");
         $userSession = $this->createStub(IUserSession::class);
@@ -67,26 +158,15 @@ class EditorApiControllerTest extends TestCase {
         $root->method("getUserFolder")->willReturn($folder);
         $appConfig = $this->createStub(AppConfig::class);
         $appConfig->method("isUserAllowedToUse")->willReturn(true);
-        $appConfig->method("getWatermarkSettings")->willReturn(["enabled" => false]);
+        $appConfig->method("getWatermarkSettings")->willReturn($watermarkSettings);
         $appConfig->method("formatsSetting")->willReturn(["docx" => ["type" => "word", "edit" => true, "mime" => ["application/vnd.openxmlformats-officedocument.wordprocessingml.document"]]]);
+        $timezoneService = $this->createStub(TimezoneService::class);
+        $timezoneService->method("getDefaultTimezone")->willReturn("UTC");
 
         $tagManager = $this->createStub(ITagManager::class);
         $tagManager->method("load")->willReturn($this->createStub(ITags::class));
 
-        $eventDispatcher = $this->createMock(IEventDispatcher::class);
-        $eventDispatcher->expects($this->once())->method("dispatchTyped")->willReturnCallback(function (CriticalActionPerformedEvent $event): void {
-            $this->assertSame([
-                "fileId" => 42,
-                "path" => "/alice/files/report.docx",
-                "shareLink" => "no",
-                "canEdit" => "yes",
-            ], $event->getParameters());
-            if (method_exists($event, "getOperation")) {
-                $this->assertSame(Operation::DocumentOpened->value, $event->getOperation());
-            }
-        });
-
-        $controller = new EditorApiController(
+        return new EditorApiController(
             "eurooffice",
             $this->createStub(IRequest::class),
             $root,
@@ -99,14 +179,12 @@ class EditorApiControllerTest extends TestCase {
             $this->createStub(Crypt::class),
             $tagManager,
             $this->createStub(ILockManager::class),
-            $this->createStub(TimezoneService::class),
+            $timezoneService,
             $this->createStub(FileUtility::class),
             $this->createStub(IAvatarManager::class),
             $this->createStub(ExtraPermissions::class),
             $this->createStub(IFactory::class),
             $eventDispatcher
         );
-
-        $controller->config(42);
     }
 }

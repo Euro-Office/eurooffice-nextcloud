@@ -25,6 +25,9 @@
 
 namespace OCA\Eurooffice\Controller;
 
+use NCU\Governance\ILabelManager;
+use NCU\Governance\LabelType;
+use NCU\Resource\ResourceReference;
 use OCA\DAV\CalDAV\TimezoneService;
 use OCA\Eurooffice\AppConfig;
 use OCA\Eurooffice\AuditLog\Operation;
@@ -34,6 +37,8 @@ use OCA\Eurooffice\ExtraPermissions;
 use OCA\Eurooffice\FileUtility;
 use OCA\Eurooffice\TemplateManager;
 use OCA\Eurooffice\Vendor\Firebase\JWT\JWT;
+use OCP\Actor\Actor;
+use OCP\Actor\Principal;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
@@ -753,7 +758,10 @@ class EditorApiController extends OCSController {
                 "date" => (new \DateTime("now", new \DateTimeZone($timezone)))->format("Y-m-d H:i:s"),
                 "themingName" => Server::get(\OCA\Theming\ThemingDefaults::class)->getName()
             ];
-            $watermarkTemplate = preg_replace_callback("/{(.+?)}/", fn($matches) => $replacements[$matches[1]], $watermarkTemplate);
+            if (str_contains($watermarkTemplate, "{classification}")) {
+                $replacements["classification"] = $this->getClassification($user?->getUID() ?? $file->getOwner()?->getUID(), $file);
+            }
+            $watermarkTemplate = preg_replace_callback("/{(.+?)}/", fn($matches) => array_key_exists($matches[1], $replacements) ? (string) $replacements[$matches[1]] : $matches[0], $watermarkTemplate);
 
             $params["document"]["options"] = [
                 "watermark_on_draw" => [
@@ -774,6 +782,36 @@ class EditorApiController extends OCSController {
         }
 
         return $params;
+    }
+
+    /**
+     * Sensitivity labels of the file from the governance app, empty without it
+     *
+     * @param string|null $userId - user to read the labels as, the file owner for share links
+     * @param File $file - file
+     */
+    private function getClassification(?string $userId, File $file): string {
+        if ($userId === null || !interface_exists(ILabelManager::class)) {
+            return "";
+        }
+
+        try {
+            $labelManager = Server::get(ILabelManager::class);
+            if (!$labelManager->isAvailable()) {
+                return "";
+            }
+            $labels = $labelManager->getAssignedLabels(
+                Actor::of(Principal::user($userId)),
+                new ResourceReference("files:node", (string) $file->getId())
+            );
+        } catch (\Exception $e) {
+            $this->logger->warning("Could not read the labels of file " . $file->getId(), ["exception" => $e]);
+            return "";
+        }
+
+        $labels = array_filter($labels, fn($label) => $label->type === LabelType::Sensitivity);
+        usort($labels, fn($a, $b) => $a->priority <=> $b->priority);
+        return implode(", ", array_map(fn($label) => $label->displayName, $labels));
     }
 
     /**
