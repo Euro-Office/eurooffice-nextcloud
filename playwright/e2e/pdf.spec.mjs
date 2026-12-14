@@ -87,15 +87,16 @@ async function openSharedActions(page, browser, baseURL, permissions) {
 }
 
 /**
- * Create a public link for a file and open it in a logged out page
+ * Create a public link for a file or folder and open it in a logged out page
  *
  * @param {import('@playwright/test').Page} page page of the logged in owner
  * @param {import('@playwright/test').Browser} browser the browser
  * @param {string} baseURL the base URL
  * @param {boolean} pdfDefault whether Euro-Office is expected to be the PDF default
+ * @param {string} path the file or folder to share
  */
-async function openPublicLink(page, browser, baseURL, pdfDefault) {
-	const token = await createShare(page, { path: '/sample.pdf', shareType: 3 })
+async function openPublicLink(page, browser, baseURL, pdfDefault, path = '/sample.pdf') {
+	const token = await createShare(page, { path, shareType: 3 })
 	const visitor = await browser.newPage({ storageState: undefined, baseURL })
 	await gotoWithPdfDefault(visitor, `s/${token}`, pdfDefault)
 	return visitor
@@ -181,6 +182,15 @@ test.describe('PDF enabled as Euro-Office default format', () => {
 	test('opens and loads in Euro-Office from a public link', async ({ page, browser, baseURL }) => {
 		const visitor = await openPublicLink(page, browser, baseURL, true)
 
+		await expectLoadedInEurooffice(visitor)
+	})
+
+	test('opens and loads in Euro-Office from a public folder link', async ({ page, browser, baseURL, account, upload }) => {
+		await page.request.fetch(`../remote.php/dav/files/${account.userId}/folder`, { method: 'MKCOL', failOnStatusCode: true })
+		await upload(SAMPLE_PDF, 'folder/sample.pdf')
+		const visitor = await openPublicLink(page, browser, baseURL, true, '/folder')
+
+		await openInFiles(visitor, 'sample.pdf')
 		await expectLoadedInEurooffice(visitor)
 	})
 })
