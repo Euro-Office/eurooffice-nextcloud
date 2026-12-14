@@ -35,6 +35,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IRequest;
+use OCP\IUserSession;
 use OCP\Server;
 use OCP\Util;
 
@@ -48,7 +49,8 @@ class ViewerListener implements IEventListener {
         private readonly IInitialState $initialState,
         private readonly IEventDispatcher $eventDispatcher,
         private readonly IRequest $request,
-        private readonly FileUtility $fileUtility
+        private readonly FileUtility $fileUtility,
+        private readonly IUserSession $userSession
     ) {}
 
     public function handle(Event $event): void {
@@ -79,11 +81,16 @@ class ViewerListener implements IEventListener {
     }
 
     /**
-     * Whether the current user, or the sharer of a public link, may use the app
+     * Whether the current user may use the app, or for an anonymous visitor
+     * of a public share page, the sharer. Same rule as EditorController::index()
      */
     private function isAllowedToUse(): bool {
-        if ($this->appConfig->isUserAllowedToUse()) {
-            return true;
+        if ($this->userSession->isLoggedIn()) {
+            return $this->appConfig->isUserAllowedToUse();
+        }
+
+        if (!str_starts_with((string)$this->request->getPathInfo(), "/s/")) {
+            return false;
         }
 
         $shareToken = $this->request->getParam("token");
