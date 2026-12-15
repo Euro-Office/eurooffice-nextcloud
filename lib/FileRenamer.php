@@ -38,13 +38,23 @@ class FileRenamer {
     ) {}
 
     /**
-     * Whether the user may rename the file: the rule of a rename in the Files app,
-     * plus the precondition of Node::move()
+     * Whether the user may rename the file from the editor: the rule of a rename
+     * in the Files app, plus the precondition of Node::move()
      *
-     * The root of a received or federated share may be renamed. That renames only
-     * the user's own mount point of it.
+     * Not the root of a movable mount, such as a received or federated share.
+     * Renaming it renames only this user's mount point of it, but RenameController
+     * sends the new name to every editor of the document.
+     *
+     * Node::move() needs create permission on the folder, where a rename in the
+     * Files app (WebDAV) needs only update permission. So in a folder with update
+     * but no create permission the Files app can rename the file and the editor
+     * cannot.
      */
     public function canRename(File $file): bool {
+        if (self::isMovableMountRoot($file)) {
+            return false;
+        }
+
         try {
             $parent = $file->getParent();
         } catch (NotFoundException) {
@@ -60,7 +70,7 @@ class FileRenamer {
         }
 
         // Nextcloud 33.0.0 to 33.0.3, the rule of the WebDAV rename there
-        return $file->isDeletable() || self::isMovableMountRoot($file);
+        return $file->isDeletable();
     }
 
     /**

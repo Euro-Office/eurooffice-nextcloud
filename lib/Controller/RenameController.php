@@ -55,8 +55,10 @@ class RenameController extends Controller {
      * Rename the file and send the editors its name
      *
      * The editor shows the typed name at once and cannot be told to show another,
-     * except through the command service. So the file's real name is sent to the
-     * editors after a failure too, which puts the old title back.
+     * except through the command service, whose "meta" command goes to every editor
+     * of the document. So the file's real name is sent to the editors after a
+     * failed rename too, which puts the old title back. Nothing is sent for a user
+     * who may not rename the file.
      *
      * Logged-in users only, with the CSRF check: no PublicPage or NoCSRFRequired.
      *
@@ -78,37 +80,39 @@ class RenameController extends Controller {
             return new JSONResponse(["error" => $this->trans->t("File not found")], Http::STATUS_NOT_FOUND);
         }
 
+        // The other editors must not get the name of someone who may not rename the
+        // file, such as a read-only user or the recipient of a share whose root it is
         if (!$this->renamer->canRename($file)) {
-            return $this->failure($file, $this->trans->t("You do not have permission to rename this file"), Http::STATUS_FORBIDDEN);
+            return new JSONResponse(["error" => $this->trans->t("You do not have permission to rename this file")], Http::STATUS_FORBIDDEN);
         }
 
         if ($this->renamer->isLockedByOthers($file, $user->getUID())) {
-            return $this->failure($file, $this->trans->t("The file is locked and cannot be renamed"), Http::STATUS_LOCKED);
+            return $this->failure($userFolder, $file, $this->trans->t("The file is locked and cannot be renamed"), Http::STATUS_LOCKED);
         }
 
         try {
             $newName = $this->renamer->buildName($file, $name);
         } catch (InvalidPathException $e) {
-            return $this->failure($file, $e->getMessage(), Http::STATUS_BAD_REQUEST);
+            return $this->failure($userFolder, $file, $e->getMessage(), Http::STATUS_BAD_REQUEST);
         }
 
         try {
             $renamed = $this->renamer->rename($file, $newName);
         } catch (LockedException $e) {
             $this->logger->info("Rename: $fileId is locked", ["exception" => $e]);
-            return $this->failure($file, $this->trans->t("The file is locked and cannot be renamed"), Http::STATUS_LOCKED);
+            return $this->failure($userFolder, $file, $this->trans->t("The file is locked and cannot be renamed"), Http::STATUS_LOCKED);
         } catch (NotPermittedException | ForbiddenException $e) {
             $this->logger->info("Rename: $fileId not permitted", ["exception" => $e]);
-            return $this->failure($file, $this->trans->t("You do not have permission to rename this file"), Http::STATUS_FORBIDDEN);
+            return $this->failure($userFolder, $file, $this->trans->t("You do not have permission to rename this file"), Http::STATUS_FORBIDDEN);
         } catch (InvalidPathException $e) {
             $message = $e->getMessage() !== "" ? $e->getMessage() : $this->trans->t("Invalid filename");
-            return $this->failure($file, $message, Http::STATUS_BAD_REQUEST);
+            return $this->failure($userFolder, $file, $message, Http::STATUS_BAD_REQUEST);
         } catch (NotFoundException $e) {
             $this->logger->info("Rename: $fileId not found", ["exception" => $e]);
-            return $this->failure($file, $this->trans->t("File not found"), Http::STATUS_NOT_FOUND);
+            return $this->failure($userFolder, $file, $this->trans->t("File not found"), Http::STATUS_NOT_FOUND);
         } catch (\Exception $e) {
             $this->logger->error("Rename: $fileId failed", ["exception" => $e]);
-            return $this->failure($file, $this->trans->t("The file could not be renamed"), Http::STATUS_INTERNAL_SERVER_ERROR);
+            return $this->failure($userFolder, $file, $this->trans->t("The file could not be renamed"), Http::STATUS_INTERNAL_SERVER_ERROR);
         }
 
         $result = [
@@ -125,12 +129,20 @@ class RenameController extends Controller {
 
     /**
      * Error response, after sending the editors the file's current name
+     *
+     * The file is read again: another request may have renamed it since this one
+     * found it.
      */
-    private function failure(File $file, string $error, int $status): JSONResponse {
+    private function failure(Folder $userFolder, File $file, string $error, int $status): JSONResponse {
+        $current = $this->reload($userFolder, $file);
+        if ($current === null) {
+            return new JSONResponse(["error" => $error, "titleUpdated" => false], $status);
+        }
+
         return new JSONResponse([
             "error" => $error,
-            "name" => $file->getName(),
-            "titleUpdated" => $this->sendTitle($file),
+            "name" => $current->getName(),
+            "titleUpdated" => $this->sendTitle($current),
         ], $status);
     }
 
@@ -148,6 +160,20 @@ class RenameController extends Controller {
             $this->logger->warning("Rename: sending the title of " . $file->getId() . " to the editors failed", ["exception" => $e]);
             return false;
         }
+    }
+
+    /**
+     * The file as it is now, in the same mount of the user's folder
+     */
+    private function reload(Folder $userFolder, File $file): ?File {
+        $mountPoint = $file->getMountPoint()->getMountPoint();
+        foreach ($userFolder->getById($file->getId()) as $node) {
+            if ($node instanceof File && $node->getMountPoint()->getMountPoint() === $mountPoint) {
+                return $node;
+            }
+        }
+
+        return null;
     }
 
     /**

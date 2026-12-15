@@ -20,7 +20,11 @@ use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\InvalidPathException;
 use OCP\Files\IRootFolder;
+use OCP\Files\IFilenameValidator;
 use OCP\Files\IUserFolder;
+use OCP\Files\Lock\ILockManager;
+use OCP\Files\Mount\IMountPoint;
+use OCP\Files\Mount\IMovableMount;
 use OCP\Files\NotPermittedException;
 use OCP\IL10N;
 use OCP\IRequest;
@@ -42,7 +46,9 @@ class RenameControllerTest extends TestCase {
     private IUserSession&MockObject $userSession;
     private Folder&MockObject $userFolder;
     private FileRenamer&MockObject $renamer;
+    private FileUtility&MockObject $fileUtility;
     private DocumentService&MockObject $documentService;
+    private IMountPoint $mount;
     private File&MockObject $file;
 
     protected function setUp(): void {
@@ -56,6 +62,9 @@ class RenameControllerTest extends TestCase {
         $this->userSession = $this->createMock(IUserSession::class);
         $this->userSession->method("getUser")->willReturn($user);
 
+        $this->mount = $this->createStub(IMountPoint::class);
+        $this->mount->method("getMountPoint")->willReturn("/alice/files/");
+
         $this->file = $this->file("Report.docx");
         $this->userFolder = $this->userFolderMock();
         $this->userFolder->method("getById")->willReturnCallback(fn (int $id) => $id === 42 ? [$this->file] : []);
@@ -64,6 +73,8 @@ class RenameControllerTest extends TestCase {
         );
 
         $this->renamer = $this->createMock(FileRenamer::class);
+        $this->fileUtility = $this->createMock(FileUtility::class);
+        $this->fileUtility->method("getKey")->willReturn(self::KEY);
         $this->documentService = $this->createMock(DocumentService::class);
     }
 
@@ -79,31 +90,33 @@ class RenameControllerTest extends TestCase {
         $file->method("getId")->willReturn(42);
         $file->method("getName")->willReturn($name);
         $file->method("getPath")->willReturn("/alice/files/Documents/" . $name);
+        $file->method("getMountPoint")->willReturn($this->mount);
 
         return $file;
     }
 
-    private function controller(): RenameController {
-        $root = $this->createStub(IRootFolder::class);
-        $root->method("getUserFolder")->willReturn($this->userFolder);
-
+    private function trans(): IL10N {
         $trans = $this->createStub(IL10N::class);
         $trans->method("t")->willReturnCallback(fn (string $text, array $parameters = []) => vsprintf($text, $parameters));
 
-        $fileUtility = $this->createStub(FileUtility::class);
-        $fileUtility->method("getKey")->willReturn(self::KEY);
+        return $trans;
+    }
+
+    private function controller(?FileRenamer $renamer = null): RenameController {
+        $root = $this->createStub(IRootFolder::class);
+        $root->method("getUserFolder")->willReturn($this->userFolder);
 
         return new RenameController(
             "eurooffice",
             $this->createStub(IRequest::class),
             $root,
             $this->userSession,
-            $trans,
+            $this->trans(),
             $this->createStub(LoggerInterface::class),
             $this->appConfig,
-            $fileUtility,
+            $this->fileUtility,
             $this->documentService,
-            $this->renamer,
+            $renamer ?? $this->renamer,
         );
     }
 
@@ -172,7 +185,6 @@ class RenameControllerTest extends TestCase {
      */
     public static function failureProvider(): array {
         return [
-            "no permission" => ["canRename", null, Http::STATUS_FORBIDDEN, "You do not have permission to rename this file"],
             "locked by someone else" => ["isLockedByOthers", null, Http::STATUS_LOCKED, "The file is locked and cannot be renamed"],
             "invalid name" => ["buildName", new InvalidPathException("\"Plan:\" contains \":\", which is not allowed"), Http::STATUS_BAD_REQUEST, "\"Plan:\" contains \":\", which is not allowed"],
             "locked" => ["rename", new LockedException("/alice/files/Documents/Report.docx"), Http::STATUS_LOCKED, "The file is locked and cannot be renamed"],
@@ -187,7 +199,7 @@ class RenameControllerTest extends TestCase {
      */
     #[DataProvider("failureProvider")]
     public function testFailureSendsTheCurrentName(string $failingStep, ?Exception $exception, int $status, string $error): void {
-        $this->renamer->method("canRename")->willReturn($failingStep !== "canRename");
+        $this->renamer->method("canRename")->willReturn(true);
         $this->renamer->method("isLockedByOthers")->willReturn($failingStep === "isLockedByOthers");
         if ($failingStep === "buildName") {
             $this->renamer->method("buildName")->willThrowException($exception);
@@ -212,13 +224,100 @@ class RenameControllerTest extends TestCase {
     }
 
     public function testFailureWithFailingTitle(): void {
-        $this->renamer->method("canRename")->willReturn(false);
+        $this->renamer->method("canRename")->willReturn(true);
+        $this->renamer->method("isLockedByOthers")->willReturn(true);
         $this->documentService->method("commandRequest")->willThrowException(new Exception("Document Server unreachable"));
 
         $response = $this->controller()->rename(42, "Plan");
 
-        $this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+        $this->assertSame(Http::STATUS_LOCKED, $response->getStatus());
         $this->assertFalse($response->getData()["titleUpdated"]);
+    }
+
+    /**
+     * Another request renamed the file after this one found it. The editors get
+     * the name it has now, not the one it had then.
+     */
+    public function testFailureSendsTheNameTheFileHasNow(): void {
+        $renamedMeanwhile = $this->file("Budget.docx");
+        $this->userFolder = $this->userFolderMock();
+        $this->userFolder->method("getById")->willReturnOnConsecutiveCalls([$this->file], [$renamedMeanwhile]);
+        $this->renamer->method("canRename")->willReturn(true);
+        $this->renamer->method("buildName")->willReturn("Plan.docx");
+        $this->renamer->method("rename")->willThrowException(new NotPermittedException("Could not move"));
+        $this->expectTitleSent("Budget.docx");
+
+        $response = $this->controller()->rename(42, "Plan");
+
+        $this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+        $this->assertSame("Budget.docx", $response->getData()["name"]);
+    }
+
+    /**
+     * The file is gone, or no longer in the same place: there is no name to send
+     */
+    public function testFailureWhenTheFileIsGone(): void {
+        $this->userFolder = $this->userFolderMock();
+        $this->userFolder->method("getById")->willReturnOnConsecutiveCalls([$this->file], []);
+        $this->renamer->method("canRename")->willReturn(true);
+        $this->renamer->method("buildName")->willReturn("Plan.docx");
+        $this->renamer->method("rename")->willThrowException(new NotPermittedException("Could not move"));
+        $this->documentService->expects($this->never())->method("commandRequest");
+
+        $response = $this->controller()->rename(42, "Plan");
+
+        $this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+        $this->assertSame([
+            "error" => "You do not have permission to rename this file",
+            "titleUpdated" => false,
+        ], $response->getData());
+    }
+
+    /**
+     * Someone who may not rename the file, for example with a direct request from
+     * a read-only user, must not change the title in the other editors
+     */
+    public function testNoPermissionSendsNothing(): void {
+        $this->renamer->method("canRename")->willReturn(false);
+        $this->renamer->expects($this->never())->method("isLockedByOthers");
+        $this->renamer->expects($this->never())->method("rename");
+        $this->fileUtility->expects($this->never())->method("getKey");
+        $this->documentService->expects($this->never())->method("commandRequest");
+
+        $response = $this->controller()->rename(42, "Plan");
+
+        $this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+        $this->assertSame(["error" => "You do not have permission to rename this file"], $response->getData());
+    }
+
+    /**
+     * Renaming the root of a received share renames only this user's mount of it,
+     * so its name must not go to the editors of the owner and the other recipients
+     */
+    public function testRootOfAShareIsNotRenamed(): void {
+        $parent = $this->createStub(Folder::class);
+        $parent->method("isCreatable")->willReturn(true);
+        $parent->method("getNonExistingName")->willReturnArgument(0);
+        $this->file = $this->createMock(File::class);
+        $this->file->method("getId")->willReturn(42);
+        $this->file->method("getName")->willReturn("Report.docx");
+        $this->file->method("getExtension")->willReturn("docx");
+        $this->file->method("getParent")->willReturn($parent);
+        $this->file->method("getInternalPath")->willReturn("");
+        $this->file->method("getMountPoint")->willReturn($this->createMockForIntersectionOfInterfaces([IMountPoint::class, IMovableMount::class]));
+        $this->file->method("isUpdateable")->willReturn(true);
+        $this->file->method("isDeletable")->willReturn(true);
+        $this->file->expects($this->never())->method("move");
+        $this->fileUtility->expects($this->never())->method("getKey");
+        $this->documentService->expects($this->never())->method("commandRequest");
+        $lockManager = $this->createStub(ILockManager::class);
+        $lockManager->method("runInScope")->willReturnCallback(fn ($context, callable $callback) => $callback());
+        $renamer = new FileRenamer($this->createStub(IFilenameValidator::class), $lockManager, $this->trans());
+
+        $response = $this->controller($renamer)->rename(42, "Plan");
+
+        $this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+        $this->assertSame(["error" => "You do not have permission to rename this file"], $response->getData());
     }
 
     public function testUnknownFile(): void {

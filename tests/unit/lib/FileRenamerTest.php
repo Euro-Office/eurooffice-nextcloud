@@ -102,7 +102,8 @@ class FileRenamerTest extends TestCase {
             "updatable, not deletable" => [true, false, true, false, false, true, false],
             "deletable, not updatable" => [true, false, false, true, false, true, true],
             "folder does not accept new files" => [false, false, true, true, false, false, false],
-            "root of a received share" => [true, false, false, false, true, true, true],
+            "root of a received share" => [true, false, false, false, true, false, false],
+            "root of a received share with edit permission" => [true, false, true, true, true, false, false],
             "in the root of a received folder share without create permission" => [false, true, true, false, false, true, false],
             "read-only, in the root of a received folder share" => [false, true, false, false, false, false, false],
         ];
@@ -131,16 +132,17 @@ class FileRenamerTest extends TestCase {
     /**
      * A federated share is a movable mount as well
      */
-    public function testCanRenameRootOfFederatedShare(): void {
+    public function testCannotRenameRootOfFederatedShare(): void {
         $mount = $this->createMockForIntersectionOfInterfaces([IMountPoint::class, IMovableMount::class]);
         $file = $this->createMock(File::class);
         $file->method("getParent")->willReturn($this->folder(true));
         $file->method("getInternalPath")->willReturn("");
         $file->method("getMountPoint")->willReturn($mount);
-        $file->method("isUpdateable")->willReturn(false);
-        $file->method("isDeletable")->willReturn(false);
+        $file->method("isUpdateable")->willReturn(true);
+        $file->method("isDeletable")->willReturn(true);
 
-        $this->assertTrue($this->renamer(false)->canRename($file));
+        $this->assertFalse($this->renamer(false)->canRename($file), "Nextcloud 33.0.0 to 33.0.3");
+        $this->assertFalse($this->renamer(true)->canRename($file), "with DavUtil::canRename()");
     }
 
     /**
