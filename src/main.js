@@ -35,6 +35,7 @@ import {
 } from '@nextcloud/files'
 import {
 	getClient as davGetClient,
+	getRemoteURL as davGetRemoteURL,
 	getRootPath as davGetRootPath,
 	getDefaultPropfind as davGetDefaultPropfind,
 	resultToNode as davResultToNode,
@@ -296,9 +297,11 @@ import { loadState } from '@nextcloud/initial-state'
 	 */
 	OCA.Eurooffice.onEditorRenamed = function({ oldPath, path }) {
 		const oldName = oldPath.split('/').pop()
-		// Used by the share dialog and the versions sidebar
+		// Used by the share dialog and the versions sidebar. The file can be in
+		// another folder now, if someone moved it while it was open.
 		if (OCA.Eurooffice.context?.fileName === oldName) {
 			OCA.Eurooffice.context.fileName = path.split('/').pop()
+			OCA.Eurooffice.context.dir = path.substring(0, path.lastIndexOf('/')) || '/'
 		}
 
 		davGetClient().stat(davGetRootPath() + path, {
@@ -311,7 +314,8 @@ import { loadState } from '@nextcloud/initial-state'
 			emit('files:node:renamed', node)
 			emit('files:node:moved', {
 				node,
-				oldSource: node.source.slice(0, node.source.lastIndexOf('/') + 1) + oldName,
+				// Built like the source of a node (resultToNode)
+				oldSource: davGetRemoteURL() + davGetRootPath() + oldPath,
 			})
 		}).catch((error) => {
 			// The Files list shows the old name until it is reloaded
