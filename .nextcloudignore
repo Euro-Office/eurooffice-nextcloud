@@ -8,7 +8,7 @@
 /src
 /composer.json
 /composer.lock
-/npm-shrinkwrap.json
+/package-lock.json
 /package.json
 /ruleset.xml
 /stylelint.config.js
