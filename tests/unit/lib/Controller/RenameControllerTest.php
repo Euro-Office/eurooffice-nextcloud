@@ -378,4 +378,26 @@ class RenameControllerTest extends TestCase {
 
         $this->assertSame("/Documents/Plan.docx", $response->getData()["path"]);
     }
+
+    /**
+     * With several mounts of the file, a path that matches none of them is out of
+     * date. Renaming the first mount could rename another one than the editor's.
+     */
+    public function testUnmatchedFilePathWithSeveralMounts(): void {
+        $first = $this->createMock(File::class);
+        $first->method("getPath")->willReturn("/alice/files/Other/Report.docx");
+        $first->method("getMountPoint")->willReturn($this->mount);
+        $first->expects($this->never())->method("move");
+        $this->userFolder = $this->userFolderMock();
+        $this->userFolder->method("getById")->willReturn([$first, $this->file]);
+        $this->renamer->method("canRename")->willReturn(true);
+        $this->renamer->expects($this->never())->method("rename");
+        $this->fileUtility->expects($this->never())->method("getKey");
+        $this->documentService->expects($this->never())->method("commandRequest");
+
+        $response = $this->controller()->rename(42, "Plan", "/Documents/Old name.docx");
+
+        $this->assertSame(Http::STATUS_CONFLICT, $response->getStatus());
+        $this->assertSame(["error" => "The file has been moved or renamed since it was opened"], $response->getData());
+    }
 }

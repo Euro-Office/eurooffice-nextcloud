@@ -75,9 +75,9 @@ class RenameController extends Controller {
         }
 
         $userFolder = $this->root->getUserFolder($user->getUID());
-        $file = $this->getFile($userFolder, $user->getUID(), $fileId, $filePath);
-        if ($file === null) {
-            return new JSONResponse(["error" => $this->trans->t("File not found")], Http::STATUS_NOT_FOUND);
+        $file = $this->findFile($userFolder, $user->getUID(), $fileId, $filePath);
+        if ($file instanceof JSONResponse) {
+            return $file;
         }
 
         // The other editors must not get the name of someone who may not rename the
@@ -177,16 +177,22 @@ class RenameController extends Controller {
     }
 
     /**
-     * Find the file by its identifier, as EditorApiController::getFile() does
+     * Find the file by its identifier, as EditorApiController::getFile() does,
+     * or the error response
+     *
+     * Unlike there, a path that matches none of several mounts of the file is
+     * refused. It is out of date, for example after a rename in the Files app,
+     * and the first mount could be another one than the editor's.
      */
-    private function getFile(Folder $userFolder, string $userId, int $fileId, string $filePath): ?File {
+    private function findFile(Folder $userFolder, string $userId, int $fileId, string $filePath): File|JSONResponse {
         $files = $userFolder->getById($fileId);
         if (empty($files)) {
-            return null;
+            return new JSONResponse(["error" => $this->trans->t("File not found")], Http::STATUS_NOT_FOUND);
         }
 
         $file = $files[0];
         if (count($files) > 1 && $filePath !== "") {
+            $file = null;
             $fullPath = "/" . $userId . "/files" . $filePath;
             foreach ($files as $candidate) {
                 if ($candidate->getPath() === $fullPath) {
@@ -194,8 +200,16 @@ class RenameController extends Controller {
                     break;
                 }
             }
+
+            if ($file === null) {
+                return new JSONResponse(["error" => $this->trans->t("The file has been moved or renamed since it was opened")], Http::STATUS_CONFLICT);
+            }
         }
 
-        return $file instanceof File ? $file : null;
+        if (!$file instanceof File) {
+            return new JSONResponse(["error" => $this->trans->t("File not found")], Http::STATUS_NOT_FOUND);
+        }
+
+        return $file;
     }
 }
