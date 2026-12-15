@@ -781,6 +781,10 @@ import { createUserActivityHandler } from './userActivity.js'
 	// the answer to the latest request sets the path.
 	let pathRequest = 0
 	let renamesPending = 0
+	// The last title the editors were sent while the user's own renames were
+	// pending, and the name in the answer that set the path
+	let titleDuringRename
+	let renamedTo
 
 	/**
 	 * @param {string} message a message, whose last sentence may have no full stop
@@ -803,6 +807,7 @@ import { createUserActivityHandler } from './userActivity.js'
 				if (request === pathRequest) {
 					OCA.Eurooffice.setDocumentTitle(data.name)
 					OCA.Eurooffice.setFilePath(data.path)
+					renamedTo = data.name
 				}
 
 				let message = data.message || ''
@@ -837,6 +842,20 @@ import { createUserActivityHandler } from './userActivity.js'
 			})
 			.finally(() => {
 				renamesPending--
+				if (renamesPending) {
+					return
+				}
+
+				// A title other than the name in the answer can be from a co-editor's
+				// rename after this one. The answer replaced it, or after an error
+				// gave no path for it.
+				const title = titleDuringRename
+				titleDuringRename = undefined
+				if (title !== undefined && title !== renamedTo) {
+					OCA.Eurooffice.setDocumentTitle(title)
+					OCA.Eurooffice.refreshFilePath()
+				}
+				renamedTo = undefined
 			})
 	}
 
@@ -898,8 +917,11 @@ import { createUserActivityHandler } from './userActivity.js'
 			// The file has a new path for this user if it was renamed in a folder
 			// they share, but not if it is the root of a share they received, which
 			// keeps their own name. Ask the server. After this user's own rename,
-			// the answer to the rename request has the new path.
-			if (!renamesPending && OCA.Eurooffice.filePath && !OCA.Eurooffice.shareToken) {
+			// the answer to the rename request has the new path, and the title is
+			// checked against it when the request ends.
+			if (renamesPending) {
+				titleDuringRename = event.data.title
+			} else if (OCA.Eurooffice.filePath && !OCA.Eurooffice.shareToken) {
 				OCA.Eurooffice.refreshFilePath()
 			}
 		}
