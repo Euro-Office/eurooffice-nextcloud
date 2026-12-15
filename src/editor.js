@@ -229,6 +229,12 @@ import { createUserActivityHandler } from './userActivity.js'
 							}
 						}
 
+						// A co-editor's rename changes the title on a share link too,
+						// also for someone who isn't logged in
+						if (OCA.Eurooffice.shareToken) {
+							config.events.onMetaChange = OCA.Eurooffice.onMetaChange
+						}
+
 						if (OCA.Eurooffice.directEditor || OCA.Eurooffice.inframe) {
 							config.events.onRequestClose = OCA.Eurooffice.onRequestClose
 						}

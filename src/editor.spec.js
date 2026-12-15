@@ -273,4 +273,46 @@ describe('rename from the editor title', () => {
 			warn.mockRestore()
 		})
 	})
+
+	describe('editor events', () => {
+		/**
+		 * Load the editor on a page and return the events it gives the Document Server
+		 *
+		 * @param {object} dataset data attributes of the editor element
+		 * @param {string|null} uid the logged-in user
+		 */
+		const loadEditor = async (dataset, uid) => {
+			document.body.innerHTML = '<div id="iframeEditor"></div>'
+			Object.assign(document.getElementById('iframeEditor').dataset, dataset)
+			globalThis.OC = {
+				getCurrentUser: () => ({ uid }),
+				linkToOCS: (path) => '/ocs/v2.php/' + path + '/',
+				filePath: () => '/word.ico',
+				requestToken: 'token',
+				theme: { title: 'Nextcloud' },
+			}
+			globalThis.DocsAPI = { DocEditor: Object.assign(vi.fn(), { version: () => '9.0.0' }) }
+			axios.get.mockResolvedValue({ data: { documentServerUrl: 'https://ds.example/', document: { key: 'key', title: 'Report.docx' }, documentType: 'word', _canRename: true, _file_path: '/Docs/Report.docx' } })
+
+			OCA.Eurooffice.InitEditor()
+			await settle()
+			Array.from(document.head.querySelectorAll('script')).pop().onload()
+
+			return globalThis.DocsAPI.DocEditor.mock.calls[0][1].events
+		}
+
+		it('makes the title editable for a logged-in user', async () => {
+			const events = await loadEditor({ id: '42', path: '/Docs/Report.docx' }, 'alice')
+
+			expect(events.onRequestRename).toBe(OCA.Eurooffice.onRequestRename)
+			expect(events.onMetaChange).toBe(OCA.Eurooffice.onMetaChange)
+		})
+
+		it('shows a co-editor\'s title on a share link without a login', async () => {
+			const events = await loadEditor({ sharetoken: 'link' }, null)
+
+			expect(events.onRequestRename).toBeUndefined()
+			expect(events.onMetaChange).toBe(OCA.Eurooffice.onMetaChange)
+		})
+	})
 })
