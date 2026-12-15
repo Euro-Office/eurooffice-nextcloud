@@ -400,4 +400,79 @@ class RenameControllerTest extends TestCase {
         $this->assertSame(Http::STATUS_CONFLICT, $response->getStatus());
         $this->assertSame(["error" => "The file has been moved or renamed since it was opened"], $response->getData());
     }
+
+    /**
+     * A co-editor's rename gave the file a new path. With one mount of the file,
+     * the editor's path does not have to match.
+     */
+    public function testPathAfterARename(): void {
+        $this->file = $this->file("Plan.docx");
+        $this->documentService->expects($this->never())->method("commandRequest");
+
+        $response = $this->controller()->path(42, "/Documents/Report.docx");
+
+        $this->assertSame(Http::STATUS_OK, $response->getStatus());
+        $this->assertSame(["name" => "Plan.docx", "path" => "/Documents/Plan.docx"], $response->getData());
+    }
+
+    public function testPathChoosesTheMount(): void {
+        $first = $this->createMock(File::class);
+        $first->method("getPath")->willReturn("/alice/files/Other/Report.docx");
+        $this->userFolder = $this->userFolderMock();
+        $this->userFolder->method("getById")->willReturn([$first, $this->file]);
+        $this->userFolder->method("getRelativePath")->willReturnCallback(
+            fn (string $path) => substr($path, strlen("/alice/files"))
+        );
+
+        $response = $this->controller()->path(42, "/Documents/Report.docx");
+
+        $this->assertSame(["name" => "Report.docx", "path" => "/Documents/Report.docx"], $response->getData());
+    }
+
+    public function testPathUnmatchedWithSeveralMounts(): void {
+        $first = $this->createMock(File::class);
+        $first->method("getPath")->willReturn("/alice/files/Other/Report.docx");
+        $this->userFolder = $this->userFolderMock();
+        $this->userFolder->method("getById")->willReturn([$first, $this->file]);
+
+        $response = $this->controller()->path(42, "/Documents/Old name.docx");
+
+        $this->assertSame(Http::STATUS_CONFLICT, $response->getStatus());
+        $this->assertSame(["error" => "The file has been moved or renamed since it was opened"], $response->getData());
+    }
+
+    /**
+     * Only files in the user's own folder, as for the rename
+     */
+    public function testPathOfUnknownFile(): void {
+        $response = $this->controller()->path(7);
+
+        $this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+        $this->assertSame(["error" => "File not found"], $response->getData());
+    }
+
+    public function testPathOfAFolder(): void {
+        $this->userFolder = $this->userFolderMock();
+        $this->userFolder->method("getById")->willReturn([$this->createStub(Folder::class)]);
+
+        $this->assertSame(Http::STATUS_NOT_FOUND, $this->controller()->path(42)->getStatus());
+    }
+
+    public function testPathForUserNotAllowedToUseTheApp(): void {
+        $this->appConfig = $this->createMock(AppConfig::class);
+        $this->appConfig->method("isUserAllowedToUse")->willReturn(false);
+        $this->userFolder->expects($this->never())->method("getById");
+
+        $response = $this->controller()->path(42);
+
+        $this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+        $this->assertSame(["error" => "Not permitted"], $response->getData());
+    }
+
+    public function testPathWithoutUser(): void {
+        $this->userSession = $this->createMock(IUserSession::class);
+        $this->userSession->method("getUser")->willReturn(null);
+
+        $this->assertSame(Http::STATUS_FORBIDDEN, $this->controller()->path(42)->getStatus());
+    }
 }

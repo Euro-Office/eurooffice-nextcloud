@@ -777,8 +777,14 @@ import { createUserActivityHandler } from './userActivity.js'
 		}
 	}
 
+	// The answers to the rename and path requests can arrive out of order. Only
+	// the answer to the latest request sets the path.
+	let pathRequest = 0
+	let renamesPending = 0
+
 	OCA.Eurooffice.onRequestRename = function(event) {
-		OCA.Eurooffice.renamePending = true
+		const request = ++pathRequest
+		renamesPending++
 		axios.post(generateUrl('/apps/' + OCA.Eurooffice.AppName + '/ajax/rename'), {
 			fileId: OCA.Eurooffice.fileId,
 			filePath: OCA.Eurooffice.filePath || '',
@@ -786,8 +792,10 @@ import { createUserActivityHandler } from './userActivity.js'
 		})
 			.then((response) => {
 				const data = response.data
-				OCA.Eurooffice.setDocumentTitle(data.name)
-				OCA.Eurooffice.setFilePath(data.path)
+				if (request === pathRequest) {
+					OCA.Eurooffice.setDocumentTitle(data.name)
+					OCA.Eurooffice.setFilePath(data.path)
+				}
 
 				let message = data.message || ''
 				if (!data.titleUpdated) {
@@ -808,7 +816,29 @@ import { createUserActivityHandler } from './userActivity.js'
 				OCA.Eurooffice.showMessage(message, 'error')
 			})
 			.finally(() => {
-				OCA.Eurooffice.renamePending = false
+				renamesPending--
+			})
+	}
+
+	/**
+	 * Ask the server for the file's path in this user's folder, which a co-editor's
+	 * rename can change
+	 */
+	OCA.Eurooffice.refreshFilePath = function() {
+		const request = ++pathRequest
+		axios.get(generateUrl('/apps/' + OCA.Eurooffice.AppName + '/ajax/path'), {
+			params: {
+				fileId: OCA.Eurooffice.fileId,
+				filePath: OCA.Eurooffice.filePath,
+			},
+		})
+			.then((response) => {
+				if (request === pathRequest) {
+					OCA.Eurooffice.setFilePath(response.data.path)
+				}
+			})
+			.catch((error) => {
+				console.warn('Eurooffice: could not get the path of the renamed file', error)
 			})
 	}
 
@@ -846,14 +876,11 @@ import { createUserActivityHandler } from './userActivity.js'
 			OCA.Eurooffice.setDocumentTitle(event.data.title)
 
 			// The file has a new path for this user if it was renamed in a folder
-			// they share, but not if someone renamed only their own mount of a
-			// share. Ask the server. After this user's own rename, the answer
-			// to the rename request has the new path.
-			if (!OCA.Eurooffice.renamePending && OCA.Eurooffice.filePath && !OCA.Eurooffice.shareToken) {
-				axios.get(OCA.Eurooffice.getConfigUrl())
-					.then((response) => {
-						OCA.Eurooffice.setFilePath(response.data._file_path)
-					})
+			// they share, but not if it is the root of a share they received, which
+			// keeps their own name. Ask the server. After this user's own rename,
+			// the answer to the rename request has the new path.
+			if (!renamesPending && OCA.Eurooffice.filePath && !OCA.Eurooffice.shareToken) {
+				OCA.Eurooffice.refreshFilePath()
 			}
 		}
 

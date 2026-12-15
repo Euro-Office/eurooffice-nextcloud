@@ -33,6 +33,7 @@ use Psr\Log\LoggerInterface;
 
 /**
  * Rename of the open file from the editor title (events.onRequestRename)
+ * and its path for the other editors
  */
 class RenameController extends Controller {
 
@@ -125,6 +126,36 @@ class RenameController extends Controller {
         }
 
         return new JSONResponse($result);
+    }
+
+    /**
+     * The file's current path and name in the user's folder
+     *
+     * A co-editor's rename can change the path, and the editor needs it, for the
+     * favourite toggle and Save as for example.
+     *
+     * Logged-in users only, with the CSRF check: no PublicPage or NoCSRFRequired.
+     *
+     * @param int $fileId - file identifier
+     * @param string $filePath - path of the file in the user's folder, to choose between several mounts of it
+     */
+    #[NoAdminRequired]
+    public function path(int $fileId, string $filePath = ""): JSONResponse {
+        $user = $this->userSession->getUser();
+        if ($user === null || !$this->appConfig->isUserAllowedToUse()) {
+            return new JSONResponse(["error" => $this->trans->t("Not permitted")], Http::STATUS_FORBIDDEN);
+        }
+
+        $userFolder = $this->root->getUserFolder($user->getUID());
+        $file = $this->findFile($userFolder, $user->getUID(), $fileId, $filePath);
+        if ($file instanceof JSONResponse) {
+            return $file;
+        }
+
+        return new JSONResponse([
+            "name" => $file->getName(),
+            "path" => $userFolder->getRelativePath($file->getPath()),
+        ]);
     }
 
     /**
