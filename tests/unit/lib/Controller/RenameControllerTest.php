@@ -20,6 +20,7 @@ use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\InvalidPathException;
 use OCP\Files\IRootFolder;
+use OCP\Files\IUserFolder;
 use OCP\Files\NotPermittedException;
 use OCP\IL10N;
 use OCP\IRequest;
@@ -56,7 +57,7 @@ class RenameControllerTest extends TestCase {
         $this->userSession->method("getUser")->willReturn($user);
 
         $this->file = $this->file("Report.docx");
-        $this->userFolder = $this->createMock(Folder::class);
+        $this->userFolder = $this->userFolderMock();
         $this->userFolder->method("getById")->willReturnCallback(fn (int $id) => $id === 42 ? [$this->file] : []);
         $this->userFolder->method("getRelativePath")->willReturnCallback(
             fn (string $path) => substr($path, strlen("/alice/files"))
@@ -64,6 +65,13 @@ class RenameControllerTest extends TestCase {
 
         $this->renamer = $this->createMock(FileRenamer::class);
         $this->documentService = $this->createMock(DocumentService::class);
+    }
+
+    /**
+     * Nextcloud 36 declares IRootFolder::getUserFolder(): IUserFolder
+     */
+    private function userFolderMock(): Folder&MockObject {
+        return $this->createMock(interface_exists(IUserFolder::class) ? IUserFolder::class : Folder::class);
     }
 
     private function file(string $name): File&MockObject {
@@ -224,7 +232,7 @@ class RenameControllerTest extends TestCase {
     }
 
     public function testFolderIsNotRenamed(): void {
-        $this->userFolder = $this->createMock(Folder::class);
+        $this->userFolder = $this->userFolderMock();
         $this->userFolder->method("getById")->willReturn([$this->createStub(Folder::class)]);
         $this->renamer->expects($this->never())->method("rename");
 
@@ -257,7 +265,7 @@ class RenameControllerTest extends TestCase {
     public function testFilePathChoosesTheMount(): void {
         $first = $this->createMock(File::class);
         $first->method("getPath")->willReturn("/alice/files/Other/Report.docx");
-        $this->userFolder = $this->createMock(Folder::class);
+        $this->userFolder = $this->userFolderMock();
         $this->userFolder->method("getById")->willReturn([$first, $this->file]);
         $this->userFolder->method("getRelativePath")->willReturnCallback(
             fn (string $path) => substr($path, strlen("/alice/files"))
