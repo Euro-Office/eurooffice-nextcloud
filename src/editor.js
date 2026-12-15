@@ -782,6 +782,14 @@ import { createUserActivityHandler } from './userActivity.js'
 	let pathRequest = 0
 	let renamesPending = 0
 
+	/**
+	 * @param {string} message a message, whose last sentence may have no full stop
+	 * @param {string} sentence the sentence to add
+	 */
+	const addSentence = function(message, sentence) {
+		return message + (/[.!?…。！？]$/.test(message) ? ' ' : '. ') + sentence
+	}
+
 	OCA.Eurooffice.onRequestRename = function(event) {
 		const request = ++pathRequest
 		renamesPending++
@@ -799,19 +807,31 @@ import { createUserActivityHandler } from './userActivity.js'
 
 				let message = data.message || ''
 				if (!data.titleSent) {
-					message += (message ? ' ' : '') + t(OCA.Eurooffice.AppName, 'Reload the page to see the current name.')
+					const reload = t(OCA.Eurooffice.AppName, 'Reload the page to see the current name.')
+					message = message ? addSentence(message, reload) : reload
 				}
 				if (message) {
 					OCA.Eurooffice.showMessage(message)
 				}
 			})
 			.catch((error) => {
+				const status = error.response?.status
 				const data = error.response?.data || {}
-				let message = data.error || t(OCA.Eurooffice.AppName, 'The file could not be renamed')
-				// Unless the server sent the editors the file's name, the editor
-				// still shows the typed one
-				if (!data.titleSent) {
-					message += ' ' + t(OCA.Eurooffice.AppName, 'Reload the page to see the current name.')
+				let message
+				if (status === 429) {
+					// The rate limit of the endpoint
+					message = t(OCA.Eurooffice.AppName, 'Too many renames in a short time. Wait a minute, then reload the page and try again.')
+				} else if (status === 401 || status === 412) {
+					// Not logged in any more, or the CSRF check failed again after
+					// @nextcloud/axios fetched a new request token
+					message = t(OCA.Eurooffice.AppName, 'Your session has expired. Reload the page and try again.')
+				} else {
+					message = data.error || t(OCA.Eurooffice.AppName, 'The file could not be renamed')
+					// Unless the server sent the editors the file's name, the editor
+					// still shows the typed one
+					if (!data.titleSent) {
+						message = addSentence(message, t(OCA.Eurooffice.AppName, 'Reload the page to see the current name.'))
+					}
 				}
 				OCA.Eurooffice.showMessage(message, 'error')
 			})

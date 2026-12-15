@@ -313,6 +313,9 @@ import { loadState } from '@nextcloud/initial-state'
 				node,
 				oldSource: node.source.slice(0, node.source.lastIndexOf('/') + 1) + oldName,
 			})
+		}).catch((error) => {
+			// The Files list shows the old name until it is reloaded
+			console.warn('Eurooffice: could not update the Files list after the rename', error)
 		})
 	}
 
