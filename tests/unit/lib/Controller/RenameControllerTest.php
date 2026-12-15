@@ -210,6 +210,7 @@ class RenameControllerTest extends TestCase {
             "locked" => ["rename", new LockedException("/alice/files/Documents/Report.docx"), Http::STATUS_LOCKED, "The file is locked and cannot be renamed"],
             "refused by the storage" => ["rename", new NotPermittedException("Could not move"), Http::STATUS_FORBIDDEN, "You do not have permission to rename this file"],
             "invalid path" => ["rename", new InvalidPathException(), Http::STATUS_BAD_REQUEST, "Invalid filename"],
+            "free name not valid" => ["rename", new InvalidPathException("A file with this name already exists. Choose another name."), Http::STATUS_BAD_REQUEST, "A file with this name already exists. Choose another name."],
             "unexpected error" => ["rename", new Exception("Storage not available"), Http::STATUS_INTERNAL_SERVER_ERROR, "The file could not be renamed"],
         ];
     }

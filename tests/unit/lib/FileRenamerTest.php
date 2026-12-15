@@ -298,6 +298,7 @@ class FileRenamerTest extends TestCase {
         $parent->expects($this->once())->method("getNonExistingName")->with("Plan.docx")->willReturn("Plan (2).docx");
         $file = $this->file("Report.docx", $parent);
         $renamed = $this->file("Plan (2).docx", $parent);
+        $this->validator->expects($this->once())->method("validateFilename")->with("Plan (2).docx");
 
         $this->expectAppLockScope($file);
         // Never onto the existing name: Node::move() would replace that file
@@ -307,6 +308,24 @@ class FileRenamerTest extends TestCase {
             ->willReturn($renamed);
 
         $this->assertSame("Plan (2).docx", $this->renamer()->rename($file, "Plan.docx")->getName());
+    }
+
+    /**
+     * A name that is just short enough, and taken, gets too long with " (2)"
+     */
+    public function testRenameRefusesAFreeNameThatIsNotValid(): void {
+        $taken = str_repeat("a", 245) . ".docx";
+        $parent = $this->folder(true);
+        $parent->method("getNonExistingName")->with($taken)->willReturn(str_repeat("a", 245) . " (2).docx");
+        $file = $this->file("Report.docx", $parent);
+        $file->expects($this->never())->method("move");
+        $this->validator->method("validateFilename")->willThrowException(new FileNameTooLongException());
+        $this->lockManager->expects($this->never())->method("runInScope");
+
+        $this->expectException(InvalidPathException::class);
+        $this->expectExceptionMessage("A file with this name already exists. Choose another name.");
+
+        $this->renamer()->rename($file, $taken);
     }
 
     /**

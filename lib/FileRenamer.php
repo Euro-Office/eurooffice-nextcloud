@@ -146,6 +146,7 @@ class FileRenamer {
      * Node::move() replaces a file that already has the new name, so the file gets
      * a free name instead, such as "Report (2).docx".
      *
+     * @throws InvalidPathException with a message for the user, when the free name is not valid
      * @throws \Exception the exceptions of Node::move(), such as NotPermittedException or LockedException
      */
     public function rename(File $file, string $name): File {
@@ -164,6 +165,16 @@ class FileRenamer {
                 : $name;
         } else {
             $freeName = $parent->getNonExistingName($name);
+        }
+
+        if ($freeName !== $name) {
+            try {
+                $this->filenameValidator->validateFilename($freeName);
+            } catch (InvalidPathException $e) {
+                // Mostly a name that " (2)" makes too long. Node::move() would
+                // fail with NotPermittedException, which reads as no permission.
+                throw new InvalidPathException($this->trans->t("A file with this name already exists. Choose another name."), 0, $e);
+            }
         }
 
         $target = $parent->getPath() . "/" . $freeName;
