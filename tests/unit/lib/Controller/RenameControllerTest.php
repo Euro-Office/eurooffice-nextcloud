@@ -74,7 +74,7 @@ class RenameControllerTest extends TestCase {
 
         $this->renamer = $this->createMock(FileRenamer::class);
         $this->fileUtility = $this->createMock(FileUtility::class);
-        $this->fileUtility->method("getKey")->willReturn(self::KEY);
+        $this->fileUtility->method("findKey")->willReturn(self::KEY);
         $this->documentService = $this->createMock(DocumentService::class);
     }
 
@@ -144,7 +144,7 @@ class RenameControllerTest extends TestCase {
         $this->assertSame([
             "name" => "Plan.docx",
             "path" => "/Documents/Plan.docx",
-            "titleUpdated" => true,
+            "titleSent" => true,
         ], $response->getData());
     }
 
@@ -177,7 +177,27 @@ class RenameControllerTest extends TestCase {
 
         $this->assertSame(Http::STATUS_OK, $response->getStatus());
         $this->assertSame("Plan.docx", $response->getData()["name"]);
-        $this->assertFalse($response->getData()["titleUpdated"]);
+        $this->assertFalse($response->getData()["titleSent"]);
+    }
+
+    /**
+     * Without a document key no editor has the file open. None is created just to
+     * send the title, and the editor is told that it was not sent.
+     */
+    public function testNoTitleWithoutDocumentKey(): void {
+        $this->fileUtility = $this->createMock(FileUtility::class);
+        $this->fileUtility->expects($this->once())->method("findKey")->willReturn(null);
+        $this->fileUtility->expects($this->never())->method("getKey");
+        $this->renamer->method("canRename")->willReturn(true);
+        $this->renamer->method("buildName")->willReturn("Plan.docx");
+        $this->renamer->method("rename")->willReturn($this->file("Plan.docx"));
+        $this->documentService->expects($this->never())->method("commandRequest");
+
+        $response = $this->controller()->rename(42, "Plan");
+
+        $this->assertSame(Http::STATUS_OK, $response->getStatus());
+        $this->assertSame("Plan.docx", $response->getData()["name"]);
+        $this->assertFalse($response->getData()["titleSent"]);
     }
 
     /**
@@ -219,7 +239,7 @@ class RenameControllerTest extends TestCase {
         $this->assertSame([
             "error" => $error,
             "name" => "Report.docx",
-            "titleUpdated" => true,
+            "titleSent" => true,
         ], $response->getData());
     }
 
@@ -231,7 +251,7 @@ class RenameControllerTest extends TestCase {
         $response = $this->controller()->rename(42, "Plan");
 
         $this->assertSame(Http::STATUS_LOCKED, $response->getStatus());
-        $this->assertFalse($response->getData()["titleUpdated"]);
+        $this->assertFalse($response->getData()["titleSent"]);
     }
 
     /**
@@ -269,7 +289,7 @@ class RenameControllerTest extends TestCase {
         $this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
         $this->assertSame([
             "error" => "You do not have permission to rename this file",
-            "titleUpdated" => false,
+            "titleSent" => false,
         ], $response->getData());
     }
 
@@ -281,7 +301,7 @@ class RenameControllerTest extends TestCase {
         $this->renamer->method("canRename")->willReturn(false);
         $this->renamer->expects($this->never())->method("isLockedByOthers");
         $this->renamer->expects($this->never())->method("rename");
-        $this->fileUtility->expects($this->never())->method("getKey");
+        $this->fileUtility->expects($this->never())->method("findKey");
         $this->documentService->expects($this->never())->method("commandRequest");
 
         $response = $this->controller()->rename(42, "Plan");
@@ -308,7 +328,7 @@ class RenameControllerTest extends TestCase {
         $this->file->method("isUpdateable")->willReturn(true);
         $this->file->method("isDeletable")->willReturn(true);
         $this->file->expects($this->never())->method("move");
-        $this->fileUtility->expects($this->never())->method("getKey");
+        $this->fileUtility->expects($this->never())->method("findKey");
         $this->documentService->expects($this->never())->method("commandRequest");
         $lockManager = $this->createStub(ILockManager::class);
         $lockManager->method("runInScope")->willReturnCallback(fn ($context, callable $callback) => $callback());
@@ -392,7 +412,7 @@ class RenameControllerTest extends TestCase {
         $this->userFolder->method("getById")->willReturn([$first, $this->file]);
         $this->renamer->method("canRename")->willReturn(true);
         $this->renamer->expects($this->never())->method("rename");
-        $this->fileUtility->expects($this->never())->method("getKey");
+        $this->fileUtility->expects($this->never())->method("findKey");
         $this->documentService->expects($this->never())->method("commandRequest");
 
         $response = $this->controller()->rename(42, "Plan", "/Documents/Old name.docx");

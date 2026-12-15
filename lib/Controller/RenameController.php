@@ -119,7 +119,7 @@ class RenameController extends Controller {
         $result = [
             "name" => $renamed->getName(),
             "path" => $userFolder->getRelativePath($renamed->getPath()),
-            "titleUpdated" => $this->sendTitle($renamed),
+            "titleSent" => $this->sendTitle($renamed),
         ];
         if ($renamed->getName() !== $newName) {
             $result["message"] = $this->trans->t("A file with this name already exists. The file was renamed to \"%s\".", [$renamed->getName()]);
@@ -167,25 +167,34 @@ class RenameController extends Controller {
     private function failure(Folder $userFolder, File $file, string $error, int $status): JSONResponse {
         $current = $this->reload($userFolder, $file);
         if ($current === null) {
-            return new JSONResponse(["error" => $error, "titleUpdated" => false], $status);
+            return new JSONResponse(["error" => $error, "titleSent" => false], $status);
         }
 
         return new JSONResponse([
             "error" => $error,
             "name" => $current->getName(),
-            "titleUpdated" => $this->sendTitle($current),
+            "titleSent" => $this->sendTitle($current),
         ], $status);
     }
 
     /**
      * Send the file's name to every editor of the document (command service "meta")
      *
+     * Only when the file has a document key: without one it has no editing session.
      * A failure here does not fail the request: the rename itself is done.
+     *
+     * @return bool whether the Document Server took the command. It takes it even
+     * when no editor is connected.
      */
     private function sendTitle(File $file): bool {
         try {
-            $key = DocumentService::generateRevisionId($this->fileUtility->getKey($file, true));
-            $this->documentService->commandRequest("meta", $key, ["title" => $file->getName()]);
+            $key = $this->fileUtility->findKey($file);
+            if ($key === null) {
+                $this->logger->debug("Rename: " . $file->getId() . " has no document key, the title is not sent");
+                return false;
+            }
+
+            $this->documentService->commandRequest("meta", DocumentService::generateRevisionId($key), ["title" => $file->getName()]);
             return true;
         } catch (\Exception $e) {
             $this->logger->warning("Rename: sending the title of " . $file->getId() . " to the editors failed", ["exception" => $e]);

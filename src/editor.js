@@ -798,7 +798,7 @@ import { createUserActivityHandler } from './userActivity.js'
 				}
 
 				let message = data.message || ''
-				if (!data.titleUpdated) {
+				if (!data.titleSent) {
 					message += (message ? ' ' : '') + t(OCA.Eurooffice.AppName, 'Reload the page to see the current name.')
 				}
 				if (message) {
@@ -808,9 +808,9 @@ import { createUserActivityHandler } from './userActivity.js'
 			.catch((error) => {
 				const data = error.response?.data || {}
 				let message = data.error || t(OCA.Eurooffice.AppName, 'The file could not be renamed')
-				// Without the server's answer nothing has put the old name back in
-				// the editor, which still shows the typed one
-				if (!data.titleUpdated) {
+				// Unless the server sent the editors the file's name, the editor
+				// still shows the typed one
+				if (!data.titleSent) {
 					message += ' ' + t(OCA.Eurooffice.AppName, 'Reload the page to see the current name.')
 				}
 				OCA.Eurooffice.showMessage(message, 'error')
