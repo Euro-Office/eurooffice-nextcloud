@@ -209,6 +209,21 @@ describe('rename from the editor title', () => {
 			expect(OCA.Eurooffice.filePath).toBe('/Docs/Budget.docx')
 		})
 
+		it('keeps the user\'s new name when its title was not sent, after a co-editor\'s title', async () => {
+			const rename = deferred()
+			axios.post.mockReturnValue(rename.promise)
+
+			OCA.Eurooffice.onRequestRename({ data: 'Plan' })
+			OCA.Eurooffice.onMetaChange({ data: { title: 'Budget.docx' } })
+			rename.resolve({ name: 'Plan.docx', path: '/Docs/Plan.docx', titleSent: false })
+			await settle()
+
+			expect(OCA.Eurooffice.documentTitle).toBe('Plan.docx')
+			expect(axios.get).not.toHaveBeenCalled()
+			expect(OCA.Eurooffice.filePath).toBe('/Docs/Plan.docx')
+			expect(OCA.Eurooffice.showMessage).toHaveBeenCalledWith(reload)
+		})
+
 		it('asks for the path of a co-editor\'s rename after the user\'s own rename failed', async () => {
 			axios.post.mockReturnValue(failure(423, { error: 'The file is locked and cannot be renamed', name: 'Budget.docx', titleSent: true }))
 			axios.get.mockResolvedValue({ data: { name: 'Budget.docx', path: '/Docs/Budget.docx' } })

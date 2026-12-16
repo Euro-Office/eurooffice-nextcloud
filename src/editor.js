@@ -788,9 +788,11 @@ import { createUserActivityHandler } from './userActivity.js'
 	let pathRequest = 0
 	let renamesPending = 0
 	// The last title the editors were sent while the user's own renames were
-	// pending, and the name in the answer that set the path
+	// pending, and the name in the answer that set the path and whether the
+	// editors were sent that name
 	let titleDuringRename
 	let renamedTo
+	let renamedTitleSent
 
 	/**
 	 * @param {string} message a message, whose last sentence may have no full stop
@@ -814,6 +816,7 @@ import { createUserActivityHandler } from './userActivity.js'
 					OCA.Eurooffice.setDocumentTitle(data.name)
 					OCA.Eurooffice.setFilePath(data.path)
 					renamedTo = data.name
+					renamedTitleSent = data.titleSent
 				}
 
 				let message = data.message || ''
@@ -854,14 +857,17 @@ import { createUserActivityHandler } from './userActivity.js'
 
 				// A title other than the name in the answer can be from a co-editor's
 				// rename after this one. The answer replaced it, or after an error
-				// gave no path for it.
+				// gave no path for it. When the editors were not sent the answer's
+				// name, the title can also be from a rename before this one: the
+				// answer's name stays, and the message asks for a reload.
 				const title = titleDuringRename
 				titleDuringRename = undefined
-				if (title !== undefined && title !== renamedTo) {
+				if (title !== undefined && title !== renamedTo && (renamedTo === undefined || renamedTitleSent)) {
 					OCA.Eurooffice.setDocumentTitle(title)
 					OCA.Eurooffice.refreshFilePath()
 				}
 				renamedTo = undefined
+				renamedTitleSent = undefined
 			})
 	}
 
