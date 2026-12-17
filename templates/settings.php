@@ -157,6 +157,24 @@
     </p>
     <p><input id="euroofficeUnknownAuthor" value="<?php p($_["unknownAuthor"]) ?>" placeholder="" type="text"></p>
 
+    <p class="eurooffice-header"><?php p($l->t("Default format for new files")) ?></p>
+    <div class="eurooffice-tables">
+        <div>
+            <input type="radio" class="radio"
+                id="euroofficeNewFileFormat_ooxml"
+                name="newFileFormat"
+                <?php if ($_["newFileFormat"] === "ooxml") { ?>checked="checked"<?php } ?> />
+            <label for="euroofficeNewFileFormat_ooxml"><?php p($l->t("OOXML (.docx, .xlsx, .pptx)")) ?></label>
+        </div>
+        <div>
+            <input type="radio" class="radio"
+                id="euroofficeNewFileFormat_odf"
+                name="newFileFormat"
+                <?php if ($_["newFileFormat"] === "odf") { ?>checked="checked"<?php } ?> />
+            <label for="euroofficeNewFileFormat_odf"><?php p($l->t("ODF (.odt, .ods, .odp)")) ?></label>
+        </div>
+    </div>
+
     <p class="eurooffice-header"><?php p($l->t("The default application for opening the format")) ?></p>
     <div class="eurooffice-exts">
         <?php foreach ($_["formats"] as $format => $setting) { ?>
