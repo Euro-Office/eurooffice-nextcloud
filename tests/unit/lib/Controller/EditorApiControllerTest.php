@@ -37,6 +37,7 @@ use OCP\IUserSession;
 use OCP\L10N\IFactory;
 use OCP\Log\Audit\CriticalActionPerformedEvent;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Psr\Log\LoggerInterface;
 use Test\TestCase;
@@ -108,5 +109,35 @@ class EditorApiControllerTest extends TestCase {
         );
 
         $controller->config(42);
+    }
+
+    public static function editorLinkProvider(): array {
+        return [
+            "track link" => ["getCallbackUrl"],
+            "document link" => ["getUrl"],
+        ];
+    }
+
+    #[DataProvider("editorLinkProvider")]
+    public function testEditorLinksUseEditorLifetime(string $method): void {
+        $crypt = $this->createMock(Crypt::class);
+        $crypt->expects($this->once())
+            ->method("getHash")
+            ->with($this->anything(), Crypt::EDITOR_LINK_LIFETIME)
+            ->willReturn("hash");
+
+        $constructorArgs = [];
+        foreach ((new \ReflectionMethod(EditorApiController::class, "__construct"))->getParameters() as $parameter) {
+            $constructorArgs[] = match ($parameter->getName()) {
+                "appName" => "eurooffice",
+                "crypt" => $crypt,
+                default => $this->createStub($parameter->getType()->getName()),
+            };
+        }
+        $controller = new EditorApiController(...$constructorArgs);
+
+        (new \ReflectionMethod($controller, $method))->invoke($controller, $method === "getUrl"
+            ? $this->createConfiguredStub(File::class, ["getId" => 1])
+            : ["action" => "track"]);
     }
 }

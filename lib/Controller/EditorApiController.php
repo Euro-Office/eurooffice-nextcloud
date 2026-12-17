@@ -312,14 +312,7 @@ class EditorApiController extends OCSController {
                 $params["canEdit"] = $canEdit && $editable;
             }
 
-            $hashCallback = $this->crypt->getHash(["userId" => $userId, "ownerId" => $ownerId, "fileId" => $file->getId(), "filePath" => $filePath, "shareToken" => $shareToken, "action" => "track"]);
-            $callback = $this->urlGenerator->linkToRouteAbsolute($this->appName . ".callback.track", ["doc" => $hashCallback]);
-
-            if (!$this->appConfig->useDemo() && !empty($this->appConfig->getStorageUrl())) {
-                $callback = str_replace($this->urlGenerator->getAbsoluteURL("/"), $this->appConfig->getStorageUrl(), $callback);
-            }
-
-            $params["editorConfig"]["callbackUrl"] = $callback;
+            $params["editorConfig"]["callbackUrl"] = $this->getCallbackUrl(["userId" => $userId, "ownerId" => $ownerId, "fileId" => $file->getId(), "filePath" => $filePath, "shareToken" => $shareToken, "action" => "track"]);
         } else {
             $params["editorConfig"]["mode"] = "view";
 
@@ -608,7 +601,7 @@ class EditorApiController extends OCSController {
             $data["template"] = true;
         }
 
-        $hashUrl = $this->crypt->getHash($data);
+        $hashUrl = $this->crypt->getHash($data, Crypt::EDITOR_LINK_LIFETIME);
 
         $fileUrl = $this->urlGenerator->linkToRouteAbsolute($this->appName . ".callback.download", ["doc" => $hashUrl]);
 
@@ -617,6 +610,22 @@ class EditorApiController extends OCSController {
         }
 
         return $fileUrl;
+    }
+
+    /**
+     * Generate the url the document service calls back with the editing status
+     *
+     * @param array $data - track hash payload
+     */
+    private function getCallbackUrl(array $data): string {
+        $hashCallback = $this->crypt->getHash($data, Crypt::EDITOR_LINK_LIFETIME);
+        $callback = $this->urlGenerator->linkToRouteAbsolute($this->appName . ".callback.track", ["doc" => $hashCallback]);
+
+        if (!$this->appConfig->useDemo() && !empty($this->appConfig->getStorageUrl())) {
+            $callback = str_replace($this->urlGenerator->getAbsoluteURL("/"), $this->appConfig->getStorageUrl(), $callback);
+        }
+
+        return $callback;
     }
 
     /**

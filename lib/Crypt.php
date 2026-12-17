@@ -37,14 +37,28 @@ use UnexpectedValueException;
  */
 class Crypt {
 
+    /**
+     * Lifetime in seconds of links the document service fetches right away (conversion, preview, history, insert)
+     */
+    public const LINK_LIFETIME = 3600;
+
+    /**
+     * Lifetime in seconds of links in the editor config (document url, callback url).
+     * The document service keeps using them for the whole editing session, which it closes
+     * after services.CoAuthoring.expire.sessionabsolute (default 30 days), and for the final save.
+     */
+    public const EDITOR_LINK_LIFETIME = 31 * 24 * 3600;
+
     public function __construct(private readonly AppConfig $appConfig) {}
 
     /**
      * Generate token for the object
      *
      * @param array $object - object to signature
+     * @param int $lifetime - seconds until the token expires, unless the object has an exp
      */
-    public function getHash(array $object): string {
+    public function getHash(array $object, int $lifetime = self::LINK_LIFETIME): string {
+        $object["exp"] ??= time() + $lifetime;
         try {
             return JWT::encode($object, $this->appConfig->getSKey(), "HS256");
         } catch (DomainException $e) {
@@ -67,6 +81,9 @@ class Crypt {
             $result = JWT::decode($token, new Key($this->appConfig->getSKey(), "HS256"));
         } catch (DomainException | UnexpectedValueException $e) {
             $error = $e->getMessage();
+        }
+        if ($result !== null && !isset($result->exp)) {
+            return [null, "token has no expiry"];
         }
         return [$result, $error];
     }
