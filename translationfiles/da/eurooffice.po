@@ -36,6 +36,15 @@ msgid ""
 "were saved as %2$s."
 msgstr ""
 
+#: lib/FileRenamer.php
+msgid "A file with this name already exists. Choose another name."
+msgstr ""
+
+#: lib/Controller/RenameController.php
+#, php-format
+msgid "A file with this name already exists. The file was renamed to \"%s\"."
+msgstr ""
+
 #: lib/Controller/CallbackController.php
 msgid "Access denied"
 msgstr "Adgang nægtet"
@@ -329,6 +338,7 @@ msgstr "Filen er blevet konverteret. Dens indhold kan se anderledes ud."
 #: lib/Controller/CallbackController.php
 #: lib/Controller/EditorApiController.php
 #: lib/Controller/EditorController.php
+#: lib/Controller/RenameController.php
 #: lib/FileUtility.php
 msgid "File not found"
 msgstr "Fil ikke fundet"
@@ -344,6 +354,10 @@ msgstr "Filen er gemt"
 #: src/editor.js
 msgid "FileId is empty"
 msgstr "Fil-ID er tom"
+
+#: lib/FileRenamer.php
+msgid "Filename is too long"
+msgstr ""
 
 #: lib/Controller/CallbackController.php
 msgid "Files not found"
@@ -402,6 +416,11 @@ msgstr ""
 #: lib/Controller/TemplateController.php
 msgid "Invalid file provided"
 msgstr "Ugyldig fil angivet"
+
+#: lib/Controller/RenameController.php
+#: lib/FileRenamer.php
+msgid "Invalid filename"
+msgstr ""
 
 #: lib/Controller/CallbackController.php
 #: lib/Controller/EditorApiController.php
@@ -531,6 +550,7 @@ msgstr ""
 #: lib/Controller/CallbackController.php
 #: lib/Controller/EditorApiController.php
 #: lib/Controller/EditorController.php
+#: lib/Controller/RenameController.php
 #: lib/DirectEditor.php
 msgid "Not permitted"
 msgstr "Ikke tilladt"
@@ -616,6 +636,10 @@ msgstr "Der opstod en fejl under genereringen: {error}"
 #: specialVueFakeDummyForL10nScript.js
 msgid "Regeneration failed: {error}"
 msgstr "Genereringen mislykkedes: {error}"
+
+#: src/editor.js
+msgid "Reload the page to see the current name."
+msgstr ""
 
 #: src/share.js
 msgid "Review only"
@@ -823,6 +847,19 @@ msgid ""
 "The domain in the file url does not match the domain of the Document server"
 msgstr "Domænet i filens URL matcher ikke domænet for dokumentserveren"
 
+#: lib/Controller/RenameController.php
+#: src/editor.js
+msgid "The file could not be renamed"
+msgstr ""
+
+#: lib/Controller/RenameController.php
+msgid "The file has been moved or renamed since it was opened"
+msgstr ""
+
+#: lib/Controller/RenameController.php
+msgid "The file is locked and cannot be renamed"
+msgstr ""
+
 #: lib/Controller/EditorController.php
 msgid "The required folder was not found"
 msgstr "Den nødvendige mappe blev ikke fundet"
@@ -870,6 +907,12 @@ msgstr ""
 "For at sikre vigtige parametre i Nextcloud Office-anmodninger skal du angive "
 "en hemmelig nøgle på indstillingssiden. Læs mere <a href=\"{url}\" "
 "target=\"_blank\">her</a>."
+
+#: src/editor.js
+msgid ""
+"Too many renames in a short time. Wait a minute, then reload the page and "
+"try again."
+msgstr ""
 
 #: templates/settings.php
 msgid "Unknown author display name"
@@ -940,6 +983,10 @@ msgstr ""
 msgid "You do not have enough permissions to view the file"
 msgstr "Du har ikke tilstrækkelige tilladelser til at se filen"
 
+#: lib/Controller/RenameController.php
+msgid "You do not have permission to rename this file"
+msgstr ""
+
 #: lib/Controller/EditorController.php
 msgid "You don't have enough permission to create"
 msgstr "Du har ikke tilladelse nok til at oprette"
@@ -947,6 +994,10 @@ msgstr "Du har ikke tilladelse nok til at oprette"
 #: lib/EmailManager.php
 msgid "You were mentioned in the document"
 msgstr "Du blev nævnt i dokumentet"
+
+#: src/editor.js
+msgid "Your session has expired. Reload the page and try again."
+msgstr ""
 
 #: src/share.js
 msgid "conversation"

@@ -204,7 +204,8 @@ class RemoteInstance {
         } catch (\Exception $e) {
             $logger->error("Failed to request federated key " . $file->getId(), ['exception' => $e]);
 
-            if ($e->getResponse()->getStatusCode() === 404) {
+            // A connection error has no response
+            if (method_exists($e, "getResponse") && $e->getResponse() !== null && $e->getResponse()->getStatusCode() === 404) {
                 self::update($remote, false);
                 $logger->debug("Changed status for remote instance $remote to false", ["app" => self::APP_NAME]);
             }
