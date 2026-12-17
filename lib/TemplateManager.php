@@ -134,6 +134,9 @@ class TemplateManager {
             "application/vnd.openxmlformats-officedocument.wordprocessingml.document" => "document",
             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" => "spreadsheet",
             "application/vnd.openxmlformats-officedocument.presentationml.presentation" => "presentation",
+            "application/vnd.oasis.opendocument.text" => "document",
+            "application/vnd.oasis.opendocument.spreadsheet" => "spreadsheet",
+            "application/vnd.oasis.opendocument.presentation" => "presentation",
             default => "",
         };
     }
@@ -157,7 +160,7 @@ class TemplateManager {
     public static function isTemplateType(string $name): bool {
         $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
         return match ($ext) {
-            "docx", "xlsx", "pptx" => true,
+            "docx", "xlsx", "pptx", "odt", "ods", "odp" => true,
             default => false,
         };
     }
