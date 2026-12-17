@@ -123,6 +123,17 @@ class TemplateManagerTest extends TestCase {
         $this->assertFileExists($path);
     }
 
+    #[DataProvider("extensionProvider")]
+    public function testUploadAcceptsOoxmlAndOdfTemplates(string $ext): void {
+        $this->assertTrue(TemplateManager::isTemplateType("template" . strtoupper($ext)));
+    }
+
+    public function testOdfTemplatesMapToTheirDocumentType(): void {
+        $this->assertSame("document", TemplateManager::getTypeTemplate("application/vnd.oasis.opendocument.text"));
+        $this->assertSame("spreadsheet", TemplateManager::getTypeTemplate("application/vnd.oasis.opendocument.spreadsheet"));
+        $this->assertSame("presentation", TemplateManager::getTypeTemplate("application/vnd.oasis.opendocument.presentation"));
+    }
+
     /**
      * getEmptyTemplate() is what the callers actually use; it must return real
      * file contents rather than false.

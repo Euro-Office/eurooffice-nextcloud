@@ -96,7 +96,7 @@ class TemplateController extends Controller {
         if (!empty($file) && is_uploaded_file($file["tmp_name"]) && $file["error"] === 0) {
             if (!TemplateManager::isTemplateType($file["name"])) {
                 return new DataResponse([
-                    "error" => $this->trans->t("Template must be in OOXML format")
+                    "error" => $this->trans->t("Template must be in OOXML or ODF format")
                 ]);
             }
 
