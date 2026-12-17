@@ -15,6 +15,7 @@ use OCP\Server;
 use OCP\Files\File;
 use OCP\Files\Template\FileCreatedFromTemplateEvent;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use Psr\Log\LoggerInterface;
 use Test\TestCase;
 
@@ -32,8 +33,11 @@ class CreateFromTemplateListenerTest extends TestCase {
         Server::get(CreateFromTemplateListener::class)->handle(new FileCreatedFromTemplateEvent(null, $target, []));
     }
 
-    public function testCreatingPdfStillWritesTheBundledTemplate(): void {
-        $name = "form.PDF";
+    #[TestWith(["form.PDF"])]
+    #[TestWith(["New document.odt"])]
+    #[TestWith(["New spreadsheet.ods"])]
+    #[TestWith(["New presentation.odp"])]
+    public function testCreatingWritesTheBundledTemplate(string $name): void {
         $content = TemplateManager::getEmptyTemplate($name);
         $this->assertIsString($content);
         $target = $this->createMock(File::class);

@@ -55,26 +55,27 @@ class RegisterTemplateCreatorListener implements IEventListener {
         $templateManager = $event->getTemplateManager();
         $appName = Application::APP_ID;
         $imgDir = __DIR__ . '/../../img';
+        $extensions = $this->appConfig->getNewFileExtensions();
 
-        $templateManager->registerTemplateFileCreator(function () use ($appName, $imgDir): TemplateFileCreator {
-            $wordTemplate = new TemplateFileCreator($appName, $this->l10n->t('New document'), '.docx');
-            $wordTemplate->addMimetype('application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+        $templateManager->registerTemplateFileCreator(function () use ($appName, $imgDir, $extensions): TemplateFileCreator {
+            $wordTemplate = new TemplateFileCreator($appName, $this->l10n->t('New document'), '.' . $extensions['document']);
+            $wordTemplate->addMimetype($this->appConfig->getMimeType($extensions['document']));
             $wordTemplate->setIconSvgInline(file_get_contents($imgDir . '/new-docx.svg'));
             $wordTemplate->setRatio(21 / 29.7);
             return $wordTemplate;
         });
 
-        $templateManager->registerTemplateFileCreator(function () use ($appName, $imgDir): TemplateFileCreator {
-            $cellTemplate = new TemplateFileCreator($appName, $this->l10n->t('New spreadsheet'), '.xlsx');
-            $cellTemplate->addMimetype('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        $templateManager->registerTemplateFileCreator(function () use ($appName, $imgDir, $extensions): TemplateFileCreator {
+            $cellTemplate = new TemplateFileCreator($appName, $this->l10n->t('New spreadsheet'), '.' . $extensions['spreadsheet']);
+            $cellTemplate->addMimetype($this->appConfig->getMimeType($extensions['spreadsheet']));
             $cellTemplate->setIconSvgInline(file_get_contents($imgDir . '/new-xlsx.svg'));
             $cellTemplate->setRatio(21 / 29.7);
             return $cellTemplate;
         });
 
-        $templateManager->registerTemplateFileCreator(function () use ($appName, $imgDir): TemplateFileCreator {
-            $slideTemplate = new TemplateFileCreator($appName, $this->l10n->t('New presentation'), '.pptx');
-            $slideTemplate->addMimetype('application/vnd.openxmlformats-officedocument.presentationml.presentation');
+        $templateManager->registerTemplateFileCreator(function () use ($appName, $imgDir, $extensions): TemplateFileCreator {
+            $slideTemplate = new TemplateFileCreator($appName, $this->l10n->t('New presentation'), '.' . $extensions['presentation']);
+            $slideTemplate->addMimetype($this->appConfig->getMimeType($extensions['presentation']));
             $slideTemplate->setIconSvgInline(file_get_contents($imgDir . '/new-pptx.svg'));
             $slideTemplate->setRatio(16 / 9);
             return $slideTemplate;
