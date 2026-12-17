@@ -58,8 +58,8 @@ class FileCreator extends ACreateEmpty {
     public function getName(): string
     {
         return match ($this->format) {
-            "xlsx" => $this->trans->t("New spreadsheet"),
-            "pptx" => $this->trans->t("New presentation"),
+            "xlsx", "ods" => $this->trans->t("New spreadsheet"),
+            "pptx", "odp" => $this->trans->t("New presentation"),
             default => $this->trans->t("New document"),
         };
     }
@@ -81,6 +81,9 @@ class FileCreator extends ACreateEmpty {
         return match ($this->format) {
             "xlsx" => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
             "pptx" => "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+            "odt" => "application/vnd.oasis.opendocument.text",
+            "ods" => "application/vnd.oasis.opendocument.spreadsheet",
+            "odp" => "application/vnd.oasis.opendocument.presentation",
             default => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         };
     }

@@ -71,6 +71,67 @@ class AppConfigTest extends TestCase {
         $appConfig->setDefaultFormats($submitted);
     }
 
+    public static function newFileFormatProvider(): array {
+        return [
+            "not set keeps OOXML" => [null, "ooxml", ["document" => "docx", "spreadsheet" => "xlsx", "presentation" => "pptx"]],
+            "odf" => ["odf", "odf", ["document" => "odt", "spreadsheet" => "ods", "presentation" => "odp"]],
+            "unknown value falls back to OOXML" => ["pdf", "ooxml", ["document" => "docx", "spreadsheet" => "xlsx", "presentation" => "pptx"]],
+        ];
+    }
+
+    #[DataProvider("newFileFormatProvider")]
+    public function testNewFileFormat(?string $stored, string $expectedFormat, array $expectedExtensions): void {
+        $iAppConfig = $this->createMock(IAppConfig::class);
+        $iAppConfig->method("getValueString")->willReturnCallback(
+            static fn (string $app, string $key, string $default = "") => $key === "newFileFormat" && $stored !== null ? $stored : $default
+        );
+        $appConfig = new AppConfig("eurooffice", $iAppConfig, $this->createMock(IConfig::class), $this->createMock(LoggerInterface::class), $this->createMock(ICacheFactory::class));
+
+        $this->assertSame($expectedFormat, $appConfig->getNewFileFormat());
+        $this->assertSame($expectedExtensions, $appConfig->getNewFileExtensions());
+    }
+
+    public static function odfFormatsProvider(): array {
+        return [
+            "odf forces open and edit" => ["odf", true],
+            "ooxml keeps the stored checkboxes" => ["ooxml", false],
+        ];
+    }
+
+    /**
+     * Setting newFileFormat to odf alone (for example with occ) must make new ODF files open editable.
+     */
+    #[DataProvider("odfFormatsProvider")]
+    public function testNewFileFormatOdfOpensOdfEditable(string $newFileFormat, bool $expected): void {
+        $stored = [
+            "newFileFormat" => $newFileFormat,
+            "defFormats" => '{"odt":false,"ods":false,"odp":false}',
+            "editFormats" => '{"odt":false,"ods":false,"odp":false}',
+        ];
+        $iAppConfig = $this->createMock(IAppConfig::class);
+        $iAppConfig->method("getValueString")->willReturnCallback(
+            static fn (string $app, string $key, string $default = "") => $stored[$key] ?? $default
+        );
+        $cache = $this->createMock(ICache::class);
+        $cache->method("get")->with("document_formats")->willReturn(json_encode(array_map(
+            static fn (array $format) => ["name" => $format[0], "mime" => [$format[1]], "type" => $format[2], "actions" => ["view", "lossy-edit"], "convert" => ["pdf"]],
+            [
+                ["odt", "application/vnd.oasis.opendocument.text", "word"],
+                ["ods", "application/vnd.oasis.opendocument.spreadsheet", "cell"],
+                ["odp", "application/vnd.oasis.opendocument.presentation", "slide"],
+            ]
+        )));
+        $cacheFactory = $this->createMock(ICacheFactory::class);
+        $cacheFactory->method("createLocal")->willReturn($cache);
+        $appConfig = new AppConfig("eurooffice", $iAppConfig, $this->createMock(IConfig::class), $this->createMock(LoggerInterface::class), $cacheFactory);
+
+        $formats = $appConfig->formatsSetting();
+        foreach (["odt", "ods", "odp"] as $format) {
+            $this->assertSame($expected, $formats[$format]["def"], "$format def");
+            $this->assertSame($expected, $formats[$format]["edit"], "$format edit");
+        }
+    }
+
     private function createAppConfig(string $storedDefFormats, ?IAppConfig &$appConfig = null): AppConfig {
         $appConfig = $this->createMock(IAppConfig::class);
         $appConfig->method("getValueString")->willReturnCallback(

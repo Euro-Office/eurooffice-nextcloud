@@ -404,10 +404,11 @@ class EditorApiController extends OCSController {
                 }
             }
 
+            $newFileExtensions = $this->appConfig->getNewFileExtensions();
             $createName = match ($params["documentType"]) {
-                "word" => $this->trans->t("New document") . ".docx",
-                "cell" => $this->trans->t("New spreadsheet") . ".xlsx",
-                "slide" => $this->trans->t("New presentation") . ".pptx",
+                "word" => $this->trans->t("New document") . "." . $newFileExtensions["document"],
+                "cell" => $this->trans->t("New spreadsheet") . "." . $newFileExtensions["spreadsheet"],
+                "slide" => $this->trans->t("New presentation") . "." . $newFileExtensions["presentation"],
                 "pdf" => $this->trans->t("New PDF form") . ".pdf",
                 default => null,
             };
