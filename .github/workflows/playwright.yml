@@ -8,6 +8,9 @@ on:
   push:
     branches: [main, develop]
   pull_request:
+  schedule:
+    # Daily against the nightly document server image, which has no fixed publish time
+    - cron: '0 20 * * *'
 
 permissions:
   contents: read
@@ -21,7 +24,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
-    name: Playwright e2e
+    strategy:
+      fail-fast: false
+      matrix:
+        # The nightly image only on scheduled and manual runs, so it can't block pull requests
+        ds: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '["latest", "nightly"]' || '["latest"]') }}
+
+    name: Playwright e2e (DS ${{ matrix.ds }})
 
     steps:
       - name: Checkout
@@ -45,12 +54,14 @@ jobs:
 
       - name: Run Playwright tests
         run: npm run test:e2e
+        env:
+          DOCUMENTSERVER_IMAGE: ghcr.io/euro-office/documentserver:${{ matrix.ds }}
 
       - name: Upload results
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.ds }}
           path: |
             playwright-report/
             test-results/
