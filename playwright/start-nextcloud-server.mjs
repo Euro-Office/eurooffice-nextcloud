@@ -18,7 +18,7 @@ import {
 } from '@nextcloud/e2e-test-server/docker'
 
 const SERVER_BRANCH = process.env.SERVER_BRANCH ?? 'stable34'
-const NEXTCLOUD_PORT = 8089
+const NEXTCLOUD_PORT = Number(process.env.NEXTCLOUD_PORT ?? 8089)
 const DOCUMENTSERVER_PORT = Number(process.env.DOCUMENTSERVER_PORT ?? 8099)
 const DOCUMENTSERVER_IMAGE = process.env.DOCUMENTSERVER_IMAGE ?? 'ghcr.io/euro-office/documentserver:latest'
 const DOCUMENTSERVER_CONTAINER = 'nextcloud-e2e-eurooffice-documentserver'
@@ -67,6 +67,8 @@ async function startDocumentServer() {
 		ExposedPorts: { '80/tcp': {} },
 		HostConfig: {
 			PortBindings: { '80/tcp': [{ HostPort: String(DOCUMENTSERVER_PORT) }] },
+			// Keeps a local Docker Desktop VM (often 8 GB) alive next to Nextcloud.
+			Memory: 4 * 1024 ** 3,
 		},
 	})
 	await container.start()
