@@ -134,7 +134,6 @@ OC.L10N.register(
     "Suggest a feature" : "Funktion vorschlagen",
     "Supported placeholders" : "Unterstützte Platzhalter",
     "Template already exists" : "Vorlage ist bereits vorhanden",
-    "Template must be in OOXML format" : "Vorlage soll im OOXML-Format sein",
     "Template not found" : "Vorlage nicht gefunden",
     "Template successfully added" : "Vorlage wurde erfolgreich hinzugefügt",
     "Template successfully deleted" : "Vorlage wurde erfolgreich entfernt",

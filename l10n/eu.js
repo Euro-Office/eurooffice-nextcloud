@@ -123,7 +123,6 @@ OC.L10N.register(
     "Show watermark on tagged files" : "Erakutsi ur-marka etiketatutako fitxategietan",
     "Supported placeholders" : "Onartutako markadoreak",
     "Template already exists" : "Txantiloia jada existitzen da",
-    "Template must be in OOXML format" : "Txantiloiak OOXML formatua behar du",
     "Template not found" : "Txantiloiai ez da aurkitu",
     "Template successfully added" : "Txantiloia ongi gehitu da",
     "Template successfully deleted" : "Txantiloia ongi ezabatu da",
