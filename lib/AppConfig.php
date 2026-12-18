@@ -1286,7 +1286,11 @@ class AppConfig {
             }
         }
 
-        // New files must open editable in the editor, whatever the checkboxes say
+        // New ODF files must open editable in the editor, whatever the checkboxes say.
+        // OOXML keeps the stored checkboxes, so a format an admin turned off stays off
+        if ($this->getNewFileFormat() !== "odf") {
+            return $result;
+        }
         foreach ($this->getNewFileExtensions() as $format) {
             if (array_key_exists($format, $result)) {
                 $result[$format]["def"] = true;

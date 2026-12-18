@@ -105,7 +105,7 @@ class AppConfigTest extends TestCase {
     public function testNewFileFormatOdfOpensOdfEditable(string $newFileFormat, bool $expected): void {
         $stored = [
             "newFileFormat" => $newFileFormat,
-            "defFormats" => '{"odt":false,"ods":false,"odp":false}',
+            "defFormats" => '{"odt":false,"ods":false,"odp":false,"docx":false,"xlsx":false,"pptx":false}',
             "editFormats" => '{"odt":false,"ods":false,"odp":false}',
         ];
         $iAppConfig = $this->createMock(IAppConfig::class);
@@ -119,6 +119,9 @@ class AppConfigTest extends TestCase {
                 ["odt", "application/vnd.oasis.opendocument.text", "word"],
                 ["ods", "application/vnd.oasis.opendocument.spreadsheet", "cell"],
                 ["odp", "application/vnd.oasis.opendocument.presentation", "slide"],
+                ["docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "word"],
+                ["xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "cell"],
+                ["pptx", "application/vnd.openxmlformats-officedocument.presentationml.presentation", "slide"],
             ]
         )));
         $cacheFactory = $this->createMock(ICacheFactory::class);
@@ -129,6 +132,10 @@ class AppConfigTest extends TestCase {
         foreach (["odt", "ods", "odp"] as $format) {
             $this->assertSame($expected, $formats[$format]["def"], "$format def");
             $this->assertSame($expected, $formats[$format]["edit"], "$format edit");
+        }
+        // an OOXML format the admin did not open by default stays that way with either setting
+        foreach (["docx", "xlsx", "pptx"] as $format) {
+            $this->assertFalse($formats[$format]["def"], "$format def");
         }
     }
 
