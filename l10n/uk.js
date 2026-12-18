@@ -121,7 +121,6 @@ OC.L10N.register(
     "Show watermark on tagged files" : "Показувати водяний знак для позначених файлів",
     "Supported placeholders" : "Підтримувані вставки",
     "Template already exists" : "Шаблон вже присутній",
-    "Template must be in OOXML format" : "Файл шаблону має бути збережено у форматі OOXML",
     "Template not found" : "Шаблон не знайдено",
     "Template successfully added" : "Шаблон успішно додано",
     "Template successfully deleted" : "Шаблон успішно вилучено",

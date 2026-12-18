@@ -176,6 +176,10 @@ msgstr "Iluna"
 msgid "Default editor theme"
 msgstr "Editorearen lehenetsitako gaia"
 
+#: templates/settings.php
+msgid "Default format for new files"
+msgstr ""
+
 #: specialVueFakeDummyForL10nScript.js
 msgid "Delete failed: {error}"
 msgstr ""
@@ -542,6 +546,14 @@ msgstr "Bertsio ez bateragarria"
 msgid "Notification sent successfully"
 msgstr "Jakinarazpena ongi bidali da"
 
+#: templates/settings.php
+msgid "ODF (.odt, .ods, .odp)"
+msgstr ""
+
+#: templates/settings.php
+msgid "OOXML (.docx, .xlsx, .pptx)"
+msgstr ""
+
 #: specialVueFakeDummyForL10nScript.js
 msgid "Ok"
 msgstr ""
@@ -752,8 +764,8 @@ msgid "Template already exists"
 msgstr "Txantiloia jada existitzen da"
 
 #: lib/Controller/TemplateController.php
-msgid "Template must be in OOXML format"
-msgstr "Txantiloiak OOXML formatua behar du"
+msgid "Template must be in OOXML or ODF format"
+msgstr ""
 
 #: lib/Controller/EditorController.php
 msgid "Template not found"
@@ -967,6 +979,9 @@ msgstr ""
 #, php-format
 msgid "{notifier} mentioned in the {file}: \"%1$s\"."
 msgstr "{notifier} iruzkinduta {file}-n: \"%1$s\"."
+
+#~ msgid "Template must be in OOXML format"
+#~ msgstr "Txantiloiak OOXML formatua behar du"
 
 #~ msgid "Loading, please wait."
 #~ msgstr "Kargatzen, itxaron mesedez."

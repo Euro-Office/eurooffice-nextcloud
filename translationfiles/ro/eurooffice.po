@@ -177,6 +177,10 @@ msgstr "Întunecată"
 msgid "Default editor theme"
 msgstr "Tema implicită a editorului"
 
+#: templates/settings.php
+msgid "Default format for new files"
+msgstr ""
+
 #: specialVueFakeDummyForL10nScript.js
 msgid "Delete failed: {error}"
 msgstr ""
@@ -543,6 +547,14 @@ msgstr "Versiune neacceptată"
 msgid "Notification sent successfully"
 msgstr "Notificarea a fost trimisă cu succes"
 
+#: templates/settings.php
+msgid "ODF (.odt, .ods, .odp)"
+msgstr ""
+
+#: templates/settings.php
+msgid "OOXML (.docx, .xlsx, .pptx)"
+msgstr ""
+
 #: specialVueFakeDummyForL10nScript.js
 msgid "Ok"
 msgstr ""
@@ -752,8 +764,8 @@ msgid "Template already exists"
 msgstr "Șablonul există deja"
 
 #: lib/Controller/TemplateController.php
-msgid "Template must be in OOXML format"
-msgstr "Șablonul trebuie să fie în format OOXML"
+msgid "Template must be in OOXML or ODF format"
+msgstr ""
 
 #: lib/Controller/EditorController.php
 msgid "Template not found"
@@ -970,6 +982,9 @@ msgstr ""
 #, php-format
 msgid "{notifier} mentioned in the {file}: \"%1$s\"."
 msgstr "{notifier} te-a menționat în {file}: „%1$s”."
+
+#~ msgid "Template must be in OOXML format"
+#~ msgstr "Șablonul trebuie să fie în format OOXML"
 
 #~ msgid "Loading, please wait."
 #~ msgstr "Se încarcă, așteaptă."

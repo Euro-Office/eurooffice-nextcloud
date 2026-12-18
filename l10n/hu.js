@@ -134,7 +134,6 @@ OC.L10N.register(
     "Suggest a feature" : "Javaslat újabb funkcióhoz",
     "Supported placeholders" : "Támogatott helyőrzők",
     "Template already exists" : "A sablon már létezik.",
-    "Template must be in OOXML format" : "A sablonnak OOXML formátumban kell lennie.",
     "Template not found" : "Sablon nem található",
     "Template successfully added" : "Sablon sikeresen hozzáadva",
     "Template successfully deleted" : "Sablon sikeresen törölve",

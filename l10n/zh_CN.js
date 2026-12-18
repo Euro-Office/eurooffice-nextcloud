@@ -134,7 +134,6 @@ OC.L10N.register(
     "Suggest a feature" : "建议功能",
     "Supported placeholders" : "支持的占位符",
     "Template already exists" : "模板已经存在",
-    "Template must be in OOXML format" : "模板必须是OOXML格式",
     "Template not found" : "模板未找到",
     "Template successfully added" : "模板成功添加",
     "Template successfully deleted" : "模板成功删除",

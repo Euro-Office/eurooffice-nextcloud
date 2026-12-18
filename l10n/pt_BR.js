@@ -134,7 +134,6 @@ OC.L10N.register(
     "Suggest a feature" : "Sugerir um recurso",
     "Supported placeholders" : "Espaços reservados suportados",
     "Template already exists" : "Modelo já existe",
-    "Template must be in OOXML format" : "Modelo deve estar no formato OOXML",
     "Template not found" : "Modelo não encontrado",
     "Template successfully added" : "Modelo adicionado com sucesso",
     "Template successfully deleted" : "Modelo excluído com sucesso",

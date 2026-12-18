@@ -134,7 +134,6 @@ OC.L10N.register(
     "Suggest a feature" : "Sugerir una función",
     "Supported placeholders" : "Marcadores soportados",
     "Template already exists" : "La plantilla ya existe",
-    "Template must be in OOXML format" : "La plantilla debe tener el formato OOXML",
     "Template not found" : "Plantilla no encontrada",
     "Template successfully added" : "La plantilla se agregó correctamente",
     "Template successfully deleted" : "La plantilla se eliminó correctamente",

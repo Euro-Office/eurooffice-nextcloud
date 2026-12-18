@@ -125,7 +125,6 @@ OC.L10N.register(
     "Suggest a feature" : "Zasugeruj funkcję",
     "Supported placeholders" : "Możliwe zmienne",
     "Template already exists" : "Szablon już istnieje",
-    "Template must be in OOXML format" : "Szablon musi być w formacie OOXML",
     "Template not found" : "Szablon nie znaleziony",
     "Template successfully added" : "Szablon został pomyślnie dodany",
     "Template successfully deleted" : "Szablon został pomyślnie usunięty",

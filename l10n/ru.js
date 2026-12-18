@@ -134,7 +134,6 @@ OC.L10N.register(
     "Suggest a feature" : "Предложить функцию",
     "Supported placeholders" : "Поддерживаемые подстановки",
     "Template already exists" : "Шаблон уже существует",
-    "Template must be in OOXML format" : "Шаблон должен быть в формате OOXML",
     "Template not found" : "Шаблон не найден",
     "Template successfully added" : "Шаблон успешно добавлен",
     "Template successfully deleted" : "Шаблон успешно удален",
