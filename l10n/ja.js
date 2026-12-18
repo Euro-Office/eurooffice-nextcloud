@@ -134,7 +134,6 @@ OC.L10N.register(
     "Suggest a feature" : "機能を提案",
     "Supported placeholders" : "対応しているプレースフォルダー",
     "Template already exists" : "テンプレートは既に存在しています",
-    "Template must be in OOXML format" : "テンプレートはOOXML形式である必要があります",
     "Template not found" : "テンプレートが見つかりません",
     "Template successfully added" : "テンプレートが正常に追加されました",
     "Template successfully deleted" : "テンプレートが正常に削除されました",

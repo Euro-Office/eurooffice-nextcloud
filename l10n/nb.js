@@ -123,7 +123,6 @@ OC.L10N.register(
     "Show watermark on tagged files" : "Vis vannmerke på taggade filer",
     "Supported placeholders" : "Støttede plassholdere",
     "Template already exists" : "Malen finnes allerede",
-    "Template must be in OOXML format" : "Malen må være i formatet OOXML",
     "Template not found" : "Mal ikke funnet",
     "Template successfully added" : "Malen ble lagt til",
     "Template successfully deleted" : "Malen ble fjernet",

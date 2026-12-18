@@ -176,6 +176,10 @@ msgstr ""
 msgid "Default editor theme"
 msgstr ""
 
+#: templates/settings.php
+msgid "Default format for new files"
+msgstr ""
+
 #: specialVueFakeDummyForL10nScript.js
 msgid "Delete failed: {error}"
 msgstr ""
@@ -530,6 +534,14 @@ msgstr ""
 msgid "Notification sent successfully"
 msgstr ""
 
+#: templates/settings.php
+msgid "ODF (.odt, .ods, .odp)"
+msgstr ""
+
+#: templates/settings.php
+msgid "OOXML (.docx, .xlsx, .pptx)"
+msgstr ""
+
 #: specialVueFakeDummyForL10nScript.js
 msgid "Ok"
 msgstr ""
@@ -734,7 +746,7 @@ msgid "Template already exists"
 msgstr ""
 
 #: lib/Controller/TemplateController.php
-msgid "Template must be in OOXML format"
+msgid "Template must be in OOXML or ODF format"
 msgstr ""
 
 #: lib/Controller/EditorController.php
