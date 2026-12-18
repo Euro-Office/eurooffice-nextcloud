@@ -68,6 +68,7 @@ class EditorApiControllerTest extends TestCase {
         $appConfig = $this->createStub(AppConfig::class);
         $appConfig->method("isUserAllowedToUse")->willReturn(true);
         $appConfig->method("getWatermarkSettings")->willReturn(["enabled" => false]);
+        $appConfig->method("getNewFileExtensions")->willReturn(["document" => "odt", "spreadsheet" => "ods", "presentation" => "odp"]);
         $appConfig->method("formatsSetting")->willReturn(["docx" => ["type" => "word", "edit" => true, "mime" => ["application/vnd.openxmlformats-officedocument.wordprocessingml.document"]]]);
 
         $tagManager = $this->createStub(ITagManager::class);
@@ -86,13 +87,22 @@ class EditorApiControllerTest extends TestCase {
             }
         });
 
+        $createNewParams = null;
+        $urlGenerator = $this->createStub(IURLGenerator::class);
+        $urlGenerator->method("linkToRouteAbsolute")->willReturnCallback(function (string $route, array $params = []) use (&$createNewParams): string {
+            if ($route === "eurooffice.editor.create_new") {
+                $createNewParams = $params;
+            }
+            return "https://cloud.example.com/";
+        });
+
         $controller = new EditorApiController(
             "eurooffice",
             $this->createStub(IRequest::class),
             $root,
             $userSession,
             $this->createStub(IUserManager::class),
-            $this->createStub(IURLGenerator::class),
+            $urlGenerator,
             $this->createStub(IL10N::class),
             $this->createStub(LoggerInterface::class),
             $appConfig,
@@ -108,5 +118,8 @@ class EditorApiControllerTest extends TestCase {
         );
 
         $controller->config(42);
+
+        // "Create new" from inside the editor uses the configured format for new files
+        $this->assertStringEndsWith(".odt", $createNewParams["name"] ?? "");
     }
 }

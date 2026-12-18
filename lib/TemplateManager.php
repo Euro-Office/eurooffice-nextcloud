@@ -134,6 +134,9 @@ class TemplateManager {
             "application/vnd.openxmlformats-officedocument.wordprocessingml.document" => "document",
             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" => "spreadsheet",
             "application/vnd.openxmlformats-officedocument.presentationml.presentation" => "presentation",
+            "application/vnd.oasis.opendocument.text" => "document",
+            "application/vnd.oasis.opendocument.spreadsheet" => "spreadsheet",
+            "application/vnd.oasis.opendocument.presentation" => "presentation",
             default => "",
         };
     }
@@ -157,7 +160,7 @@ class TemplateManager {
     public static function isTemplateType(string $name): bool {
         $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
         return match ($ext) {
-            "docx", "xlsx", "pptx" => true,
+            "docx", "xlsx", "pptx", "odt", "ods", "odp" => true,
             default => false,
         };
     }
@@ -195,15 +198,30 @@ class TemplateManager {
     /**
      * Get template path
      *
+     * Falls back to the default locale when the language is not mapped, or when
+     * its locale directory has no template for the extension. The ODF blanks
+     * are locale-neutral and only exist in default/.
+     *
      * @param string $lang - language
      * @param string $ext - file extension
      */
     public static function getEmptyTemplatePath(string $lang, string $ext): string {
-        if (!array_key_exists($lang, self::$localPath)) {
-            $lang = "default";
+        $templatePath = self::getLocaleTemplatePath(self::$localPath[$lang] ?? self::$localPath["default"], $ext);
+        if (!file_exists($templatePath)) {
+            $templatePath = self::getLocaleTemplatePath(self::$localPath["default"], $ext);
         }
 
-        return dirname(__DIR__) . DIRECTORY_SEPARATOR . self::EMPTY_TEMPLATE_DIR . DIRECTORY_SEPARATOR . self::$localPath[$lang] . DIRECTORY_SEPARATOR . "new" . $ext;
+        return $templatePath;
+    }
+
+    /**
+     * Get template path inside a locale directory
+     *
+     * @param string $localeDir - locale directory
+     * @param string $ext - file extension
+     */
+    private static function getLocaleTemplatePath(string $localeDir, string $ext): string {
+        return dirname(__DIR__) . DIRECTORY_SEPARATOR . self::EMPTY_TEMPLATE_DIR . DIRECTORY_SEPARATOR . $localeDir . DIRECTORY_SEPARATOR . "new" . $ext;
     }
 
     /**

@@ -58,7 +58,7 @@ class CreateFromTemplateListener implements IEventListener {
         if ($template === null) {
             $name = $targetFile->getName();
             $extension = strtolower(pathinfo($name, PATHINFO_EXTENSION));
-            if (!in_array($extension, ["docx", "xlsx", "pptx", "pdf"], true)) {
+            if (!in_array($extension, ["docx", "xlsx", "pptx", "odt", "ods", "odp", "pdf"], true)) {
                 return;
             }
             $templateEmpty = TemplateManager::getEmptyTemplate($name);

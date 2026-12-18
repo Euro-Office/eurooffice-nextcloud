@@ -179,6 +179,10 @@ msgstr "Dunkel"
 msgid "Default editor theme"
 msgstr "Standardmäßiges Thema des Editors"
 
+#: templates/settings.php
+msgid "Default format for new files"
+msgstr ""
+
 #: specialVueFakeDummyForL10nScript.js
 msgid "Delete failed: {error}"
 msgstr ""
@@ -548,6 +552,14 @@ msgstr "Nicht unterstützte Version"
 msgid "Notification sent successfully"
 msgstr "Benachrichtigung erfolgreich gesendet"
 
+#: templates/settings.php
+msgid "ODF (.odt, .ods, .odp)"
+msgstr ""
+
+#: templates/settings.php
+msgid "OOXML (.docx, .xlsx, .pptx)"
+msgstr ""
+
 #: specialVueFakeDummyForL10nScript.js
 msgid "Ok"
 msgstr ""
@@ -757,8 +769,8 @@ msgid "Template already exists"
 msgstr "Vorlage ist bereits vorhanden"
 
 #: lib/Controller/TemplateController.php
-msgid "Template must be in OOXML format"
-msgstr "Vorlage soll im OOXML-Format sein"
+msgid "Template must be in OOXML or ODF format"
+msgstr ""
 
 #: lib/Controller/EditorController.php
 msgid "Template not found"
@@ -979,6 +991,9 @@ msgstr ""
 #, php-format
 msgid "{notifier} mentioned in the {file}: \"%1$s\"."
 msgstr "{notifier} hat dich in {file} erwähnt: \"%1$s\"."
+
+#~ msgid "Template must be in OOXML format"
+#~ msgstr "Vorlage soll im OOXML-Format sein"
 
 #~ msgid "Loading, please wait."
 #~ msgstr "Laden... Bitte warten."

@@ -176,6 +176,10 @@ msgstr "黑暗的"
 msgid "Default editor theme"
 msgstr "编辑器默认的主题"
 
+#: templates/settings.php
+msgid "Default format for new files"
+msgstr ""
+
 #: specialVueFakeDummyForL10nScript.js
 msgid "Delete failed: {error}"
 msgstr ""
@@ -534,6 +538,14 @@ msgstr "不支持的版本"
 msgid "Notification sent successfully"
 msgstr "通知发送成功"
 
+#: templates/settings.php
+msgid "ODF (.odt, .ods, .odp)"
+msgstr ""
+
+#: templates/settings.php
+msgid "OOXML (.docx, .xlsx, .pptx)"
+msgstr ""
+
 #: specialVueFakeDummyForL10nScript.js
 msgid "Ok"
 msgstr ""
@@ -738,8 +750,8 @@ msgid "Template already exists"
 msgstr "模板已经存在"
 
 #: lib/Controller/TemplateController.php
-msgid "Template must be in OOXML format"
-msgstr "模板必须是OOXML格式"
+msgid "Template must be in OOXML or ODF format"
+msgstr ""
 
 #: lib/Controller/EditorController.php
 msgid "Template not found"
@@ -945,6 +957,9 @@ msgstr ""
 #, php-format
 msgid "{notifier} mentioned in the {file}: \"%1$s\"."
 msgstr "{notifier} 在 {file}: \"%1$s\"中提到了您."
+
+#~ msgid "Template must be in OOXML format"
+#~ msgstr "模板必须是OOXML格式"
 
 #~ msgid "Loading, please wait."
 #~ msgstr "载入中，请稍后..."

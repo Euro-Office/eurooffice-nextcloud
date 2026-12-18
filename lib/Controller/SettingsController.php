@@ -72,6 +72,7 @@ class SettingsController extends Controller {
             "demo" => $this->appConfig->getDemoData(),
             "currentServer" => $this->urlGenerator->getAbsoluteURL("/"),
             "formats" => $this->appConfig->formatsSetting(),
+            "newFileFormat" => $this->appConfig->getNewFileFormat(),
             "sameTab" => $this->appConfig->getSameTab(),
             "enableSharing" => $this->appConfig->getEnableSharing(),
             "preview" => $this->appConfig->getPreview(),
@@ -189,6 +190,7 @@ class SettingsController extends Controller {
      * @param bool $help - display help
      * @param string $reviewDisplay - review viewing mode
      * @param string $unknownAuthor - display unknown author
+     * @param string|null $newFileFormat - format of new files: ooxml or odf, unchanged when not sent
      */
     public function saveCommon(
         array $defFormats,
@@ -209,10 +211,14 @@ class SettingsController extends Controller {
         string $reviewDisplay,
         string $theme,
         string $unknownAuthor,
-        array $limitGroups = []
+        array $limitGroups = [],
+        ?string $newFileFormat = null
     ): DataResponse {
 
         $this->appConfig->setDefaultFormats($defFormats);
+        if ($newFileFormat !== null) {
+            $this->appConfig->setNewFileFormat($newFileFormat);
+        }
         $this->appConfig->setEditableFormats($editFormats);
         $this->appConfig->setEnableSharing($enableSharing);
         $this->appConfig->setSameTab($sameTab);

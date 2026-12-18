@@ -121,7 +121,6 @@
     "Show watermark on tagged files" : "Mostrar marca d'aigua en arxius etiquetats",
     "Supported placeholders" : "Marcadors suportats",
     "Template already exists" : "La plantilla ja existeix",
-    "Template must be in OOXML format" : "La plantilla ha de tenir el format OOXML",
     "Template not found" : "Plantilla no trobada",
     "Template successfully added" : "La plantilla es va agregar correctament",
     "Template successfully deleted" : "La plantilla es va eliminar correctament",
