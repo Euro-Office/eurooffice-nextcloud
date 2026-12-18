@@ -16,7 +16,7 @@ export default defineConfig({
 	timeout: 60_000,
 	reporter: process.env.CI ? [['github'], ['list'], ['html', { open: 'never' }]] : 'list',
 	use: {
-		baseURL: process.env.baseURL ?? 'http://localhost:8089/index.php/',
+		baseURL: process.env.baseURL ?? `http://localhost:${process.env.NEXTCLOUD_PORT ?? 8089}/index.php/`,
 		trace: 'retain-on-failure',
 		screenshot: 'only-on-failure',
 	},
