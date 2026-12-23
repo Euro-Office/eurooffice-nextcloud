@@ -14,6 +14,10 @@ msgstr ""
 msgid "\"{name}\" uploaded successfully."
 msgstr ""
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "\"{text}\" is not allowed in a file name"
+msgstr ""
+
 #: lib/Notifier.php
 #, php-format
 msgid "%1$s could not be saved. Please open the file again."
@@ -56,6 +60,10 @@ msgstr "Haladó"
 msgid "Advanced server settings"
 msgstr "Speciális szerverbeállítások"
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "All files"
+msgstr ""
+
 #: src/settings.js
 msgid "All history successfully deleted"
 msgstr "Az összes előzmény sikeresen törölve"
@@ -96,6 +104,7 @@ msgid "Blank"
 msgstr "Üres"
 
 #: lib/Controller/EditorController.php
+#: src/editor.js
 msgid "Can't create file"
 msgstr "Nem lehet fájlt létrehozni"
 
@@ -106,6 +115,10 @@ msgstr ""
 #: specialVueFakeDummyForL10nScript.js
 msgid "Choose a format to convert {fileName}"
 msgstr "Formátum kiválasztása a konvertáláshoz {fileName}"
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "Choose folder"
+msgstr ""
 
 #: templates/settings.php
 msgid "Clear"
@@ -271,6 +284,10 @@ msgstr "Megosztás engedélyezése (ez növelheti a szerkesztők betöltési ide
 msgid "Enable watermarking"
 msgstr "Vízjelek engedélyezése"
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "Enter a file name"
+msgstr ""
+
 #: src/settings.js
 #: templates/directeditorerror.php
 msgid "Error"
@@ -328,6 +345,10 @@ msgstr "Fájl létrehozva"
 msgid "File has been converted. Its content might look different."
 msgstr "A fájl konvertálva. Tartalma eltérő lehet."
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "File name"
+msgstr ""
+
 #: lib/Controller/CallbackController.php
 #: lib/Controller/EditorApiController.php
 #: lib/Controller/EditorController.php
@@ -354,6 +375,10 @@ msgstr "Fájlok nem találhatók"
 #: templates/settings.php
 msgid "Final"
 msgstr "Végleges"
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "Folder"
+msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
 msgid "Font regeneration completed successfully."
@@ -634,12 +659,12 @@ msgstr "Dokumentummakrók futtatása"
 msgid "Same as system"
 msgstr "Ugyanaz, mint a rendszer"
 
+#: specialVueFakeDummyForL10nScript.js
 #: templates/settings.php
 msgid "Save"
 msgstr "Mentés"
 
-#: src/editor.js
-#: src/listener.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Save as"
 msgstr "Mentés másként"
 
@@ -870,6 +895,12 @@ msgid ""
 msgstr ""
 "Ez egy nyilvános teszt szerver, kérjük, ne használd magánjellegű, érzékeny "
 "adatok tárolására. A szerver 30 napig lesz elérhető."
+
+#: specialVueFakeDummyForL10nScript.js
+msgid ""
+"This name is already in use in the folder. The copy will get a number after "
+"its name."
+msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
 msgid ""

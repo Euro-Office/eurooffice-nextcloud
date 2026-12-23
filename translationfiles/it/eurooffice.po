@@ -14,6 +14,10 @@ msgstr ""
 msgid "\"{name}\" uploaded successfully."
 msgstr ""
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "\"{text}\" is not allowed in a file name"
+msgstr ""
+
 #: lib/Notifier.php
 #, php-format
 msgid "%1$s could not be saved. Please open the file again."
@@ -56,6 +60,10 @@ msgstr "Avanzate"
 msgid "Advanced server settings"
 msgstr "Impostazioni avanzate del server"
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "All files"
+msgstr ""
+
 #: src/settings.js
 msgid "All history successfully deleted"
 msgstr "Cronologia eliminata con successo"
@@ -96,6 +104,7 @@ msgid "Blank"
 msgstr "Vuoto"
 
 #: lib/Controller/EditorController.php
+#: src/editor.js
 msgid "Can't create file"
 msgstr "Non è possibile creare un file"
 
@@ -106,6 +115,10 @@ msgstr ""
 #: specialVueFakeDummyForL10nScript.js
 msgid "Choose a format to convert {fileName}"
 msgstr "Scegli un formato per convertire {fileName}"
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "Choose folder"
+msgstr ""
 
 #: templates/settings.php
 msgid "Clear"
@@ -272,6 +285,10 @@ msgstr ""
 msgid "Enable watermarking"
 msgstr "Abilita la filigrana"
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "Enter a file name"
+msgstr ""
+
 #: src/settings.js
 #: templates/directeditorerror.php
 msgid "Error"
@@ -331,6 +348,10 @@ msgstr ""
 "Il file è stato convertito. Il suo contenuto potrebbe avere un aspetto "
 "diverso."
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "File name"
+msgstr ""
+
 #: lib/Controller/CallbackController.php
 #: lib/Controller/EditorApiController.php
 #: lib/Controller/EditorController.php
@@ -357,6 +378,10 @@ msgstr "File non trovati"
 #: templates/settings.php
 msgid "Final"
 msgstr "Finale"
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "Folder"
+msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
 msgid "Font regeneration completed successfully."
@@ -639,12 +664,12 @@ msgstr "Esegui le macro del documento"
 msgid "Same as system"
 msgstr "Uguale al sistema"
 
+#: specialVueFakeDummyForL10nScript.js
 #: templates/settings.php
 msgid "Save"
 msgstr "Salva"
 
-#: src/editor.js
-#: src/listener.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Save as"
 msgstr "Salva come"
 
@@ -875,6 +900,12 @@ msgid ""
 msgstr ""
 "Questo è un server di prova pubblico, non utilizzarlo per dati sensibili "
 "privati. Il server sarà disponibile per un periodo di 30 giorni."
+
+#: specialVueFakeDummyForL10nScript.js
+msgid ""
+"This name is already in use in the folder. The copy will get a number after "
+"its name."
+msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
 msgid ""

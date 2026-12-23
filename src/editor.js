@@ -25,6 +25,7 @@
 
 import moment from '@nextcloud/moment'
 import axios from '@nextcloud/axios'
+import { askSaveTarget } from './saveAs.js'
 import { describeRegistry, handleSmartPickerRequest, hasProviderRegistry, listProviders } from './smartpicker.js'
 import { createUserActivityHandler } from './userActivity.js'
 
@@ -356,16 +357,11 @@ import { createUserActivityHandler } from './userActivity.js'
 			},
 			'*')
 		} else {
-			OC.dialogs.filepicker(t(OCA.Eurooffice.AppName, 'Save as'),
-				function(fileDir) {
-					saveData.dir = fileDir
-					OCA.Eurooffice.editorSaveAs(saveData)
-				},
-				false,
-				'httpd/unix-directory',
-				true,
-				OC.dialogs.FILEPICKER_TYPE_CHOOSE,
-				saveData.dir)
+			askSaveTarget(saveData).then((target) => {
+				if (target) {
+					OCA.Eurooffice.editorSaveAs(target)
+				}
+			})
 		}
 	}
 
@@ -378,7 +374,20 @@ import { createUserActivityHandler } from './userActivity.js'
 					return
 				}
 
-				OCA.Eurooffice.showMessage(t(OCA.Eurooffice.AppName, 'File saved') + ' (' + data.name + ')')
+				// The message is read as HTML before it is shown, so keep the name as text
+				const name = data.name.replace(/&/g, '&amp;').replace(/</g, '&lt;')
+				OCA.Eurooffice.showMessage(t(OCA.Eurooffice.AppName, 'File saved') + ' (' + name + ')')
+				if (OCA.Eurooffice.inframe) {
+					window.parent.postMessage({
+						method: 'onFileSavedAs',
+						param: { dir: saveData.dir, name: data.name },
+					},
+					'*')
+				}
+			})
+			.catch((error) => {
+				console.error('Saving the copy failed', error)
+				OCA.Eurooffice.showMessage(t(OCA.Eurooffice.AppName, 'Can\'t create file'), 'error')
 			})
 	}
 

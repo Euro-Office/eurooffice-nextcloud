@@ -17,6 +17,10 @@ msgstr ""
 msgid "\"{name}\" uploaded successfully."
 msgstr ""
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "\"{text}\" is not allowed in a file name"
+msgstr ""
+
 #: lib/Notifier.php
 #, php-format
 msgid "%1$s could not be saved. Please open the file again."
@@ -59,6 +63,10 @@ msgstr "Додатково"
 msgid "Advanced server settings"
 msgstr "Додаткові налаштування сервера"
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "All files"
+msgstr ""
+
 #: src/settings.js
 msgid "All history successfully deleted"
 msgstr "Історію успішно очищено"
@@ -98,6 +106,7 @@ msgid "Blank"
 msgstr "Порожній"
 
 #: lib/Controller/EditorController.php
+#: src/editor.js
 msgid "Can't create file"
 msgstr "Не вдалося створити файл"
 
@@ -108,6 +117,10 @@ msgstr ""
 #: specialVueFakeDummyForL10nScript.js
 msgid "Choose a format to convert {fileName}"
 msgstr "Виберіть формат для {fileName}"
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "Choose folder"
+msgstr ""
 
 #: templates/settings.php
 msgid "Clear"
@@ -270,6 +283,10 @@ msgstr "Увімкнути спільний доступ (може збільш�
 msgid "Enable watermarking"
 msgstr "Увімкнути накладання водяного знаку"
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "Enter a file name"
+msgstr ""
+
 #: src/settings.js
 #: templates/directeditorerror.php
 msgid "Error"
@@ -327,6 +344,10 @@ msgstr "Файл створено"
 msgid "File has been converted. Its content might look different."
 msgstr "Файл конвертовано. При цьому форматування вмісту могло змінитися."
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "File name"
+msgstr ""
+
 #: lib/Controller/CallbackController.php
 #: lib/Controller/EditorApiController.php
 #: lib/Controller/EditorController.php
@@ -353,6 +374,10 @@ msgstr "Файли не знайдено"
 #: templates/settings.php
 msgid "Final"
 msgstr "Кінцевий документ"
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "Folder"
+msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
 msgid "Font regeneration completed successfully."
@@ -632,12 +657,12 @@ msgstr "Виконувати макроси документу"
 msgid "Same as system"
 msgstr "Системна"
 
+#: specialVueFakeDummyForL10nScript.js
 #: templates/settings.php
 msgid "Save"
 msgstr "Зберегти"
 
-#: src/editor.js
-#: src/listener.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Save as"
 msgstr "Зберегти як"
 
@@ -865,6 +890,12 @@ msgstr ""
 "Це ПУБЛІЧНИЙ тестовий сервер. Будь ласка, не використовуйте його для обробки "
 "ваших приватних даних. Сервер буде доступний протягом тестового періоду у 30 "
 "днів."
+
+#: specialVueFakeDummyForL10nScript.js
+msgid ""
+"This name is already in use in the folder. The copy will get a number after "
+"its name."
+msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
 msgid ""

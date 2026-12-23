@@ -14,6 +14,10 @@ msgstr ""
 msgid "\"{name}\" uploaded successfully."
 msgstr ""
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "\"{text}\" is not allowed in a file name"
+msgstr ""
+
 #: lib/Notifier.php
 #, php-format
 msgid "%1$s could not be saved. Please open the file again."
@@ -56,6 +60,10 @@ msgstr "Aurreratua"
 msgid "Advanced server settings"
 msgstr "Zerbitzariaren ezarpen aurreratuak"
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "All files"
+msgstr ""
+
 #: src/settings.js
 msgid "All history successfully deleted"
 msgstr "Historia guztia arrakastaz ezabatu da"
@@ -94,6 +102,7 @@ msgid "Blank"
 msgstr "Zurian"
 
 #: lib/Controller/EditorController.php
+#: src/editor.js
 msgid "Can't create file"
 msgstr "Ezin da fitxategia sortu"
 
@@ -104,6 +113,10 @@ msgstr ""
 #: specialVueFakeDummyForL10nScript.js
 msgid "Choose a format to convert {fileName}"
 msgstr "Aukeratu bihurtzeko formatu bat {fileName}"
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "Choose folder"
+msgstr ""
 
 #: templates/settings.php
 msgid "Clear"
@@ -265,6 +278,10 @@ msgstr "Gaitu partekatzea (editoreen kargatzeko denbora handitu dezake)"
 msgid "Enable watermarking"
 msgstr "Gaitu ur-markak"
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "Enter a file name"
+msgstr ""
+
 #: src/settings.js
 #: templates/directeditorerror.php
 msgid "Error"
@@ -322,6 +339,10 @@ msgstr "Fitxategia sortuta"
 msgid "File has been converted. Its content might look different."
 msgstr "Fitxategia bihurtu egin da. Edukia desberdin ikus daiteke."
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "File name"
+msgstr ""
+
 #: lib/Controller/CallbackController.php
 #: lib/Controller/EditorApiController.php
 #: lib/Controller/EditorController.php
@@ -348,6 +369,10 @@ msgstr "Fitxategiak ez dira aurkitu"
 #: templates/settings.php
 msgid "Final"
 msgstr "Azkena"
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "Folder"
+msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
 msgid "Font regeneration completed successfully."
@@ -627,12 +652,12 @@ msgstr "Exekutatu dokumentuen macroak"
 msgid "Same as system"
 msgstr "Sistemako berdina"
 
+#: specialVueFakeDummyForL10nScript.js
 #: templates/settings.php
 msgid "Save"
 msgstr "Gorde"
 
-#: src/editor.js
-#: src/listener.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Save as"
 msgstr "Gorde honela"
 
@@ -861,6 +886,12 @@ msgid ""
 msgstr ""
 "Hau probetarako zerbitzari publiko bat da, mesedez ez erabili eduki pribatu "
 "konfidentzialerako. Zerbitzaria 30 eguneko probaldirako egongo da erabilgarri"
+
+#: specialVueFakeDummyForL10nScript.js
+msgid ""
+"This name is already in use in the folder. The copy will get a number after "
+"its name."
+msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
 msgid ""

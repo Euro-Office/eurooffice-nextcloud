@@ -14,6 +14,10 @@ msgstr ""
 msgid "\"{name}\" uploaded successfully."
 msgstr ""
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "\"{text}\" is not allowed in a file name"
+msgstr ""
+
 #: lib/Notifier.php
 #, php-format
 msgid "%1$s could not be saved. Please open the file again."
@@ -56,6 +60,10 @@ msgstr "詳細"
 msgid "Advanced server settings"
 msgstr "サーバー詳細設定"
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "All files"
+msgstr ""
+
 #: src/settings.js
 msgid "All history successfully deleted"
 msgstr "すべての履歴が正常に削除されました"
@@ -95,6 +103,7 @@ msgid "Blank"
 msgstr "空白"
 
 #: lib/Controller/EditorController.php
+#: src/editor.js
 msgid "Can't create file"
 msgstr "ファイルを作成できません"
 
@@ -105,6 +114,10 @@ msgstr ""
 #: specialVueFakeDummyForL10nScript.js
 msgid "Choose a format to convert {fileName}"
 msgstr "{fileName}を変換する形式を選択してください"
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "Choose folder"
+msgstr ""
 
 #: templates/settings.php
 msgid "Clear"
@@ -267,6 +280,10 @@ msgstr "共有を有効にする（エディタの読み込み時間が増加す
 msgid "Enable watermarking"
 msgstr "透かしを有効"
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "Enter a file name"
+msgstr ""
+
 #: src/settings.js
 #: templates/directeditorerror.php
 msgid "Error"
@@ -324,6 +341,10 @@ msgstr "ファイルが作成されました"
 msgid "File has been converted. Its content might look different."
 msgstr "ファイルが変換されました。 その内容は異なって見えるかもしれません。"
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "File name"
+msgstr ""
+
 #: lib/Controller/CallbackController.php
 #: lib/Controller/EditorApiController.php
 #: lib/Controller/EditorController.php
@@ -350,6 +371,10 @@ msgstr "ファイルが見つかりません"
 #: templates/settings.php
 msgid "Final"
 msgstr "最終版"
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "Folder"
+msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
 msgid "Font regeneration completed successfully."
@@ -625,12 +650,12 @@ msgstr "ドキュメントマクロを実行する"
 msgid "Same as system"
 msgstr "システム設定と同じ"
 
+#: specialVueFakeDummyForL10nScript.js
 #: templates/settings.php
 msgid "Save"
 msgstr "保存"
 
-#: src/editor.js
-#: src/listener.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Save as"
 msgstr "別名で保存"
 
@@ -853,6 +878,12 @@ msgid ""
 msgstr ""
 "これはパブリックテストサーバーです。プライベートな機密データには使用しないで"
 "ください。サーバーを30日間、利用できます。"
+
+#: specialVueFakeDummyForL10nScript.js
+msgid ""
+"This name is already in use in the folder. The copy will get a number after "
+"its name."
+msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
 msgid ""

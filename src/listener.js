@@ -23,6 +23,9 @@
 
 /* global OC, OCP, t */
 
+import { emit } from '@nextcloud/event-bus'
+import { getClient, getDefaultPropfind, getRootPath, resultToNode } from '@nextcloud/files/dav'
+import { askSaveTarget } from './saveAs.js'
 import { describeRegistry, handleSmartPickerRequest, hasProviderRegistry, listProviders } from './smartpicker.js'
 
 /**
@@ -72,21 +75,34 @@ import { describeRegistry, handleSmartPickerRequest, hasProviderRegistry, listPr
 		}
 	}
 
-	OCA.Eurooffice.onRequestSaveAs = function(saveData) {
+	OCA.Eurooffice.onRequestSaveAs = async function(saveData) {
+		const target = await askSaveTarget(saveData)
+		if (!target) {
+			return
+		}
 
-		OC.dialogs.filepicker(t(OCA.Eurooffice.AppName, 'Save as'),
-			function(fileDir) {
-				saveData.dir = fileDir
-				const frame = document.querySelector(OCA.Eurooffice.frameSelector)
-				if (frame && frame.contentWindow) {
-					frame.contentWindow.OCA.Eurooffice.editorSaveAs(saveData)
-				}
-			},
-			false,
-			'httpd/unix-directory',
-			true,
-			OC.dialogs.FILEPICKER_TYPE_CHOOSE,
-			saveData.dir)
+		const frame = document.querySelector(OCA.Eurooffice.frameSelector)
+		if (frame && frame.contentWindow) {
+			frame.contentWindow.OCA.Eurooffice.editorSaveAs(target)
+		}
+	}
+
+	/**
+	 * Show a saved copy in the file list behind the editor
+	 *
+	 * @param {object} saved the saved copy
+	 * @param {string} saved.dir its folder
+	 * @param {string} saved.name its file name
+	 */
+	OCA.Eurooffice.onFileSavedAs = async function({ dir, name }) {
+		try {
+			const path = getRootPath() + dir.replace(/\/+$/, '') + '/' + name
+			const result = await getClient().stat(path, { details: true, data: getDefaultPropfind() })
+			emit('files:node:created', resultToNode(result.data))
+		} catch (error) {
+			// The copy is saved, only the list is not up to date
+			console.error('Could not update the file list', error)
+		}
 	}
 
 	OCA.Eurooffice.onRequestInsertImage = function(imageMimes) {
@@ -289,6 +305,9 @@ import { describeRegistry, handleSmartPickerRequest, hasProviderRegistry, listPr
 			break
 		case 'editorRequestSaveAs':
 			OCA.Eurooffice.onRequestSaveAs(event.data.param)
+			break
+		case 'onFileSavedAs':
+			OCA.Eurooffice.onFileSavedAs(event.data.param)
 			break
 		case 'editorRequestInsertImage':
 			OCA.Eurooffice.onRequestInsertImage(event.data.param)
