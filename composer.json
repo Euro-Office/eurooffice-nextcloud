@@ -42,7 +42,8 @@
             "packages": [
                 "firebase/php-jwt"
             ],
-            "delete_vendor_directories": true
+            "delete_vendor_directories": true,
+            "generate_autoloader": false
         }
     }
 }
