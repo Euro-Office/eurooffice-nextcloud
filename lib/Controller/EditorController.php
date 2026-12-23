@@ -55,6 +55,8 @@ use OCP\Collaboration\Reference\RenderReferenceEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Constants;
 use OCP\Files\File;
+use OCP\Files\IFilenameValidator;
+use OCP\Files\InvalidPathException;
 use OCP\Files\IRootFolder;
 use OCP\Files\NotPermittedException;
 use OCP\IAvatarManager;
@@ -98,6 +100,7 @@ class EditorController extends Controller {
         private readonly IInitialState $initialState,
         private readonly IAppManager $appManager,
         private readonly IEventDispatcher $eventDispatcher,
+        private readonly IFilenameValidator $filenameValidator,
     ) {
         parent::__construct($appName, $request);
     }
@@ -776,6 +779,13 @@ class EditorController extends Controller {
             $this->logger->error("Folder for saving file without permission: $dir");
             return new DataResponse(["error" => $this->trans->t("You don't have enough permission to create")]);
         }
+
+        try {
+            $this->filenameValidator->validateFilename($name);
+        } catch (InvalidPathException $e) {
+            return new DataResponse(["error" => $e->getMessage() ?: $this->trans->t("Can't create file")]);
+        }
+
         $documentServerUrl = $this->appConfig->getDocumentServerUrl();
 
         if (empty($documentServerUrl)) {
@@ -804,10 +814,9 @@ class EditorController extends Controller {
         $name = $folder->getNonExistingName($name);
 
         try {
-            $file = $folder->newFile($name);
-
-            $file->putContent($newData);
-        } catch (NotPermittedException $e) {
+            // In one step, so no empty file is left behind when there is not enough space
+            $file = $folder->newFile($name, $newData);
+        } catch (\Exception $e) {
             $this->logger->error("Can't save file: $name", ["exception" => $e]);
             return new DataResponse(["error" => $this->trans->t("Can't create file")]);
         }
