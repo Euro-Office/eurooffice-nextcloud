@@ -181,6 +181,10 @@ import { loadState } from '@nextcloud/initial-state'
 				})
 		}
 
+		// Files opens /f/<fileId> links by itself (openfile=true). Without a user
+		// gesture the browser blocks a new tab, so stay in this tab instead.
+		const blocked = navigator.userActivation?.isActive === false && !OCA.Eurooffice.Desktop
+
 		if (winEditor && winEditor.location) {
 			OCA.Eurooffice.SetDefaultUrl()
 			winEditor.location.href = url
@@ -188,11 +192,22 @@ import { loadState } from '@nextcloud/initial-state'
 			|| OCA.Eurooffice.mobile || OCA.Eurooffice.Desktop || (isPublicShare() && !OCA.Eurooffice.isViewIsFile()
 			&& !OCA.Eurooffice.setting.sameTab && OCA.Eurooffice.setting.enableSharing)
 			|| (!OCA.Eurooffice.setting.sameTab && !isDefault)) {
-			OCA.Eurooffice.SetDefaultUrl()
+			// When blocked, replace the openfile=true entry so that Back from the
+			// editor lands on the file list instead of opening the editor again.
+			const cleanup = OCA.Eurooffice.SetDefaultUrl(blocked)
+			if (blocked) {
+				const openHere = () => cleanup ? window.location.assign(url) : window.location.replace(url)
+				Promise.resolve(cleanup).finally(openHere)
+				return
+			}
 			winEditor = window.open(url, '_blank')
+			if (!winEditor && !OCA.Eurooffice.Desktop) {
+				window.location.replace(url)
+			}
 		} else {
 			if (OCA.Eurooffice.setting.enableSharing
 				&& !isPublicShare()
+				&& !blocked
 				&& (window.OCP?.Files?.Router?.query?.openfile === undefined || window.OCP?.Files?.Router?.query?.openfile === 'false'
 					|| window.OCP?.Files?.Router?.query?.enableSharing === undefined
 				)) {
@@ -233,11 +248,17 @@ import { loadState } from '@nextcloud/initial-state'
 			} else {
 				delete currentQuery.openfile
 			}
+			// Without a gesture the sharing tab could not be opened, so this tab
+			// shows the editor inline and takes over the openfile=true entry.
+			if (blocked && OCA.Eurooffice.setting.enableSharing && !OCA.Eurooffice.setting.sameTab) {
+				currentQuery.enableSharing = 'true'
+			}
 
 			window.OCP?.Files?.Router?.goToRoute(
 				null, // use default route
 				{ view: 'files', fileid: fileId },
 				currentQuery,
+				blocked,
 			)
 		}
 	}
@@ -255,17 +276,18 @@ import { loadState } from '@nextcloud/initial-state'
 		OCA.Eurooffice.SetDefaultUrl()
 	}
 
-	OCA.Eurooffice.SetDefaultUrl = function() {
+	OCA.Eurooffice.SetDefaultUrl = function(replace = false) {
 		if (isPublicShare()) {
-			return
+			return null
 		}
 		// eslint-disable-next-line no-unused-vars
 		const { openfile, enableSharing, ...query } = OCP.Files.Router.query
-		window.OCP?.Files?.Router?.goToRoute(
+		return window.OCP?.Files?.Router?.goToRoute(
 			null, // use default route
 			{ view: 'files', fileid: undefined },
 			query,
-		)
+			replace,
+		) ?? null
 	}
 
 	OCA.Eurooffice.OpenShareDialog = function() {
