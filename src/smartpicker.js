@@ -129,10 +129,11 @@ let busy = false
  * @param {string} options.selectedText the editor's current selection
  * @param {string} options.source what asked for it ('contextmenu' or 'toolbar')
  * @param {string} options.providerId provider to open directly, '' for the list
+ * @param {string} [options.contextText] what the user wrote in front of the "/", '' when the editor did not say
  * @param {object} options.target how to reach the editor and its window
  * @return {Promise<void>}
  */
-export async function handleSmartPickerRequest({ selectedText, source, providerId, target }) {
+export async function handleSmartPickerRequest({ selectedText, source, providerId, contextText, target }) {
 	if (source === 'contextmenu') {
 		await openAssistant(selectedText, target.isInsideViewer(), target)
 		return
@@ -163,7 +164,12 @@ export async function handleSmartPickerRequest({ selectedText, source, providerI
 			// isInsideViewer is not cosmetic: the modal has to register its content
 			// with the Viewer's focus trap (it emits viewer:trapElements:changed on
 			// mount), or the trap keeps pulling focus out of the modal's inputs.
-			link = await getLinkWithPicker(providerId || null, target.isInsideViewer())
+			//
+			// contextText goes on to the provider's own picker, which can start
+			// from it: Deck's "Create a new deck card" takes it as the card's
+			// title. A @nextcloud/vue that does not know the parameter yet
+			// ignores it, and the picker opens empty as before.
+			link = await getLinkWithPicker(providerId || null, target.isInsideViewer(), contextText || undefined)
 		} catch (error) {
 			// Cancelling with X or ESC rejects, so this is the normal exit, not a fault.
 			console.debug('[EO picker] closed without a link:', error?.message || error)

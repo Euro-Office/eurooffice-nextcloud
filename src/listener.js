@@ -109,14 +109,16 @@ import { describeRegistry, handleSmartPickerRequest, hasProviderRegistry, listPr
 	 * @param {string} selectedText the editor's current selection
 	 * @param {string} source what asked for it ('contextmenu' or 'toolbar')
 	 * @param {string} providerId provider to open directly, '' for the list
+	 * @param {string} contextText what the user wrote in front of the "/", '' when the editor did not say
 	 * @return {Promise<void>}
 	 */
-	OCA.Eurooffice.onSmartPickerRequest = function(selectedText, source, providerId) {
+	OCA.Eurooffice.onSmartPickerRequest = function(selectedText, source, providerId, contextText) {
 		const frameWindow = () => document.querySelector(OCA.Eurooffice.frameSelector)?.contentWindow
 		return handleSmartPickerRequest({
 			selectedText,
 			source,
 			providerId,
+			contextText,
 			target: {
 				isInsideViewer,
 				// Queued rather than inserted directly: the document may not be
@@ -294,7 +296,7 @@ import { describeRegistry, handleSmartPickerRequest, hasProviderRegistry, listPr
 			OCA.Eurooffice.onRequestInsertImage(event.data.param)
 			break
 		case 'editorRequestSmartPicker':
-			OCA.Eurooffice.onSmartPickerRequest(event.data.param?.selectedText, event.data.param?.source, event.data.param?.providerId)
+			OCA.Eurooffice.onSmartPickerRequest(event.data.param?.selectedText, event.data.param?.source, event.data.param?.providerId, event.data.param?.contextText)
 			break
 		case 'editorRequestMailMergeRecipients':
 			OCA.Eurooffice.onRequestMailMergeRecipients(event.data.param)
