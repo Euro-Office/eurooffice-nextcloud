@@ -65,8 +65,6 @@ import { loadState } from '@nextcloud/initial-state'
 	}, OCA.Eurooffice)
 
 	OCA.Eurooffice.setting = OCP.InitialState.loadState(OCA.Eurooffice.AppName, 'settings')
-	OCA.Eurooffice.mobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|BB|PlayBook|IEMobile|Windows Phone|Kindle|Silk|Opera Mini|Macintosh/i.test(navigator.userAgent)
-							&& navigator.maxTouchPoints && navigator.maxTouchPoints > 1
 
 	OCA.Eurooffice.CreateFile = function(name, fileList, templateId, targetId, open = true) {
 		const dir = fileList.getCurrentDirectory()
@@ -107,7 +105,9 @@ import { loadState } from '@nextcloud/initial-state'
 
 	OCA.Eurooffice.CreateFileProcess = function(name, dir, templateId, targetId, open, callback) {
 		let winEditor = null
-		if (((!OCA.Eurooffice.setting.sameTab && !OCA.Eurooffice.setting.enableSharing) || OCA.Eurooffice.mobile || OCA.Eurooffice.Desktop) && open) {
+		// Open the window while the user gesture is still active: once the file is
+		// created, a new tab would be blocked by mobile browsers.
+		if ((!OCA.Eurooffice.setting.sameTab || OCA.Eurooffice.Desktop) && open) {
 			const loaderUrl = OCA.Eurooffice.Desktop ? '' : OC.filePath(OCA.Eurooffice.AppName, 'templates', 'loader.html')
 			winEditor = window.open(loaderUrl)
 		}
@@ -144,7 +144,10 @@ import { loadState } from '@nextcloud/initial-state'
 
 				if (open) {
 					const fileName = data.name
-					OCA.Eurooffice.OpenEditor(data.id, dir, fileName, winEditor)
+					const extension = OCA.Eurooffice.getFileExtension(fileName)
+					// Without a default action the Files route would open another viewer.
+					const isDefault = !!OCA.Eurooffice.setting.formats?.[extension]?.def
+					OCA.Eurooffice.OpenEditor(data.id, dir, fileName, winEditor, isDefault)
 
 					OCA.Eurooffice.context = {
 						fileName: data.name,
@@ -160,6 +163,35 @@ import { loadState } from '@nextcloud/initial-state'
 				}
 				OCP.Toast.error(error.message || t(OCA.Eurooffice.AppName, 'Failed to create file'))
 			})
+	}
+
+	/**
+	 * Loads the Files view of the file with the sharing sidebar in winEditor. The URL is
+	 * built here instead of navigating the current tab, so Files in this tab never sees
+	 * openfile=true and cannot start a second editor through the default action.
+	 *
+	 * @param {number} fileId the file to open
+	 * @param {string} fileDir directory of the file
+	 * @param {Window|null} winEditor the window opened during the user action
+	 */
+	OCA.Eurooffice.OpenSharingRoute = function(fileId, fileDir, winEditor) {
+		// eslint-disable-next-line no-unused-vars
+		const { openfile, enableSharing, ...query } = window.OCP?.Files?.Router?.query || {}
+		const params = new URLSearchParams({
+			...query,
+			dir: fileDir || query.dir || '/',
+			openfile: 'true',
+			enableSharing: 'true',
+		})
+		const target = generateUrl('/apps/files/files/{fileId}', { fileId }) + '?' + params.toString()
+
+		// Clears openfile if this tab itself was opened with it.
+		OCA.Eurooffice.SetDefaultUrl()
+		if (winEditor) {
+			winEditor.location.href = target
+		} else {
+			window.open(target, '_blank')
+		}
 	}
 
 	OCA.Eurooffice.OpenEditor = function(fileId, fileDir, fileName, winEditor, isDefault = true) {
@@ -182,10 +214,16 @@ import { loadState } from '@nextcloud/initial-state'
 		}
 
 		if (winEditor && winEditor.location) {
+			if (winEditor !== document && OCA.Eurooffice.setting.enableSharing
+				&& !OCA.Eurooffice.Desktop && !isPublicShare() && isDefault) {
+				// Same target as the sharing branch below, but in the window opened beforehand.
+				OCA.Eurooffice.OpenSharingRoute(fileId, fileDir, winEditor)
+				return
+			}
 			OCA.Eurooffice.SetDefaultUrl()
 			winEditor.location.href = url
 		} else if ((!OCA.Eurooffice.setting.sameTab && !OCA.Eurooffice.setting.enableSharing)
-			|| OCA.Eurooffice.mobile || OCA.Eurooffice.Desktop || (isPublicShare() && !OCA.Eurooffice.isViewIsFile()
+			|| OCA.Eurooffice.Desktop || (isPublicShare() && !OCA.Eurooffice.isViewIsFile()
 			&& !OCA.Eurooffice.setting.sameTab && OCA.Eurooffice.setting.enableSharing)
 			|| (!OCA.Eurooffice.setting.sameTab && !isDefault)) {
 			OCA.Eurooffice.SetDefaultUrl()
@@ -193,17 +231,13 @@ import { loadState } from '@nextcloud/initial-state'
 		} else {
 			if (OCA.Eurooffice.setting.enableSharing
 				&& !isPublicShare()
+				// Without a default action the Files route would open another viewer.
+				&& isDefault
 				&& (window.OCP?.Files?.Router?.query?.openfile === undefined || window.OCP?.Files?.Router?.query?.openfile === 'false'
 					|| window.OCP?.Files?.Router?.query?.enableSharing === undefined
 				)) {
-				window.OCP?.Files?.Router?.goToRoute(
-					null, // use default route
-					{ view: 'files', fileid: fileId },
-					{ ...OCP.Files.Router.query, openfile: 'true', enableSharing: 'true' },
-				)
-				url = window.location.href
-				OCA.Eurooffice.SetDefaultUrl()
-				window.open(url, '_blank')
+				// Open the Files view in a new window, this tab keeps its current route.
+				OCA.Eurooffice.OpenSharingRoute(fileId, fileDir, window.open('', '_blank'))
 				return
 			}
 			OCA.Eurooffice.frameSelector = '#euroofficeFrame'
