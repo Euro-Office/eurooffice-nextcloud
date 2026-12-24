@@ -45,9 +45,20 @@ class DocumentService {
     private static string $appName = "eurooffice";
 
     /**
-     * Delay (seconds) between /converter polls.
+     * Delay (seconds) between /converter polls once a conversion has been
+     * running for CONVERT_POLL_FAST_FOR seconds.
      */
     private const CONVERT_POLL_INTERVAL = 2;
+
+    /**
+     * Delays (seconds) before the first poll and between the polls of the
+     * first CONVERT_POLL_FAST_FOR seconds. Previews and small documents are often
+     * ready in under a second, so polling every CONVERT_POLL_INTERVAL from the
+     * start made each of them wait for a full interval.
+     */
+    private const CONVERT_POLL_FIRST = 0.25;
+    private const CONVERT_POLL_FAST = 0.5;
+    private const CONVERT_POLL_FAST_FOR = 10;
 
     /**
      * Timeout (seconds) for a single /converter HTTP request. An async
@@ -216,7 +227,7 @@ class DocumentService {
         // can't by itself push the method past the configured deadline -
         // without that cap, a request starting even one second before the
         // deadline could still run for its full CONVERT_REQUEST_TIMEOUT.
-        $deadline = time() + $this->appConfig->getConverterPollTimeout();
+        $deadline = microtime(true) + $this->appConfig->getConverterPollTimeout();
 
         // Set by pollConvertStatus() to the exception behind the most recent
         // transient failure, and cleared on any successful response. If the
@@ -224,18 +235,25 @@ class DocumentService {
         // rethrown instead of reporting a generic timeout - see below.
         $lastException = null;
 
-        $opts["timeout"] = min(self::CONVERT_REQUEST_TIMEOUT, max(1, $deadline - time()));
+        $opts["timeout"] = min(self::CONVERT_REQUEST_TIMEOUT, max(1, $deadline - microtime(true)));
+        $startedAt = microtime(true);
+        $pollDelay = self::CONVERT_POLL_FIRST;
         $responseData = $this->pollConvertStatus($urlToConverter, $opts, $lastException);
 
         while (empty($responseData["endConvert"]) && empty($responseData["error"])) {
-            $remaining = $deadline - time();
+            $remaining = $deadline - microtime(true);
             if ($remaining <= 0) {
                 break;
             }
 
-            sleep(min(self::CONVERT_POLL_INTERVAL, $remaining));
+            usleep((int)(min($pollDelay, $remaining) * 1000000));
+            // While DocumentServer is failing (502/503/504, connection errors)
+            // keep the original cadence instead of hammering it.
+            $pollDelay = $lastException === null && microtime(true) - $startedAt < self::CONVERT_POLL_FAST_FOR
+                ? self::CONVERT_POLL_FAST
+                : self::CONVERT_POLL_INTERVAL;
 
-            $remaining = $deadline - time();
+            $remaining = $deadline - microtime(true);
             if ($remaining <= 0) {
                 break;
             }
@@ -244,7 +262,7 @@ class DocumentService {
             // can't by itself push the method past the deadline - without
             // this, a request starting even one second before the deadline
             // could still run for its full CONVERT_REQUEST_TIMEOUT.
-            $opts["timeout"] = min(self::CONVERT_REQUEST_TIMEOUT, $remaining);
+            $opts["timeout"] = min(self::CONVERT_REQUEST_TIMEOUT, max(1, $remaining));
             $responseData = $this->pollConvertStatus($urlToConverter, $opts, $lastException);
         }
 
@@ -276,7 +294,7 @@ class DocumentService {
      * Send one /converter request and return its current conversion status.
      * A transient failure (a 502/503/504 response or a connection exception)
      * is treated the same as "not finished yet" rather than aborting the
-     * whole conversion - the next poll a few seconds later just tries again,
+     * whole conversion - the next poll shortly after just tries again,
      * including for the very first request. Any other error (bad
      * configuration, bad JWT, malformed response, ...) is not transient and
      * is thrown immediately - see isTransientConvertError().
