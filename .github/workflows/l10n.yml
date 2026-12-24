@@ -30,7 +30,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up php
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: "8.3"
           coverage: none
@@ -93,7 +93,7 @@ jobs:
       # main only takes pull requests, so open one or update the open one
       - name: Open a pull request
         if: github.event_name != 'pull_request' && github.ref_name != 'weblate-translations'
-        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
         with:
           token: ${{ secrets.EO_ROBOT_GITHUB_TOKEN }}
           branch: l10n/update-${{ github.ref_name }}
