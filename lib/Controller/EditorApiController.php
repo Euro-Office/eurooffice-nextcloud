@@ -681,6 +681,13 @@ class EditorApiController extends OCSController {
             $params["editorConfig"]["customization"]["plugins"] = false;
         }
 
+        //default is true - only set when the admin turns the tab off, so the
+        //default editor config stays unchanged. Toggles the standard "Plugins"
+        //tab visibility only, not the plugin system (autostart, custom ribbon menus)
+        if ($this->appConfig->getShowPluginsTab() === false) {
+            $params["editorConfig"]["customization"]["layout"]["toolbar"]["plugins"] = false;
+        }
+
         /* from system config */
 
         $autosave = $this->appConfig->getSystemValue($this->appConfig->_customization_autosave);
