@@ -314,6 +314,12 @@ import { describeRegistry, handleSmartPickerRequest, hasProviderRegistry, listPr
 		case 'onShowMessage':
 			OCA.Eurooffice.onShowMessage(event.data.param)
 			break
+		case 'editorRenamed':
+			// Set by main.js, which only the Files pages load
+			if (OCA.Eurooffice.onEditorRenamed) {
+				OCA.Eurooffice.onEditorRenamed(event.data.param)
+			}
+			break
 		}
 	}, false)
 

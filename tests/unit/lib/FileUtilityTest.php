@@ -14,6 +14,8 @@ use OCA\Eurooffice\AppConfig;
 use OCA\Eurooffice\FileUtility;
 use OCA\Eurooffice\KeyManager;
 use OCP\AppFramework\PublicShareController;
+use OCP\Files\File;
+use OCP\Files\Storage\IStorage;
 use OCP\IL10N;
 use OCP\ISession;
 use OCP\Share\IManager;
@@ -78,5 +80,40 @@ class FileUtilityTest extends TestCase {
 
         $this->assertSame($allowed ? $share : null, $result);
         $this->assertSame($allowed, $error === null);
+    }
+
+    /**
+     * Each case: key stored for the file, expected result
+     */
+    public static function findKeyProvider(): array {
+        return [
+            "key" => ["instance_0A1B2C3D", "instance_0A1B2C3D"],
+            "no key" => ["", null],
+        ];
+    }
+
+    /**
+     * findKey() never creates a key, unlike getKey()
+     */
+    #[DataProvider("findKeyProvider")]
+    public function testFindKey(string $stored, ?string $expected): void {
+        $file = $this->createStub(File::class);
+        $file->method("getId")->willReturn(42);
+        $file->method("getStorage")->willReturn($this->createStub(IStorage::class));
+
+        $keyManager = $this->createMock(KeyManager::class);
+        $keyManager->method("get")->with(42)->willReturn($stored);
+        $keyManager->expects($this->never())->method("set");
+
+        $fileUtility = new FileUtility(
+            $this->createStub(IL10N::class),
+            $this->createStub(LoggerInterface::class),
+            $this->createStub(AppConfig::class),
+            $this->createStub(IManager::class),
+            $this->createStub(ISession::class),
+            $keyManager,
+        );
+
+        $this->assertSame($expected, $fileUtility->findKey($file));
     }
 }

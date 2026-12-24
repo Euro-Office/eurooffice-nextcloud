@@ -25,6 +25,7 @@
 
 import moment from '@nextcloud/moment'
 import axios from '@nextcloud/axios'
+import { generateUrl } from '@nextcloud/router'
 import { describeRegistry, handleSmartPickerRequest, hasProviderRegistry, listProviders } from './smartpicker.js'
 import { createUserActivityHandler } from './userActivity.js'
 
@@ -117,14 +118,24 @@ import { createUserActivityHandler } from './userActivity.js'
 
 						let docIsChanged = null
 						let docIsChangedTimeout = null
+						OCA.Eurooffice.documentTitle = config.document.title
+
+						const showPageTitle = function() {
+							OCA.Eurooffice.currentWindow.document.title = OCA.Eurooffice.documentTitle + (docIsChanged ? ' *' : '') + ' - ' + OC.theme.title
+						}
+
+						OCA.Eurooffice.setDocumentTitle = function(title) {
+							OCA.Eurooffice.documentTitle = title
+							showPageTitle()
+						}
 
 						const setPageTitle = function(event) {
 							clearTimeout(docIsChangedTimeout)
 
 							if (docIsChanged !== event.data) {
 								const titleChange = function() {
-									OCA.Eurooffice.currentWindow.document.title = config.document.title + (event.data ? ' *' : '') + ' - ' + OC.theme.title
 									docIsChanged = event.data
+									showPageTitle()
 								}
 
 								if (event === false || event.data) {
@@ -205,12 +216,23 @@ import { createUserActivityHandler } from './userActivity.js'
 								OCA.Eurooffice.filePath = config._file_path
 							}
 
+							// Makes the title editable, so only when the server allows the rename
+							if (config._canRename && OCA.Eurooffice.currentUser.uid && !OCA.Eurooffice.shareToken) {
+								config.events.onRequestRename = OCA.Eurooffice.onRequestRename
+							}
+
 							if (!OCA.Eurooffice.template) {
 								config.events.onRequestHistory = OCA.Eurooffice.onRequestHistory
 								config.events.onRequestHistoryData = OCA.Eurooffice.onRequestHistoryData
 								config.events.onRequestRestore = OCA.Eurooffice.onRequestRestore
 								config.events.onRequestHistoryClose = OCA.Eurooffice.onRequestHistoryClose
 							}
+						}
+
+						// A co-editor's rename changes the title on a share link too,
+						// also for someone who isn't logged in
+						if (OCA.Eurooffice.shareToken) {
+							config.events.onMetaChange = OCA.Eurooffice.onMetaChange
 						}
 
 						if (OCA.Eurooffice.directEditor || OCA.Eurooffice.inframe) {
@@ -761,7 +783,161 @@ import { createUserActivityHandler } from './userActivity.js'
 		}
 	}
 
+	// The answers to the rename and path requests can arrive out of order. Only
+	// the answer to the latest request sets the path.
+	let pathRequest = 0
+	let renamesPending = 0
+	// The last title the editors were sent while the user's own renames were
+	// pending, and the name in the answer that set the path and whether the
+	// editors were sent that name
+	let titleDuringRename
+	let renamedTo
+	let renamedTitleSent
+
+	/**
+	 * @param {string} message a message, whose last sentence may have no full stop
+	 * @param {string} sentence the sentence to add
+	 */
+	const addSentence = function(message, sentence) {
+		return message + (/[.!?…。！？]$/.test(message) ? ' ' : '. ') + sentence
+	}
+
+	OCA.Eurooffice.onRequestRename = function(event) {
+		const request = ++pathRequest
+		renamesPending++
+		axios.post(generateUrl('/apps/' + OCA.Eurooffice.AppName + '/ajax/rename'), {
+			fileId: OCA.Eurooffice.fileId,
+			filePath: OCA.Eurooffice.filePath || '',
+			name: event.data,
+		})
+			.then((response) => {
+				const data = response.data
+				if (request === pathRequest) {
+					OCA.Eurooffice.setDocumentTitle(data.name)
+					OCA.Eurooffice.setFilePath(data.path)
+					renamedTo = data.name
+					renamedTitleSent = data.titleSent
+				}
+
+				let message = data.message || ''
+				if (!data.titleSent) {
+					const reload = t(OCA.Eurooffice.AppName, 'Reload the page to see the current name.')
+					message = message ? addSentence(message, reload) : reload
+				}
+				if (message) {
+					OCA.Eurooffice.showMessage(message)
+				}
+			})
+			.catch((error) => {
+				const status = error.response?.status
+				const data = error.response?.data || {}
+				let message
+				if (status === 429) {
+					// The rate limit of the endpoint
+					message = t(OCA.Eurooffice.AppName, 'Too many renames in a short time. Wait a minute, then reload the page and try again.')
+				} else if (status === 401 || status === 412) {
+					// Not logged in any more, or the CSRF check failed again after
+					// @nextcloud/axios fetched a new request token
+					message = t(OCA.Eurooffice.AppName, 'Your session has expired. Reload the page and try again.')
+				} else {
+					message = data.error || t(OCA.Eurooffice.AppName, 'The file could not be renamed')
+					// Unless the server sent the editors the file's name, the editor
+					// still shows the typed one
+					if (!data.titleSent) {
+						message = addSentence(message, t(OCA.Eurooffice.AppName, 'Reload the page to see the current name.'))
+					}
+				}
+				OCA.Eurooffice.showMessage(message, 'error')
+			})
+			.finally(() => {
+				renamesPending--
+				if (renamesPending) {
+					return
+				}
+
+				// A title other than the name in the answer can be from a co-editor's
+				// rename after this one. The answer replaced it, or after an error
+				// gave no path for it. When the editors were not sent the answer's
+				// name, the title can also be from a rename before this one: the
+				// answer's name stays, and the message asks for a reload.
+				const title = titleDuringRename
+				titleDuringRename = undefined
+				if (title !== undefined && title !== renamedTo && (renamedTo === undefined || renamedTitleSent)) {
+					OCA.Eurooffice.setDocumentTitle(title)
+					OCA.Eurooffice.refreshFilePath()
+				}
+				renamedTo = undefined
+				renamedTitleSent = undefined
+			})
+	}
+
+	/**
+	 * Ask the server for the file's path in this user's folder, which a co-editor's
+	 * rename can change
+	 */
+	OCA.Eurooffice.refreshFilePath = function() {
+		const request = ++pathRequest
+		axios.get(generateUrl('/apps/' + OCA.Eurooffice.AppName + '/ajax/path'), {
+			params: {
+				fileId: OCA.Eurooffice.fileId,
+				filePath: OCA.Eurooffice.filePath,
+			},
+		})
+			.then((response) => {
+				if (request === pathRequest) {
+					OCA.Eurooffice.setFilePath(response.data.path)
+				}
+			})
+			.catch((error) => {
+				console.warn('Eurooffice: could not get the path of the renamed file', error)
+			})
+	}
+
+	/**
+	 * Keep what depends on the file's path in step after a rename
+	 *
+	 * @param {string} path the file's path in the user's folder
+	 */
+	OCA.Eurooffice.setFilePath = function(path) {
+		const oldPath = OCA.Eurooffice.filePath
+		if (!path || !oldPath || path === oldPath) {
+			return
+		}
+		OCA.Eurooffice.filePath = path
+
+		// A reload of this page has to find the file by its new path too
+		const url = new URL(window.location.href)
+		if (url.searchParams.has('filePath')) {
+			url.searchParams.set('filePath', path)
+			window.history.replaceState(window.history.state, '', url)
+		}
+
+		if (OCA.Eurooffice.inframe) {
+			window.parent.postMessage({
+				method: 'editorRenamed',
+				param: { oldPath, path },
+			},
+			'*')
+		}
+	}
+
 	OCA.Eurooffice.onMetaChange = function(event) {
+		// Sent to every editor of the document when someone renames the file
+		if (event.data.title !== undefined && event.data.title !== OCA.Eurooffice.documentTitle) {
+			OCA.Eurooffice.setDocumentTitle(event.data.title)
+
+			// The file has a new path for this user if it was renamed in a folder
+			// they share, but not if it is the root of a share they received, which
+			// keeps their own name. Ask the server. After this user's own rename,
+			// the answer to the rename request has the new path, and the title is
+			// checked against it when the request ends.
+			if (renamesPending) {
+				titleDuringRename = event.data.title
+			} else if (OCA.Eurooffice.filePath && !OCA.Eurooffice.shareToken) {
+				OCA.Eurooffice.refreshFilePath()
+			}
+		}
+
 		if (event.data.favorite !== undefined) {
 			axios.post(OC.generateUrl('apps/files/api/v1/files' + OC.encodePath(OCA.Eurooffice.filePath)), {
 				tags: event.data.favorite ? [OC.TAG_FAVORITE] : [],
