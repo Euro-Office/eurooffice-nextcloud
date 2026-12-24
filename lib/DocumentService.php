@@ -237,8 +237,10 @@ class DocumentService {
 
         $opts["timeout"] = min(self::CONVERT_REQUEST_TIMEOUT, max(1, $deadline - microtime(true)));
         $startedAt = microtime(true);
-        $pollDelay = self::CONVERT_POLL_FIRST;
         $responseData = $this->pollConvertStatus($urlToConverter, $opts, $lastException);
+        // Always picked from the result just received, so a failure backs off
+        // on the very next wait.
+        $pollDelay = $lastException === null ? self::CONVERT_POLL_FIRST : self::CONVERT_POLL_INTERVAL;
 
         while (empty($responseData["endConvert"]) && empty($responseData["error"])) {
             $remaining = $deadline - microtime(true);
@@ -247,11 +249,6 @@ class DocumentService {
             }
 
             usleep((int)(min($pollDelay, $remaining) * 1000000));
-            // While DocumentServer is failing (502/503/504, connection errors)
-            // keep the original cadence instead of hammering it.
-            $pollDelay = $lastException === null && microtime(true) - $startedAt < self::CONVERT_POLL_FAST_FOR
-                ? self::CONVERT_POLL_FAST
-                : self::CONVERT_POLL_INTERVAL;
 
             $remaining = $deadline - microtime(true);
             if ($remaining <= 0) {
@@ -264,6 +261,11 @@ class DocumentService {
             // could still run for its full CONVERT_REQUEST_TIMEOUT.
             $opts["timeout"] = min(self::CONVERT_REQUEST_TIMEOUT, max(1, $remaining));
             $responseData = $this->pollConvertStatus($urlToConverter, $opts, $lastException);
+            // While DocumentServer is failing (502/503/504, connection errors)
+            // keep the original cadence instead of hammering it.
+            $pollDelay = $lastException === null && microtime(true) - $startedAt < self::CONVERT_POLL_FAST_FOR
+                ? self::CONVERT_POLL_FAST
+                : self::CONVERT_POLL_INTERVAL;
         }
 
         if (empty($responseData["endConvert"]) && empty($responseData["error"])) {
