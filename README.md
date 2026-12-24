@@ -166,7 +166,7 @@ The tables below list all available Nextcloud settings along with the supported 
 | Setting key            | UI name / Description                                   | Example                                                                        | UI | occ | config.php |
 |------------------------|---------------------------------------------------------|--------------------------------------------------------------------------------|----|-----|------------|
 | `watermark_enabled`    | Enable watermarking                                     | yes                                                                            | +  | +   | -          |
-| `watermark_text`       | Watermark text                                          | "{userId}, {date}"<br /><br />Supported tags: `{userId}`, `{userDisplayName}`, `{email}`, `{date}`, `{themingName}`. | +  | +   | -          |
+| `watermark_text`       | Watermark text                                          | "{userId}, {date}"<br /><br />Supported tags: `{userId}`, `{userDisplayName}`, `{email}`, `{date}`, `{themingName}`, `{classification}` (sensitivity labels from the Governance app, Nextcloud 36 and later). | +  | +   | -          |
 | `watermark_allGroups`  | Show watermark for users of groups                      | -                                                                              | +  | -   | -          |
 | `watermark_allTags`    | Show watermark on tagged files.                         | -                                                                              | +  | -   | -          |
 | `watermark_linkAll`    | Show watermark for all link shares                      | yes                                                                            | +  | +   | -          |
