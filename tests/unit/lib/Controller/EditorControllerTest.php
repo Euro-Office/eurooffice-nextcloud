@@ -35,8 +35,10 @@ use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use OCP\Lock\LockedException;
 use OCP\Share\IManager;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
@@ -139,12 +141,115 @@ class EditorControllerTest extends TestCase {
         $this->assertSame(["error" => "Can't create file"], $data);
     }
 
+    public function testSaveReplacesTheChosenFileAlsoWhereCreatingIsNotAllowed(): void {
+        $this->documentService->method("request")->willReturn("content");
+        $file = $this->file(77, "report.pdf");
+        $file->expects($this->once())->method("putContent")->with("content");
+        $this->folder->method("nodeExists")->willReturn(true);
+        $this->folder->method("get")->with("report.pdf")->willReturn($file);
+        $this->folder->expects($this->never())->method("newFile");
+
+        $data = $this->controller->save("report.pdf", "/Letters", self::URL, 77, 42)->getData();
+
+        $this->assertSame(77, $data["id"]);
+    }
+
+    #[DataProvider("notReplacedProvider")]
+    public function testSaveLeavesAnyOtherFileAlone(?int $replaceId, ?int $openFileId): void {
+        $this->allowCreating();
+        $this->documentService->method("request")->willReturn("content");
+        $file = $this->file(77, "report.pdf");
+        $file->expects($this->never())->method("putContent");
+        $this->folder->method("nodeExists")->willReturn(true);
+        $this->folder->method("get")->willReturn($file);
+        $this->expectNumberedCopy();
+
+        $data = $this->controller->save("report.pdf", "/Letters", self::URL, $replaceId, $openFileId)->getData();
+
+        $this->assertSame("report (2).pdf", $data["name"]);
+    }
+
+    public static function notReplacedProvider(): array {
+        return [
+            "nothing chosen" => [null, 42],
+            "another file got the name" => [76, 42],
+            "the open document" => [77, 77],
+            "the open document is unknown" => [77, null],
+            "the open document has no id" => [77, 0],
+        ];
+    }
+
+    public function testSaveLeavesAFileAloneThatGotTheNameDuringTheDownload(): void {
+        $this->allowCreating();
+        $chosen = $this->file(77, "report.pdf");
+        $other = $this->file(78, "report.pdf");
+        $chosen->expects($this->never())->method("putContent");
+        $other->expects($this->never())->method("putContent");
+        $current = $chosen;
+        $this->folder->method("nodeExists")->willReturn(true);
+        $this->folder->method("get")->willReturnCallback(function () use (&$current): File {
+            return $current;
+        });
+        $this->documentService->method("request")->willReturnCallback(function () use (&$current, $other): string {
+            $current = $other;
+            return "content";
+        });
+        $this->expectNumberedCopy();
+
+        $data = $this->controller->save("report.pdf", "/Letters", self::URL, 77, 42)->getData();
+
+        $this->assertSame("report (2).pdf", $data["name"]);
+    }
+
+    public function testSaveNeverReplacesAFileWithNothing(): void {
+        $this->documentService->method("request")->willReturn("");
+        $file = $this->file(77, "report.pdf");
+        $file->expects($this->never())->method("putContent");
+        $this->folder->method("nodeExists")->willReturn(true);
+        $this->folder->method("get")->willReturn($file);
+
+        $data = $this->controller->save("report.pdf", "/Letters", self::URL, 77, 42)->getData();
+
+        $this->assertSame(["error" => "Download failed"], $data);
+    }
+
+    public function testSaveReportsWhenTheChosenFileIsLocked(): void {
+        $this->documentService->method("request")->willReturn("content");
+        $file = $this->file(77, "report.pdf");
+        $file->method("putContent")->willThrowException(new LockedException("report.pdf"));
+        $this->folder->method("nodeExists")->willReturn(true);
+        $this->folder->method("get")->willReturn($file);
+
+        $data = $this->controller->save("report.pdf", "/Letters", self::URL, 77, 42)->getData();
+
+        $this->assertSame(["error" => "The file is locked and cannot be replaced"], $data);
+    }
+
+    public function testSaveRefusesToReplaceAFileTheUserCannotChange(): void {
+        $file = $this->file(77, "report.pdf", false);
+        $file->expects($this->never())->method("putContent");
+        $this->folder->method("nodeExists")->willReturn(true);
+        $this->folder->method("get")->willReturn($file);
+        $this->documentService->expects($this->never())->method("request");
+
+        $data = $this->controller->save("report.pdf", "/Letters", self::URL, 77, 42)->getData();
+
+        $this->assertSame(["error" => "Not permitted"], $data);
+    }
+
+    private function expectNumberedCopy(): void {
+        $this->folder->method("getNonExistingName")->willReturn("report (2).pdf");
+        $this->folder->expects($this->once())->method("newFile")
+            ->with("report (2).pdf", "content")
+            ->willReturn($this->file(90, "report (2).pdf"));
+    }
+
     private function allowCreating(): void {
         $this->folder->method("isCreatable")->willReturn(true);
         $this->folder->method("isUpdateable")->willReturn(true);
     }
 
-    private function file(int $id, string $name): File&MockObject {
+    private function file(int $id, string $name, bool $updateable = true): File&MockObject {
         $info = $this->createStub(FileInfo::class);
         $info->method("getId")->willReturn($id);
         $info->method("getName")->willReturn($name);
@@ -152,6 +257,7 @@ class EditorControllerTest extends TestCase {
 
         $file = $this->createMock(File::class);
         $file->method("getId")->willReturn($id);
+        $file->method("isUpdateable")->willReturn($updateable);
         $file->method("getFileInfo")->willReturn($info);
 
         return $file;

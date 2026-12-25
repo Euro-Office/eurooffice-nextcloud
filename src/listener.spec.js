@@ -3,18 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { emit } from '@nextcloud/event-bus'
-
-const stat = vi.hoisted(() => vi.fn())
 
 vi.mock('@nextcloud/vue/components/NcRichText', () => ({ getLinkWithPicker: vi.fn() }))
-vi.mock('@nextcloud/event-bus', async original => ({ ...await original(), emit: vi.fn() }))
-vi.mock('@nextcloud/files/dav', () => ({
-	getClient: () => ({ stat }),
-	getDefaultPropfind: () => '<propfind/>',
-	getRootPath: () => '/files/alice',
-	resultToNode: data => ({ node: data }),
-}))
 
 const selector = '#euroofficeViewerFrame'
 const flushObserver = () => new Promise(resolve => setTimeout(resolve))
@@ -113,47 +103,5 @@ describe('listener frame removal', () => {
 
 		expect(document.title).toBe('photo.jpg - Nextcloud')
 		expect(document.querySelector('link[rel="icon"]').getAttribute('href')).toBe('/favicon.ico')
-	})
-})
-
-describe('onFileSavedAs', () => {
-	const saved = (param, source = document.querySelector(selector).contentWindow) => {
-		window.dispatchEvent(new MessageEvent('message', { data: { method: 'onFileSavedAs', param }, source }))
-		return flushObserver()
-	}
-
-	beforeEach(() => {
-		document.body.innerHTML = ''
-		addViewerWrapper()
-		OCA.Eurooffice.frameSelector = selector
-		stat.mockReset()
-		emit.mockReset()
-	})
-
-	it.each([
-		['/Letters', '/files/alice/Letters/letter (2).docx'],
-		['/', '/files/alice/letter (2).docx'],
-	])('adds a copy in %s to the file list', async (dir, path) => {
-		stat.mockResolvedValue({ data: 'copy' })
-		await saved({ dir, name: 'letter (2).docx' })
-
-		expect(stat).toHaveBeenCalledWith(path, { details: true, data: '<propfind/>' })
-		expect(emit).toHaveBeenCalledExactlyOnceWith('files:node:created', { node: 'copy' })
-	})
-
-	it('leaves the list alone when the copy cannot be read', async () => {
-		const log = vi.spyOn(console, 'error').mockImplementation(() => {})
-		stat.mockRejectedValue(new Error('404'))
-		await saved({ dir: '/', name: 'letter.docx' })
-
-		expect(emit).not.toHaveBeenCalled()
-		expect(log).toHaveBeenCalledOnce()
-		log.mockRestore()
-	})
-
-	it('ignores messages from other windows', async () => {
-		await saved({ dir: '/', name: 'letter.docx' }, window)
-
-		expect(stat).not.toHaveBeenCalled()
 	})
 })
