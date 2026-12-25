@@ -113,12 +113,12 @@ msgid "Cancel"
 msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
-msgid "Choose a format to convert {fileName}"
-msgstr "Изберете формат за конвертиране {fileName}"
+msgid "Choose a folder or an existing file"
+msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
-msgid "Choose folder"
-msgstr ""
+msgid "Choose a format to convert {fileName}"
+msgstr "Изберете формат за конвертиране {fileName}"
 
 #: templates/settings.php
 msgid "Clear"
@@ -375,7 +375,7 @@ msgid "Final"
 msgstr "Последни"
 
 #: specialVueFakeDummyForL10nScript.js
-msgid "Folder"
+msgid "Folder or existing file"
 msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
@@ -645,6 +645,10 @@ msgstr ""
 msgid "Regeneration failed: {error}"
 msgstr ""
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "Replace the existing file"
+msgstr ""
+
 #: src/share.js
 msgid "Review only"
 msgstr "Cамо преглед"
@@ -857,6 +861,10 @@ msgstr ""
 "Домейнът в URL адреса на файла не съвпада с домейна на сървъра за документи"
 
 #: lib/Controller/EditorController.php
+msgid "The file is locked and cannot be replaced"
+msgstr ""
+
+#: lib/Controller/EditorController.php
 msgid "The required folder was not found"
 msgstr "Папката не е намерена"
 
@@ -892,6 +900,12 @@ msgid ""
 msgstr ""
 "Това е обществен тестов сървър, моля, не използвайте за чувствителни частни "
 "данни. Сървърът ще е на разположение по време на 30-дневния период."
+
+#: specialVueFakeDummyForL10nScript.js
+msgid ""
+"This is the open document, so it cannot be replaced. The copy will get a "
+"number after its name."
+msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
 msgid ""

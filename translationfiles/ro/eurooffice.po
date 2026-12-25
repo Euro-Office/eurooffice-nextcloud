@@ -112,12 +112,12 @@ msgid "Cancel"
 msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
-msgid "Choose a format to convert {fileName}"
-msgstr "Alege un format pentru conversia {fileName}"
+msgid "Choose a folder or an existing file"
+msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
-msgid "Choose folder"
-msgstr ""
+msgid "Choose a format to convert {fileName}"
+msgstr "Alege un format pentru conversia {fileName}"
 
 #: templates/settings.php
 msgid "Clear"
@@ -375,7 +375,7 @@ msgid "Final"
 msgstr "Final"
 
 #: specialVueFakeDummyForL10nScript.js
-msgid "Folder"
+msgid "Folder or existing file"
 msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
@@ -641,6 +641,10 @@ msgstr ""
 msgid "Regeneration failed: {error}"
 msgstr ""
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "Replace the existing file"
+msgstr ""
+
 #: src/share.js
 msgid "Review only"
 msgstr "Doar revizuire"
@@ -851,6 +855,10 @@ msgstr ""
 "documente"
 
 #: lib/Controller/EditorController.php
+msgid "The file is locked and cannot be replaced"
+msgstr ""
+
+#: lib/Controller/EditorController.php
 msgid "The required folder was not found"
 msgstr "Dosarul necesar nu a fost găsit"
 
@@ -886,6 +894,12 @@ msgid ""
 msgstr ""
 "Acesta este un server public de test; nu-l folosi pentru date private "
 "sensibile. Serverul va fi disponibil timp de 30 de zile."
+
+#: specialVueFakeDummyForL10nScript.js
+msgid ""
+"This is the open document, so it cannot be replaced. The copy will get a "
+"number after its name."
+msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
 msgid ""

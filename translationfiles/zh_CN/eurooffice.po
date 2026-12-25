@@ -111,12 +111,12 @@ msgid "Cancel"
 msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
-msgid "Choose a format to convert {fileName}"
-msgstr "转换 {fileName} 为选中的格式"
+msgid "Choose a folder or an existing file"
+msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
-msgid "Choose folder"
-msgstr ""
+msgid "Choose a format to convert {fileName}"
+msgstr "转换 {fileName} 为选中的格式"
 
 #: templates/settings.php
 msgid "Clear"
@@ -372,7 +372,7 @@ msgid "Final"
 msgstr "最终版"
 
 #: specialVueFakeDummyForL10nScript.js
-msgid "Folder"
+msgid "Folder or existing file"
 msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
@@ -630,6 +630,10 @@ msgstr ""
 msgid "Regeneration failed: {error}"
 msgstr ""
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "Replace the existing file"
+msgstr ""
+
 #: src/share.js
 msgid "Review only"
 msgstr "仅审阅"
@@ -833,6 +837,10 @@ msgid ""
 msgstr "文件 URL 中的域与文档服务器的域不匹配"
 
 #: lib/Controller/EditorController.php
+msgid "The file is locked and cannot be replaced"
+msgstr ""
+
+#: lib/Controller/EditorController.php
 msgid "The required folder was not found"
 msgstr "未找到所需文件夹"
 
@@ -866,6 +874,12 @@ msgid ""
 "This is a public test server, please do not use it for private sensitive "
 "data. The server will be available during a 30-day period."
 msgstr "这是公开的测试服务器，请勿存储隐私数据。服务器试用期限为30天。"
+
+#: specialVueFakeDummyForL10nScript.js
+msgid ""
+"This is the open document, so it cannot be replaced. The copy will get a "
+"number after its name."
+msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
 msgid ""

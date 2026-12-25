@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import { FileType, Permission } from '@nextcloud/files'
 import { spawnDialog } from '@nextcloud/vue/functions/dialog'
 import { defineAsyncComponent } from 'vue'
 
@@ -19,18 +20,95 @@ export function getExtension(name) {
 
 /**
  * The file name for what the user typed. The format is chosen in the editor,
- * so the extension always stays the one of that format.
+ * so the extension always stays the one of that format, in upper or lower case.
  *
  * @param {string} input what the user typed
  * @param {string} extension extension with the dot
+ * @param {string} [pickedName] name of the file the user picked, which is used as it is
  * @return {string} the file name, or an empty string when only the extension is left
  */
-export function toFileName(input, extension) {
+export function toFileName(input, extension, pickedName) {
+	if (pickedName && input === pickedName) {
+		return pickedName
+	}
 	const name = input.trim()
-	const stem = extension && name.toLowerCase().endsWith(extension.toLowerCase())
-		? name.slice(0, -extension.length).trim()
-		: name
-	return stem ? stem + extension : ''
+	const typed = extension && name.toLowerCase().endsWith(extension.toLowerCase())
+		? name.slice(-extension.length)
+		: ''
+	const stem = name.slice(0, name.length - typed.length).trim()
+	return stem ? stem + (typed || extension) : ''
+}
+
+/**
+ * Whether the name of the copy belongs to the open document
+ *
+ * @param {object|null} node what has the name in the folder
+ * @param {string|number} [openFileId] id of the open document
+ * @return {boolean} true for the open document
+ */
+export function isOpenDocument(node, openFileId) {
+	return !!node?.id && !!openFileId && node.id === String(openFileId)
+}
+
+/**
+ * Whether the copy may replace the file that already has its name. Not the open
+ * document: its editor session would no longer match the file. So not when the
+ * open document is unknown either.
+ *
+ * @param {object|null} node what has the name in the folder
+ * @param {string|number} [openFileId] id of the open document
+ * @return {boolean} true when the user can choose to replace it
+ */
+export function canReplace(node, openFileId) {
+	return !!node
+		&& node.type === FileType.File
+		&& (node.permissions & Permission.UPDATE) !== 0
+		&& !!node.id
+		&& !!openFileId
+		&& !isOpenDocument(node, openFileId)
+}
+
+/**
+ * Let the user choose a folder, or a file of the same type to take the folder
+ * and the name from
+ *
+ * @param {string} title title of the picker
+ * @param {string} folder folder to start in
+ * @param {string} extension extension of the copy, with the dot
+ * @param {Function} done gets the folder as dir, and the name, id and path when it was a file
+ */
+export function pickTarget(title, folder, extension, done) {
+	const baseName = path => path.slice(path.lastIndexOf('/') + 1)
+	// The picker only gives the path, and a folder can be called "a.pdf" too
+	const files = new Map()
+
+	OC.dialogs.filepicker(
+		title,
+		(path) => {
+			const name = baseName(path)
+			done(files.has(path)
+				? { dir: path.slice(0, -name.length - 1) || '/', name, id: files.get(path), path }
+				: { dir: path || '/' })
+		},
+		false,
+		undefined,
+		true,
+		OC.dialogs.FILEPICKER_TYPE_CHOOSE,
+		folder,
+		{
+			allowDirectoryChooser: true,
+			filter: ({ id, path, mimetype }) => {
+				if (mimetype === 'httpd/unix-directory') {
+					return true
+				}
+				const sameType = getExtension(baseName(path)).toLowerCase() === extension.toLowerCase()
+				if (sameType) {
+					files.set(path, id)
+				}
+				return sameType
+			},
+		},
+	)
 }
 
 /**
@@ -39,7 +117,8 @@ export function toFileName(input, extension) {
  * counts, so a late answer never belongs to something else than the user sees.
  *
  * @param {Function} find gives a promise of what has a path, empty when it is free
- * @param {Function} show gets what was found, or null while it is unknown
+ * @param {Function} show gets what was found, or null while it is unknown, and
+ *   whether it is the file the user picked, not another one that has got its name since
  * @return {object} the check, see the comments on its functions
  */
 export function createNameCheck(find, show) {
@@ -53,7 +132,7 @@ export function createNameCheck(find, show) {
 			.then((found) => {
 				if (check === current) {
 					check.shown = true
-					show(found)
+					show(found, !!check.pickedId && found?.id === String(check.pickedId))
 				}
 				return found
 			})
@@ -63,7 +142,7 @@ export function createNameCheck(find, show) {
 	const stop = () => {
 		clearTimeout(current?.timer)
 		current = null
-		show(null)
+		show(null, false)
 	}
 
 	return {
@@ -72,10 +151,11 @@ export function createNameCheck(find, show) {
 		 * The name or the folder has changed
 		 *
 		 * @param {string} path the new path
+		 * @param {string|number|null} [pickedId] id of the file the user picked, if any
 		 */
-		start(path) {
+		start(path, pickedId = null) {
 			stop()
-			const check = { path }
+			const check = { path, pickedId }
 			check.timer = setTimeout(() => lookUp(check), 300)
 			current = check
 		},
@@ -104,12 +184,14 @@ export function createNameCheck(find, show) {
  * @param {string} saveData.name suggested file name
  * @param {string} saveData.url address of the file on the document server
  * @param {string} [saveData.dir] folder of the open document
- * @return {Promise<object|null>} saveData with the chosen name and folder, null when cancelled
+ * @param {string} [saveData.fileId] id of the open document
+ * @return {Promise<object|null>} saveData with the chosen name and folder and the id of the
+ *   file to replace, null when cancelled
  */
 export async function askSaveTarget(saveData) {
 	const target = await spawnDialog(
 		defineAsyncComponent(() => import('./views/SaveAsDialog.vue')),
-		{ fileName: saveData.name, folder: saveData.dir || '/' },
+		{ fileName: saveData.name, folder: saveData.dir || '/', openFileId: saveData.fileId },
 	)
 	return target ? { ...saveData, ...target } : null
 }

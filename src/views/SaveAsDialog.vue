@@ -18,6 +18,9 @@
 				spellcheck="false" />
 			<!-- The text under the field is not read out when it appears -->
 			<span class="hidden-visually" role="status">{{ error || hint }}</span>
+			<NcCheckboxRadioSwitch v-if="replaceable" v-model="replace">
+				{{ replaceLabel }}
+			</NcCheckboxRadioSwitch>
 			<NcFormBoxButton :label="folderLabel"
 				:description="folderText"
 				:aria-label="folderLabel + ': ' + folderText"
@@ -32,14 +35,15 @@
 </template>
 
 <script>
+import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
 import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcFormBoxButton from '@nextcloud/vue/components/NcFormBoxButton'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
 import { validateFilename } from '@nextcloud/files'
-import { getClient, getRootPath } from '@nextcloud/files/dav'
+import { getClient, getDefaultPropfind, getRootPath, resultToNode } from '@nextcloud/files/dav'
 import { t } from '@nextcloud/l10n'
-import { createNameCheck, getExtension, toFileName } from '../saveAs.js'
+import { canReplace, createNameCheck, getExtension, isOpenDocument, pickTarget, toFileName } from '../saveAs.js'
 
 // mdiFolderOpenOutline
 const FOLDER_ICON = 'M6.1,10L4,18V8H21A2,2 0 0,0 19,6H12L10,4H4A2,2 0 0,0 2,6V18A2,2 0 0,0 4,20H19C19.9,20 20.7,19.4 20.9,18.5L23.2,10H6.1M19,18H6L7.6,12H20.6L19,18Z'
@@ -47,7 +51,7 @@ const FOLDER_ICON = 'M6.1,10L4,18V8H21A2,2 0 0,0 19,6H12L10,4H4A2,2 0 0,0 2,6V18
 export default {
 	name: 'SaveAsDialog',
 
-	components: { NcDialog, NcFormBoxButton, NcIconSvgWrapper, NcTextField },
+	components: { NcCheckboxRadioSwitch, NcDialog, NcFormBoxButton, NcIconSvgWrapper, NcTextField },
 
 	props: {
 		fileName: {
@@ -58,6 +62,10 @@ export default {
 			type: String,
 			required: true,
 		},
+		openFileId: {
+			type: [String, Number],
+			default: null,
+		},
 	},
 
 	emits: ['close'],
@@ -66,17 +74,22 @@ export default {
 		return {
 			input: this.fileName,
 			dir: this.folder,
-			nameTaken: false,
+			// What already has the name in the folder
+			existing: null,
+			replace: false,
+			// The name, id and path of the file that was picked, until the name or the folder changes
+			picked: null,
 			dialogName: t('eurooffice', 'Save as'),
 			nameLabel: t('eurooffice', 'File name'),
-			folderLabel: t('eurooffice', 'Folder'),
+			folderLabel: t('eurooffice', 'Folder or existing file'),
 			folderIcon: FOLDER_ICON,
+			replaceLabel: t('eurooffice', 'Replace the existing file'),
 		}
 	},
 
 	computed: {
 		name() {
-			return toFileName(this.input, getExtension(this.fileName))
+			return toFileName(this.input, getExtension(this.fileName), this.picked?.name)
 		},
 		path() {
 			return this.dir.replace(/\/+$/, '') + '/' + this.name
@@ -92,10 +105,16 @@ export default {
 				return t('eurooffice', '"{text}" is not allowed in a file name', { text: error.segment ?? this.name }, undefined, { escape: false, sanitize: false })
 			}
 		},
+		replaceable() {
+			return canReplace(this.existing, this.openFileId)
+		},
 		hint() {
-			return this.nameTaken
-				? t('eurooffice', 'This name is already in use in the folder. The copy will get a number after its name.')
-				: ''
+			if (!this.existing || this.replace) {
+				return ''
+			}
+			return isOpenDocument(this.existing, this.openFileId)
+				? t('eurooffice', 'This is the open document, so it cannot be replaced. The copy will get a number after its name.')
+				: t('eurooffice', 'This name is already in use in the folder. The copy will get a number after its name.')
 		},
 		folderText() {
 			return this.dir === '/' ? t('eurooffice', 'All files') : this.dir
@@ -125,8 +144,15 @@ export default {
 
 	created() {
 		this.nameCheck = createNameCheck(
-			path => getClient().exists(getRootPath() + path),
-			(taken) => { this.nameTaken = !!taken },
+			async (path) => {
+				const result = await getClient().stat(getRootPath() + path, { details: true, data: getDefaultPropfind() })
+				return resultToNode(result.data)
+			},
+			(existing, picked) => {
+				this.existing = existing
+				// Picking a file means replacing it, a typed name can be in use by accident
+				this.replace = picked && this.replaceable
+			},
 		)
 	},
 
@@ -149,10 +175,14 @@ export default {
 		},
 		/** Tell before saving when the copy will get another name */
 		checkName() {
+			if (this.path !== this.picked?.path) {
+				this.picked = null
+			}
+			// Both clear the checkbox: it is only ever for the file the user was told about
 			if (this.error) {
 				this.nameCheck.stop()
 			} else {
-				this.nameCheck.start(this.path)
+				this.nameCheck.start(this.path, this.picked?.id)
 			}
 		},
 		/** @return {Promise<boolean|undefined>} false to keep the dialog open */
@@ -160,19 +190,20 @@ export default {
 			if (!await this.nameCheck.confirm()) {
 				return false
 			}
-			this.$emit('close', { name: this.name, dir: this.dir })
+			this.$emit('close', { name: this.name, dir: this.dir, replaceId: this.replace ? this.existing.id : null })
 		},
 		chooseFolder() {
-			OC.dialogs.filepicker(
-				t('eurooffice', 'Choose folder'),
-				(dir) => {
-					this.dir = dir || '/'
-				},
-				false,
-				'httpd/unix-directory',
-				true,
-				OC.dialogs.FILEPICKER_TYPE_CHOOSE,
+			pickTarget(
+				t('eurooffice', 'Choose a folder or an existing file'),
 				this.dir,
+				getExtension(this.fileName),
+				({ dir, name, id, path }) => {
+					this.dir = dir
+					this.input = name ?? this.input
+					this.picked = name ? { name, id, path } : null
+					// Also when the picked file already had the name in the field
+					this.checkName()
+				},
 			)
 		},
 	},

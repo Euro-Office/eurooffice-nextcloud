@@ -111,12 +111,12 @@ msgid "Cancel"
 msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
-msgid "Choose a format to convert {fileName}"
-msgstr "Kies een formaat om {fileName} te converteren"
+msgid "Choose a folder or an existing file"
+msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
-msgid "Choose folder"
-msgstr ""
+msgid "Choose a format to convert {fileName}"
+msgstr "Kies een formaat om {fileName} te converteren"
 
 #: templates/settings.php
 msgid "Clear"
@@ -372,7 +372,7 @@ msgid "Final"
 msgstr "Einde"
 
 #: specialVueFakeDummyForL10nScript.js
-msgid "Folder"
+msgid "Folder or existing file"
 msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
@@ -639,6 +639,10 @@ msgstr ""
 msgid "Regeneration failed: {error}"
 msgstr ""
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "Replace the existing file"
+msgstr ""
+
 #: src/share.js
 msgid "Review only"
 msgstr "Aleen overzicht"
@@ -849,6 +853,10 @@ msgstr ""
 "Document Server"
 
 #: lib/Controller/EditorController.php
+msgid "The file is locked and cannot be replaced"
+msgstr ""
+
+#: lib/Controller/EditorController.php
 msgid "The required folder was not found"
 msgstr "De vereiste map is niet gevonden"
 
@@ -886,6 +894,12 @@ msgstr ""
 "Dit is een openbare testserver, gelieve deze niet te gebruiken voor "
 "persoonlijke en vertrouwelijke gegevens. De server zal gedurende een periode "
 "van 30 dagen beschikbaar zijn."
+
+#: specialVueFakeDummyForL10nScript.js
+msgid ""
+"This is the open document, so it cannot be replaced. The copy will get a "
+"number after its name."
+msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
 msgid ""

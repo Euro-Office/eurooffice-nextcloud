@@ -4,9 +4,11 @@
  */
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import axios from '@nextcloud/axios'
+import { announceSavedFile } from './savedFile.js'
 
 vi.mock('@nextcloud/axios', () => ({ default: { post: vi.fn() } }))
 vi.mock('@nextcloud/moment', () => ({ default: {} }))
+vi.mock('./savedFile.js', () => ({ announceSavedFile: vi.fn() }))
 vi.mock('./smartpicker.js', () => ({}))
 
 const target = { name: 'letter.docx', dir: '/Letters', url: 'https://office.example.com/file' }
@@ -22,28 +24,39 @@ describe('editorSaveAs', () => {
 
 	beforeEach(() => {
 		axios.post.mockReset()
-		OCA.Eurooffice.inframe = false
 		OCA.Eurooffice.showMessage = vi.fn()
-		vi.spyOn(window.parent, 'postMessage').mockReset()
+		announceSavedFile.mockReset()
 		vi.spyOn(console, 'error').mockReset()
 	})
 
-	it('tells the page around the frame which file was saved, with the name the server chose', async () => {
-		OCA.Eurooffice.inframe = true
+	it('tells which file was saved, with the name the server chose', async () => {
 		axios.post.mockResolvedValue({ data: { name: 'letter (2).docx' } })
 		OCA.Eurooffice.editorSaveAs(target)
 		await flush()
 
 		expect(OCA.Eurooffice.showMessage).toHaveBeenCalledWith('File saved (letter (2).docx)')
-		expect(window.parent.postMessage).toHaveBeenCalledWith({
-			method: 'onFileSavedAs',
-			param: { dir: '/Letters', name: 'letter (2).docx' },
-		}, '*')
+		expect(announceSavedFile).toHaveBeenCalledExactlyOnceWith({ dir: '/Letters', name: 'letter (2).docx', replaced: false })
+	})
+
+	it('tells when an existing file was replaced', async () => {
+		axios.post.mockResolvedValue({ data: { id: 7, name: 'letter.docx' } })
+		OCA.Eurooffice.editorSaveAs({ ...target, replaceId: '7' })
+		await flush()
+
+		expect(axios.post.mock.calls[0][1].replaceId).toBe('7')
+		expect(announceSavedFile.mock.calls[0][0].replaced).toBe(true)
+	})
+
+	it('tells when the chosen file was gone and a new one was created', async () => {
+		axios.post.mockResolvedValue({ data: { id: 8, name: 'letter.docx' } })
+		OCA.Eurooffice.editorSaveAs({ ...target, replaceId: '7' })
+		await flush()
+
+		expect(announceSavedFile.mock.calls[0][0].replaced).toBe(false)
 	})
 
 	it('shows the whole name, also when it looks like HTML', async () => {
 		const name = 'R&D &lt; <b>draft<img src="x">.docx'
-		OCA.Eurooffice.inframe = true
 		axios.post.mockResolvedValue({ data: { name } })
 		OCA.Eurooffice.editorSaveAs(target)
 		await flush()
@@ -53,26 +66,16 @@ describe('editorSaveAs', () => {
 		box.innerHTML = OCA.Eurooffice.showMessage.mock.calls[0][0]
 		expect(box.children).toHaveLength(0)
 		expect(box.textContent).toBe(`File saved (${name})`)
-		expect(window.parent.postMessage.mock.calls[0][0].param.name).toBe(name)
-	})
-
-	it('has no file list to update on its own page', async () => {
-		axios.post.mockResolvedValue({ data: { name: 'letter.docx' } })
-		OCA.Eurooffice.editorSaveAs(target)
-		await flush()
-
-		expect(OCA.Eurooffice.showMessage).toHaveBeenCalledOnce()
-		expect(window.parent.postMessage).not.toHaveBeenCalled()
+		expect(announceSavedFile.mock.calls[0][0].name).toBe(name)
 	})
 
 	it('shows the reason when the server refuses', async () => {
-		OCA.Eurooffice.inframe = true
 		axios.post.mockResolvedValue({ data: { error: 'Download failed' } })
 		OCA.Eurooffice.editorSaveAs(target)
 		await flush()
 
 		expect(OCA.Eurooffice.showMessage).toHaveBeenCalledExactlyOnceWith('Download failed', 'error')
-		expect(window.parent.postMessage).not.toHaveBeenCalled()
+		expect(announceSavedFile).not.toHaveBeenCalled()
 	})
 
 	it('shows an error when the request itself fails', async () => {

@@ -111,12 +111,12 @@ msgid "Cancel"
 msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
-msgid "Choose a format to convert {fileName}"
-msgstr "Velg det formatet som {fileName} ska konverteras till."
+msgid "Choose a folder or an existing file"
+msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
-msgid "Choose folder"
-msgstr ""
+msgid "Choose a format to convert {fileName}"
+msgstr "Velg det formatet som {fileName} ska konverteras till."
 
 #: templates/settings.php
 msgid "Clear"
@@ -371,7 +371,7 @@ msgid "Final"
 msgstr "Sluttversjon"
 
 #: specialVueFakeDummyForL10nScript.js
-msgid "Folder"
+msgid "Folder or existing file"
 msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
@@ -636,6 +636,10 @@ msgstr ""
 msgid "Regeneration failed: {error}"
 msgstr ""
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "Replace the existing file"
+msgstr ""
+
 #: src/share.js
 msgid "Review only"
 msgstr "Kun gransking"
@@ -843,6 +847,10 @@ msgstr ""
 "Domenet i filens URL stemmr ikke overens med domenet i dokumentserveren"
 
 #: lib/Controller/EditorController.php
+msgid "The file is locked and cannot be replaced"
+msgstr ""
+
+#: lib/Controller/EditorController.php
 msgid "The required folder was not found"
 msgstr "Påkrevd mappe ble ikke funnet"
 
@@ -879,6 +887,12 @@ msgid ""
 msgstr ""
 "Dette er en offentlig testserver, bruk ikke denne til personlig informasjon. "
 "Serveren vil være tilgjengelig i en 30-dagers periode."
+
+#: specialVueFakeDummyForL10nScript.js
+msgid ""
+"This is the open document, so it cannot be replaced. The copy will get a "
+"number after its name."
+msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
 msgid ""
