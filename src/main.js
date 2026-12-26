@@ -52,6 +52,7 @@ import NewPptxSvg from '../img/new-pptx.svg?raw'
 import NewPdfSvg from '../img/new-pdf.svg?raw'
 import { isPublicShare, getSharingToken } from '@nextcloud/sharing/public'
 import { loadState } from '@nextcloud/initial-state'
+import { showSavedFiles } from './savedFile.js'
 
 /**
  * @param {object} OCA Nextcloud OCA object
@@ -876,6 +877,11 @@ import { loadState } from '@nextcloud/initial-state'
 			OCA.Eurooffice.registerNewFileMenu()
 
 			OCA.Eurooffice.registerAction()
+
+			// Copies are never saved in the shared folder of a share link
+			if (!isPublicShare()) {
+				showSavedFiles()
+			}
 		}
 	}
 	initPage()

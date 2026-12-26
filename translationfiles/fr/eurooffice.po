@@ -14,6 +14,10 @@ msgstr "\"{name}\" a été supprimé."
 msgid "\"{name}\" uploaded successfully."
 msgstr "\"{name}\" a été téléversé avec succès."
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "\"{text}\" is not allowed in a file name"
+msgstr ""
+
 #: lib/Notifier.php
 #, php-format
 msgid "%1$s could not be saved. Please open the file again."
@@ -56,6 +60,10 @@ msgstr "Avancé"
 msgid "Advanced server settings"
 msgstr "Paramètres avancés du serveur"
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "All files"
+msgstr ""
+
 #: src/settings.js
 msgid "All history successfully deleted"
 msgstr "L'historique a été supprimé avec succès"
@@ -95,12 +103,17 @@ msgid "Blank"
 msgstr "Vide"
 
 #: lib/Controller/EditorController.php
+#: src/editor.js
 msgid "Can't create file"
 msgstr "Le fichier ne peut pas être créé"
 
 #: specialVueFakeDummyForL10nScript.js
 msgid "Cancel"
 msgstr "Annuler"
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "Choose a folder or an existing file"
+msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
 msgid "Choose a format to convert {fileName}"
@@ -275,6 +288,10 @@ msgstr ""
 msgid "Enable watermarking"
 msgstr "Activer un filigrane"
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "Enter a file name"
+msgstr ""
+
 #: src/settings.js
 #: templates/directeditorerror.php
 msgid "Error"
@@ -332,6 +349,10 @@ msgstr "Fichier créé"
 msgid "File has been converted. Its content might look different."
 msgstr "Le fichier a été converti. Son contenu peut s'afficher différemment."
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "File name"
+msgstr ""
+
 #: lib/Controller/CallbackController.php
 #: lib/Controller/EditorApiController.php
 #: lib/Controller/EditorController.php
@@ -358,6 +379,10 @@ msgstr "Fichiers introuvables"
 #: templates/settings.php
 msgid "Final"
 msgstr "Finale"
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "Folder or existing file"
+msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
 msgid "Font regeneration completed successfully."
@@ -633,6 +658,10 @@ msgstr "Erreur de régénération : {error}"
 msgid "Regeneration failed: {error}"
 msgstr "Échec de la régénération : {error}"
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "Replace the existing file"
+msgstr ""
+
 #: src/share.js
 msgid "Review only"
 msgstr "Révision uniquement"
@@ -645,12 +674,12 @@ msgstr "Exécuter des macros de documents"
 msgid "Same as system"
 msgstr "Identique à système"
 
+#: specialVueFakeDummyForL10nScript.js
 #: templates/settings.php
 msgid "Save"
 msgstr "Enregistrer"
 
-#: src/editor.js
-#: src/listener.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Save as"
 msgstr "Enregistrer sous"
 
@@ -847,6 +876,10 @@ msgstr ""
 "Server"
 
 #: lib/Controller/EditorController.php
+msgid "The file is locked and cannot be replaced"
+msgstr ""
+
+#: lib/Controller/EditorController.php
 msgid "The required folder was not found"
 msgstr "Le dossier requis n'a pas été trouvé"
 
@@ -884,6 +917,18 @@ msgid ""
 msgstr ""
 "Il s’agit d’un serveur de test public. Ne l’utilisez pas pour traiter des "
 "données privées sensibles. Il sera disponible pendant 30 jours."
+
+#: specialVueFakeDummyForL10nScript.js
+msgid ""
+"This is the open document, so it cannot be replaced. The copy will get a "
+"number after its name."
+msgstr ""
+
+#: specialVueFakeDummyForL10nScript.js
+msgid ""
+"This name is already in use in the folder. The copy will get a number after "
+"its name."
+msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
 msgid ""

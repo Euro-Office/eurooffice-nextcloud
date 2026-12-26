@@ -14,6 +14,10 @@ msgstr ""
 msgid "\"{name}\" uploaded successfully."
 msgstr ""
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "\"{text}\" is not allowed in a file name"
+msgstr ""
+
 #: lib/Notifier.php
 #, php-format
 msgid "%1$s could not be saved. Please open the file again."
@@ -56,6 +60,10 @@ msgstr "Geavanceerd"
 msgid "Advanced server settings"
 msgstr "Geavanceerde serverinstellingen"
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "All files"
+msgstr ""
+
 #: src/settings.js
 msgid "All history successfully deleted"
 msgstr "Alle geschiedenis met succes gewist"
@@ -94,11 +102,16 @@ msgid "Blank"
 msgstr "Blanco"
 
 #: lib/Controller/EditorController.php
+#: src/editor.js
 msgid "Can't create file"
 msgstr "Kan bestand niet aanmaken"
 
 #: specialVueFakeDummyForL10nScript.js
 msgid "Cancel"
+msgstr ""
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "Choose a folder or an existing file"
 msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
@@ -266,6 +279,10 @@ msgstr "Delen inschakelen (kan de laadtijd van editors verlengen)"
 msgid "Enable watermarking"
 msgstr "Watermerken inschakelen"
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "Enter a file name"
+msgstr ""
+
 #: src/settings.js
 #: templates/directeditorerror.php
 msgid "Error"
@@ -323,6 +340,10 @@ msgstr "Bestand Aangemaakt"
 msgid "File has been converted. Its content might look different."
 msgstr "Het bestand is geconverteerd. De inhoud kan er anders uitzien."
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "File name"
+msgstr ""
+
 #: lib/Controller/CallbackController.php
 #: lib/Controller/EditorApiController.php
 #: lib/Controller/EditorController.php
@@ -349,6 +370,10 @@ msgstr "Bestanden niet gevonden"
 #: templates/settings.php
 msgid "Final"
 msgstr "Einde"
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "Folder or existing file"
+msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
 msgid "Font regeneration completed successfully."
@@ -614,6 +639,10 @@ msgstr ""
 msgid "Regeneration failed: {error}"
 msgstr ""
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "Replace the existing file"
+msgstr ""
+
 #: src/share.js
 msgid "Review only"
 msgstr "Aleen overzicht"
@@ -626,12 +655,12 @@ msgstr "DocuTruement macro's uitvoeren"
 msgid "Same as system"
 msgstr "Zelfde als systeem"
 
+#: specialVueFakeDummyForL10nScript.js
 #: templates/settings.php
 msgid "Save"
 msgstr "Opslaan"
 
-#: src/editor.js
-#: src/listener.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Save as"
 msgstr "Opslaan als"
 
@@ -824,6 +853,10 @@ msgstr ""
 "Document Server"
 
 #: lib/Controller/EditorController.php
+msgid "The file is locked and cannot be replaced"
+msgstr ""
+
+#: lib/Controller/EditorController.php
 msgid "The required folder was not found"
 msgstr "De vereiste map is niet gevonden"
 
@@ -861,6 +894,18 @@ msgstr ""
 "Dit is een openbare testserver, gelieve deze niet te gebruiken voor "
 "persoonlijke en vertrouwelijke gegevens. De server zal gedurende een periode "
 "van 30 dagen beschikbaar zijn."
+
+#: specialVueFakeDummyForL10nScript.js
+msgid ""
+"This is the open document, so it cannot be replaced. The copy will get a "
+"number after its name."
+msgstr ""
+
+#: specialVueFakeDummyForL10nScript.js
+msgid ""
+"This name is already in use in the folder. The copy will get a number after "
+"its name."
+msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
 msgid ""

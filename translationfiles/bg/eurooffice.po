@@ -14,6 +14,10 @@ msgstr ""
 msgid "\"{name}\" uploaded successfully."
 msgstr ""
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "\"{text}\" is not allowed in a file name"
+msgstr ""
+
 #: lib/Notifier.php
 #, php-format
 msgid "%1$s could not be saved. Please open the file again."
@@ -56,6 +60,10 @@ msgstr "Допълнително"
 msgid "Advanced server settings"
 msgstr "Допълнителни настройки на сървъра"
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "All files"
+msgstr ""
+
 #: src/settings.js
 msgid "All history successfully deleted"
 msgstr "Цялата история е успешно изтрита"
@@ -96,11 +104,16 @@ msgid "Blank"
 msgstr "Празно"
 
 #: lib/Controller/EditorController.php
+#: src/editor.js
 msgid "Can't create file"
 msgstr "Файла не може да бъде създаден"
 
 #: specialVueFakeDummyForL10nScript.js
 msgid "Cancel"
+msgstr ""
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "Choose a folder or an existing file"
 msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
@@ -269,6 +282,10 @@ msgstr ""
 msgid "Enable watermarking"
 msgstr "Активиране на воден знак"
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "Enter a file name"
+msgstr ""
+
 #: src/settings.js
 #: templates/directeditorerror.php
 msgid "Error"
@@ -326,6 +343,10 @@ msgstr "Файлът е създаден"
 msgid "File has been converted. Its content might look different."
 msgstr "Файлът бе преобразуван. Съдържанието му може да изглежда различно."
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "File name"
+msgstr ""
+
 #: lib/Controller/CallbackController.php
 #: lib/Controller/EditorApiController.php
 #: lib/Controller/EditorController.php
@@ -352,6 +373,10 @@ msgstr "Файловете не са намерени"
 #: templates/settings.php
 msgid "Final"
 msgstr "Последни"
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "Folder or existing file"
+msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
 msgid "Font regeneration completed successfully."
@@ -620,6 +645,10 @@ msgstr ""
 msgid "Regeneration failed: {error}"
 msgstr ""
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "Replace the existing file"
+msgstr ""
+
 #: src/share.js
 msgid "Review only"
 msgstr "Cамо преглед"
@@ -632,12 +661,12 @@ msgstr "Изпълнение на макроси на документи"
 msgid "Same as system"
 msgstr "Същото като в системата"
 
+#: specialVueFakeDummyForL10nScript.js
 #: templates/settings.php
 msgid "Save"
 msgstr "Запази"
 
-#: src/editor.js
-#: src/listener.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Save as"
 msgstr "Запази като"
 
@@ -832,6 +861,10 @@ msgstr ""
 "Домейнът в URL адреса на файла не съвпада с домейна на сървъра за документи"
 
 #: lib/Controller/EditorController.php
+msgid "The file is locked and cannot be replaced"
+msgstr ""
+
+#: lib/Controller/EditorController.php
 msgid "The required folder was not found"
 msgstr "Папката не е намерена"
 
@@ -867,6 +900,18 @@ msgid ""
 msgstr ""
 "Това е обществен тестов сървър, моля, не използвайте за чувствителни частни "
 "данни. Сървърът ще е на разположение по време на 30-дневния период."
+
+#: specialVueFakeDummyForL10nScript.js
+msgid ""
+"This is the open document, so it cannot be replaced. The copy will get a "
+"number after its name."
+msgstr ""
+
+#: specialVueFakeDummyForL10nScript.js
+msgid ""
+"This name is already in use in the folder. The copy will get a number after "
+"its name."
+msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
 msgid ""

@@ -15,6 +15,10 @@ msgstr ""
 msgid "\"{name}\" uploaded successfully."
 msgstr ""
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "\"{text}\" is not allowed in a file name"
+msgstr ""
+
 #: lib/Notifier.php
 #, php-format
 msgid "%1$s could not be saved. Please open the file again."
@@ -57,6 +61,10 @@ msgstr "Avansat"
 msgid "Advanced server settings"
 msgstr "Setări avansate ale serverului"
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "All files"
+msgstr ""
+
 #: src/settings.js
 msgid "All history successfully deleted"
 msgstr "Întregul istoric a fost șters cu succes"
@@ -95,11 +103,16 @@ msgid "Blank"
 msgstr "Gol"
 
 #: lib/Controller/EditorController.php
+#: src/editor.js
 msgid "Can't create file"
 msgstr "Fișierul nu poate fi creat"
 
 #: specialVueFakeDummyForL10nScript.js
 msgid "Cancel"
+msgstr ""
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "Choose a folder or an existing file"
 msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
@@ -269,6 +282,10 @@ msgstr "Activează partajarea (poate crește timpul de încărcare a editoarelor
 msgid "Enable watermarking"
 msgstr "Activează filigranul"
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "Enter a file name"
+msgstr ""
+
 #: src/settings.js
 #: templates/directeditorerror.php
 msgid "Error"
@@ -326,6 +343,10 @@ msgstr "Fișier creat"
 msgid "File has been converted. Its content might look different."
 msgstr "Fișierul a fost convertit. Conținutul poate arăta diferit."
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "File name"
+msgstr ""
+
 #: lib/Controller/CallbackController.php
 #: lib/Controller/EditorApiController.php
 #: lib/Controller/EditorController.php
@@ -352,6 +373,10 @@ msgstr "Fișierele nu au fost găsite"
 #: templates/settings.php
 msgid "Final"
 msgstr "Final"
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "Folder or existing file"
+msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
 msgid "Font regeneration completed successfully."
@@ -616,6 +641,10 @@ msgstr ""
 msgid "Regeneration failed: {error}"
 msgstr ""
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "Replace the existing file"
+msgstr ""
+
 #: src/share.js
 msgid "Review only"
 msgstr "Doar revizuire"
@@ -628,12 +657,12 @@ msgstr "Rulează macrocomenzile din documente"
 msgid "Same as system"
 msgstr "La fel ca sistemul"
 
+#: specialVueFakeDummyForL10nScript.js
 #: templates/settings.php
 msgid "Save"
 msgstr "Salvează"
 
-#: src/editor.js
-#: src/listener.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Save as"
 msgstr "Salvează ca"
 
@@ -826,6 +855,10 @@ msgstr ""
 "documente"
 
 #: lib/Controller/EditorController.php
+msgid "The file is locked and cannot be replaced"
+msgstr ""
+
+#: lib/Controller/EditorController.php
 msgid "The required folder was not found"
 msgstr "Dosarul necesar nu a fost găsit"
 
@@ -861,6 +894,18 @@ msgid ""
 msgstr ""
 "Acesta este un server public de test; nu-l folosi pentru date private "
 "sensibile. Serverul va fi disponibil timp de 30 de zile."
+
+#: specialVueFakeDummyForL10nScript.js
+msgid ""
+"This is the open document, so it cannot be replaced. The copy will get a "
+"number after its name."
+msgstr ""
+
+#: specialVueFakeDummyForL10nScript.js
+msgid ""
+"This name is already in use in the folder. The copy will get a number after "
+"its name."
+msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
 msgid ""
