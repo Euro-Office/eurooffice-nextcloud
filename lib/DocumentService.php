@@ -516,6 +516,7 @@ class DocumentService {
 
         $response = match ($method) {
             "post"   => $client->post($url, $opts),
+            "put"    => $client->put($url, $opts),
             "delete" => $client->delete($url, $opts),
             "get"    => $client->get($url, $opts),
             default  => throw new \InvalidArgumentException("Unsupported HTTP method: $method"),
