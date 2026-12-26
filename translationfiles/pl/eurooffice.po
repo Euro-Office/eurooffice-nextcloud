@@ -42,12 +42,24 @@ msgstr ""
 msgid "Access denied"
 msgstr "Brak dostępu"
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "Actions"
+msgstr ""
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "Active"
+msgstr ""
+
 #: templates/settings.php
 msgid "Add a new template"
 msgstr "Dodaj nowy szablon"
 
 #: specialVueFakeDummyForL10nScript.js
 msgid "Add font"
+msgstr ""
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "Add replacement"
 msgstr ""
 
 #: src/share.js
@@ -107,6 +119,12 @@ msgstr ""
 #: specialVueFakeDummyForL10nScript.js
 msgid "Choose a format to convert {fileName}"
 msgstr "Wybierz format, do którego chcesz przekonwertować {fileName}"
+
+#: specialVueFakeDummyForL10nScript.js
+msgid ""
+"Choose which installed font to use when a document asks for a font that is "
+"not installed. The document itself is not changed."
+msgstr ""
 
 #: templates/settings.php
 msgid "Clear"
@@ -191,6 +209,10 @@ msgstr ""
 msgid "Disable certificate verification (insecure)"
 msgstr "Wyłącz weryfikację certyfikatu (niebezpieczne)"
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "Discard my changes and load the list again"
+msgstr ""
+
 #: templates/settings.php
 msgid "Display Chat menu button"
 msgstr "Wyświetl menu Czatu"
@@ -269,6 +291,10 @@ msgstr "Włącz udostępnianie (może wydłużyć czas ładowania edytorów)"
 msgid "Enable watermarking"
 msgstr "Włącz znaki wodne"
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "Enter both the missing font and the font to use instead."
+msgstr ""
+
 #: src/settings.js
 #: templates/directeditorerror.php
 msgid "Error"
@@ -308,6 +334,10 @@ msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
 msgid "Failed to load fonts: {error}"
+msgstr ""
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "Failed to load the font replacements: {error}"
 msgstr ""
 
 #: src/settings.js
@@ -359,6 +389,10 @@ msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
 msgid "Font regeneration started. This may take a moment…"
+msgstr ""
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "Font replacements"
 msgstr ""
 
 #: src/share.js
@@ -441,6 +475,10 @@ msgstr ""
 #: templates/settings.php
 msgid "Markup"
 msgstr "Wprowadzone zmiany"
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "Missing font"
+msgstr ""
 
 #: lib/DocumentService.php
 msgid ""
@@ -527,12 +565,28 @@ msgid ""
 "them."
 msgstr ""
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "Not applied yet"
+msgstr ""
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "Not needed, the font is installed"
+msgstr ""
+
 #: lib/Controller/CallbackController.php
 #: lib/Controller/EditorApiController.php
 #: lib/Controller/EditorController.php
 #: lib/DirectEditor.php
 msgid "Not permitted"
 msgstr "Brak uprawnień"
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "Not possible for symbol fonts"
+msgstr ""
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "Not saved"
+msgstr ""
 
 #: lib/DocumentService.php
 #: src/editor.js
@@ -617,6 +671,14 @@ msgstr ""
 msgid "Regeneration failed: {error}"
 msgstr ""
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "Remove the replacement for {name}"
+msgstr ""
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "Replacement not installed"
+msgstr ""
+
 #: src/share.js
 msgid "Review only"
 msgstr "Tylko recenzja"
@@ -629,6 +691,7 @@ msgstr "Uruchom makra dokumentu"
 msgid "Same as system"
 msgstr "Taki sam jak systemu"
 
+#: specialVueFakeDummyForL10nScript.js
 #: templates/settings.php
 msgid "Save"
 msgstr "Zapisz"
@@ -637,6 +700,10 @@ msgstr "Zapisz"
 #: src/listener.js
 msgid "Save as"
 msgstr "Zapisz jako"
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "Saving the font replacements failed: {error}"
+msgstr ""
 
 #: templates/settings.php
 msgid "Secret key (leave blank to disable)"
@@ -739,6 +806,10 @@ msgstr "Pokaż znak wodny dla udostępnień linków z wybranymi tagami"
 msgid "Show watermark on tagged files"
 msgstr "Pokaż znak wodny na otagowanych plikach"
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "Status"
+msgstr ""
+
 #: templates/settings.php
 msgid "Suggest a feature"
 msgstr "Zasugeruj funkcję"
@@ -816,14 +887,30 @@ msgstr "Źródło danych nie może być bieżącym dokumentem"
 msgid "The default application for opening the format"
 msgstr "Domyślna aplikacja do otwierania formatów"
 
+#: specialVueFakeDummyForL10nScript.js
+msgid ""
+"The document server cannot change the file with the font replacements. Your "
+"changes were not saved."
+msgstr ""
+
 #: lib/Controller/EditorController.php
 msgid ""
 "The domain in the file url does not match the domain of the Document server"
 msgstr "Domena w adresie URL pliku nie pasuje do domeny serwera dokumentów"
 
+#: specialVueFakeDummyForL10nScript.js
+msgid ""
+"The font replacements were changed somewhere else in the meantime. Your "
+"changes were not saved."
+msgstr ""
+
 #: lib/Controller/EditorController.php
 msgid "The required folder was not found"
 msgstr "Folder nie został znaleziony"
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "The saved font replacements take effect after the next regeneration."
+msgstr ""
 
 #: lib/DocumentService.php
 msgid ""
@@ -896,6 +983,10 @@ msgid ""
 msgstr ""
 "Skorzystaj z Nextcloud Office, aby wygenerować podgląd dokumentu (zajmie to "
 "miejsce na dysku)"
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "Use instead"
+msgstr ""
 
 #: lib/Controller/EditorApiController.php
 #: lib/Controller/EditorController.php

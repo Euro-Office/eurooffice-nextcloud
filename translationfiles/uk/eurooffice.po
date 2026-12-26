@@ -43,12 +43,24 @@ msgstr ""
 msgid "Access denied"
 msgstr "Доступ заборонено"
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "Actions"
+msgstr ""
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "Active"
+msgstr ""
+
 #: templates/settings.php
 msgid "Add a new template"
 msgstr "Додати новий шаблон"
 
 #: specialVueFakeDummyForL10nScript.js
 msgid "Add font"
+msgstr ""
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "Add replacement"
 msgstr ""
 
 #: src/share.js
@@ -108,6 +120,12 @@ msgstr ""
 #: specialVueFakeDummyForL10nScript.js
 msgid "Choose a format to convert {fileName}"
 msgstr "Виберіть формат для {fileName}"
+
+#: specialVueFakeDummyForL10nScript.js
+msgid ""
+"Choose which installed font to use when a document asks for a font that is "
+"not installed. The document itself is not changed."
+msgstr ""
 
 #: templates/settings.php
 msgid "Clear"
@@ -192,6 +210,10 @@ msgstr ""
 msgid "Disable certificate verification (insecure)"
 msgstr "Вимкнути перевірку сертифікату (небезпечно)"
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "Discard my changes and load the list again"
+msgstr ""
+
 #: templates/settings.php
 msgid "Display Chat menu button"
 msgstr "Показувати кнопку виклику чату"
@@ -270,6 +292,10 @@ msgstr "Увімкнути спільний доступ (може збільш�
 msgid "Enable watermarking"
 msgstr "Увімкнути накладання водяного знаку"
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "Enter both the missing font and the font to use instead."
+msgstr ""
+
 #: src/settings.js
 #: templates/directeditorerror.php
 msgid "Error"
@@ -309,6 +335,10 @@ msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
 msgid "Failed to load fonts: {error}"
+msgstr ""
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "Failed to load the font replacements: {error}"
 msgstr ""
 
 #: src/settings.js
@@ -360,6 +390,10 @@ msgstr ""
 
 #: specialVueFakeDummyForL10nScript.js
 msgid "Font regeneration started. This may take a moment…"
+msgstr ""
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "Font replacements"
 msgstr ""
 
 #: src/share.js
@@ -442,6 +476,10 @@ msgstr ""
 #: templates/settings.php
 msgid "Markup"
 msgstr "Зміни"
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "Missing font"
+msgstr ""
 
 #: lib/DocumentService.php
 msgid ""
@@ -531,12 +569,28 @@ msgid ""
 "them."
 msgstr ""
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "Not applied yet"
+msgstr ""
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "Not needed, the font is installed"
+msgstr ""
+
 #: lib/Controller/CallbackController.php
 #: lib/Controller/EditorApiController.php
 #: lib/Controller/EditorController.php
 #: lib/DirectEditor.php
 msgid "Not permitted"
 msgstr "Операцію не дозволено"
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "Not possible for symbol fonts"
+msgstr ""
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "Not saved"
+msgstr ""
 
 #: lib/DocumentService.php
 #: src/editor.js
@@ -620,6 +674,14 @@ msgstr ""
 msgid "Regeneration failed: {error}"
 msgstr ""
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "Remove the replacement for {name}"
+msgstr ""
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "Replacement not installed"
+msgstr ""
+
 #: src/share.js
 msgid "Review only"
 msgstr ""
@@ -632,6 +694,7 @@ msgstr "Виконувати макроси документу"
 msgid "Same as system"
 msgstr "Системна"
 
+#: specialVueFakeDummyForL10nScript.js
 #: templates/settings.php
 msgid "Save"
 msgstr "Зберегти"
@@ -640,6 +703,10 @@ msgstr "Зберегти"
 #: src/listener.js
 msgid "Save as"
 msgstr "Зберегти як"
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "Saving the font replacements failed: {error}"
+msgstr ""
 
 #: templates/settings.php
 msgid "Secret key (leave blank to disable)"
@@ -744,6 +811,10 @@ msgstr ""
 msgid "Show watermark on tagged files"
 msgstr "Показувати водяний знак для позначених файлів"
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "Status"
+msgstr ""
+
 #: templates/settings.php
 msgid "Suggest a feature"
 msgstr ""
@@ -823,14 +894,30 @@ msgstr "Джерело даних не має бути поточним доку
 msgid "The default application for opening the format"
 msgstr "Типовий застосунок для для відкриття файлу формату"
 
+#: specialVueFakeDummyForL10nScript.js
+msgid ""
+"The document server cannot change the file with the font replacements. Your "
+"changes were not saved."
+msgstr ""
+
 #: lib/Controller/EditorController.php
 msgid ""
 "The domain in the file url does not match the domain of the Document server"
 msgstr "Домен у посиланні на файл не збігається з доменом сервера документів"
 
+#: specialVueFakeDummyForL10nScript.js
+msgid ""
+"The font replacements were changed somewhere else in the meantime. Your "
+"changes were not saved."
+msgstr ""
+
 #: lib/Controller/EditorController.php
 msgid "The required folder was not found"
 msgstr "Каталог не знайдено"
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "The saved font replacements take effect after the next regeneration."
+msgstr ""
 
 #: lib/DocumentService.php
 msgid ""
@@ -904,6 +991,10 @@ msgid ""
 msgstr ""
 "Nextcloud Office створюватиме зображення попереднього перегляду документу "
 "(потрібне місце на диску)"
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "Use instead"
+msgstr ""
 
 #: lib/Controller/EditorApiController.php
 #: lib/Controller/EditorController.php

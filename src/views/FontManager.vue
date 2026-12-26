@@ -66,6 +66,8 @@
 					</NcButton>
 				</li>
 			</ul>
+
+			<FontReplacements :regenerating="regenerating" @regenerate="triggerRegenerate" />
 		</template>
 	</div>
 </template>
@@ -77,6 +79,7 @@ import { t } from '@nextcloud/l10n'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
+import FontReplacements from './FontReplacements.vue'
 
 const POLL_INTERVAL_MS = 2000
 const ALLOWED_EXTENSIONS = new Set(['.ttf', '.otf', '.ttc', '.woff', '.woff2'])
@@ -84,7 +87,7 @@ const ALLOWED_EXTENSIONS = new Set(['.ttf', '.otf', '.ttc', '.woff', '.woff2'])
 export default {
 	name: 'FontManager',
 
-	components: { NcButton, NcLoadingIcon, NcNoteCard },
+	components: { FontReplacements, NcButton, NcLoadingIcon, NcNoteCard },
 
 	data() {
 		return {
@@ -105,8 +108,9 @@ export default {
 		this._pollTimer = null
 	},
 
-	mounted() {
-		this.loadFonts()
+	async mounted() {
+		await this.loadFonts()
+		if (this.available) this.resumePolling()
 	},
 
 	beforeUnmount() {
@@ -203,6 +207,19 @@ export default {
 		startPolling() {
 			this.stopPolling()
 			this._pollTimer = setInterval(() => this.pollStatus(), POLL_INTERVAL_MS)
+		},
+
+		async resumePolling() {
+			// a regeneration may still be running, started before this page was opened
+			try {
+				const res = await axios.get(generateUrl('/apps/eurooffice/ajax/fonts/status'))
+				if (res.data.status === 'running' && !this.regenerating) {
+					this.regenerating = true
+					this.startPolling()
+				}
+			} catch {
+				// nothing to resume
+			}
 		},
 
 		stopPolling() {

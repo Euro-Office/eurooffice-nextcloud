@@ -153,7 +153,11 @@ class FontController extends Controller {
         $message = is_array($decoded) && isset($decoded['error'])
             ? $decoded['error']
             : 'DocumentServer error';
-        return new DataResponse(['error' => $message], $statusCode);
+        $data = ['error' => $message];
+        if (is_array($decoded) && isset($decoded['code'])) {
+            $data['code'] = $decoded['code'];
+        }
+        return new DataResponse($data, $statusCode);
     }
 
     // -------------------------------------------------------------------------
@@ -333,6 +337,67 @@ class FontController extends Controller {
         } catch (\Exception $e) {
             $this->logger->error('FontController::getStatus error', ['exception' => $e]);
             return new DataResponse(['error' => $e->getMessage()], Http::STATUS_INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    /**
+     * List the font families installed on the document server.
+     *
+     * @return DataResponse  {families: [name]}
+     */
+    public function getFamilies(): DataResponse {
+        return $this->forward('get', '/families');
+    }
+
+    /**
+     * List the font replacements with their status.
+     *
+     * @return DataResponse  {revision, needsRegeneration, replacements: [{font, replacement, status}]},
+     *                       or {available: false} if the document server is too old to have them
+     */
+    public function getReplacements(): DataResponse {
+        return $this->forward('get', '/replacements');
+    }
+
+    /**
+     * Save the whole list of font replacements. The next regeneration applies it.
+     *
+     * @param string $revision  Revision of the list that was changed
+     * @param array $replacements  [{font, replacement}]
+     * @return DataResponse  Same as getReplacements(), 409 if the list was changed in the meantime
+     */
+    public function saveReplacements(string $revision, array $replacements): DataResponse {
+        return $this->forward('put', '/replacements', [
+            'json' => ['revision' => $revision, 'replacements' => $replacements],
+        ]);
+    }
+
+    /**
+     * Forward a request to the fonts API and return its answer.
+     * A GET that the document server does not know, or whose AdminPanel is not
+     * running, answers {available: false}.
+     */
+    private function forward(string $method, string $path, array $opts = []): DataResponse {
+        if ($err = $this->requireAdmin()) {
+            return $err;
+        }
+        if ($err = $this->requireNotDemo()) {
+            return $err;
+        }
+        try {
+            $body = $this->documentService->request($this->fontsApiBase() . $path, $method, $this->httpOpts($opts));
+            return new DataResponse(json_decode($body, true));
+        } catch (\Exception $e) {
+            $response = method_exists($e, 'getResponse') ? $e->getResponse() : null;
+            $code = $response?->getStatusCode();
+            if ($method === 'get' && ($code === Http::STATUS_NOT_FOUND || $this->isAdminPanelUnavailable($e))) {
+                $this->logger->debug('FontController: ' . $path . ' unavailable', ['exception' => $e]);
+                return new DataResponse(['available' => false]);
+            }
+            $this->logger->error('FontController: ' . $method . ' ' . $path . ' error', ['exception' => $e]);
+            return $response !== null
+                ? $this->proxyError((string)$response->getBody(), $code)
+                : new DataResponse(['error' => $e->getMessage()], Http::STATUS_INTERNAL_SERVER_ERROR);
         }
     }
 }

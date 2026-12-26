@@ -40,6 +40,14 @@ msgstr ""
 msgid "Access denied"
 msgstr "Accès refusé"
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "Actions"
+msgstr ""
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "Active"
+msgstr ""
+
 #: templates/settings.php
 msgid "Add a new template"
 msgstr "Ajouter un nouveau modèle"
@@ -47,6 +55,10 @@ msgstr "Ajouter un nouveau modèle"
 #: specialVueFakeDummyForL10nScript.js
 msgid "Add font"
 msgstr "Ajouter une police"
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "Add replacement"
+msgstr ""
 
 #: src/share.js
 msgid "Advanced"
@@ -105,6 +117,12 @@ msgstr "Annuler"
 #: specialVueFakeDummyForL10nScript.js
 msgid "Choose a format to convert {fileName}"
 msgstr "Choisissez un format à convertir {fileName}"
+
+#: specialVueFakeDummyForL10nScript.js
+msgid ""
+"Choose which installed font to use when a document asks for a font that is "
+"not installed. The document itself is not changed."
+msgstr ""
 
 #: templates/settings.php
 msgid "Clear"
@@ -191,6 +209,10 @@ msgstr "Supprimer {name}"
 msgid "Disable certificate verification (insecure)"
 msgstr "Désactiver la vérification du certificat (non sécurisé)"
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "Discard my changes and load the list again"
+msgstr ""
+
 #: templates/settings.php
 msgid "Display Chat menu button"
 msgstr "Afficher le bouton du menu du chat"
@@ -275,6 +297,10 @@ msgstr ""
 msgid "Enable watermarking"
 msgstr "Activer un filigrane"
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "Enter both the missing font and the font to use instead."
+msgstr ""
+
 #: src/settings.js
 #: templates/directeditorerror.php
 msgid "Error"
@@ -315,6 +341,10 @@ msgstr ""
 #: specialVueFakeDummyForL10nScript.js
 msgid "Failed to load fonts: {error}"
 msgstr "Impossible de charger les polices : {error}"
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "Failed to load the font replacements: {error}"
+msgstr ""
 
 #: src/settings.js
 msgid "Failed to save settings"
@@ -367,6 +397,10 @@ msgstr "Régénération des polices terminée."
 msgid "Font regeneration started. This may take a moment…"
 msgstr ""
 "La régénération des polices a commencé. Cela peut prendre quelques instants…"
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "Font replacements"
+msgstr ""
 
 #: src/share.js
 msgid "Form filling"
@@ -450,6 +484,10 @@ msgstr "Chargement des polices…"
 #: templates/settings.php
 msgid "Markup"
 msgstr "Balisage"
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "Missing font"
+msgstr ""
 
 #: lib/DocumentService.php
 msgid ""
@@ -541,12 +579,28 @@ msgstr ""
 "Aucune police personnalisée installée. Téléversez des fichiers TTF, OTF, "
 "TTC, WOFF ou WOFF2 pour en ajouter."
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "Not applied yet"
+msgstr ""
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "Not needed, the font is installed"
+msgstr ""
+
 #: lib/Controller/CallbackController.php
 #: lib/Controller/EditorApiController.php
 #: lib/Controller/EditorController.php
 #: lib/DirectEditor.php
 msgid "Not permitted"
 msgstr "Non autorisé"
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "Not possible for symbol fonts"
+msgstr ""
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "Not saved"
+msgstr ""
 
 #: lib/DocumentService.php
 #: src/editor.js
@@ -633,6 +687,14 @@ msgstr "Erreur de régénération : {error}"
 msgid "Regeneration failed: {error}"
 msgstr "Échec de la régénération : {error}"
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "Remove the replacement for {name}"
+msgstr ""
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "Replacement not installed"
+msgstr ""
+
 #: src/share.js
 msgid "Review only"
 msgstr "Révision uniquement"
@@ -645,6 +707,7 @@ msgstr "Exécuter des macros de documents"
 msgid "Same as system"
 msgstr "Identique à système"
 
+#: specialVueFakeDummyForL10nScript.js
 #: templates/settings.php
 msgid "Save"
 msgstr "Enregistrer"
@@ -653,6 +716,10 @@ msgstr "Enregistrer"
 #: src/listener.js
 msgid "Save as"
 msgstr "Enregistrer sous"
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "Saving the font replacements failed: {error}"
+msgstr ""
 
 #: templates/settings.php
 msgid "Secret key (leave blank to disable)"
@@ -758,6 +825,10 @@ msgstr ""
 msgid "Show watermark on tagged files"
 msgstr "Afficher un filigrane pour les fichiers sélectionnés"
 
+#: specialVueFakeDummyForL10nScript.js
+msgid "Status"
+msgstr ""
+
 #: templates/settings.php
 msgid "Suggest a feature"
 msgstr "Suggérer une fonctionnalité"
@@ -839,6 +910,12 @@ msgstr "La source de données ne doit pas être le document actuel"
 msgid "The default application for opening the format"
 msgstr "Application par défaut pour ouvrir le format"
 
+#: specialVueFakeDummyForL10nScript.js
+msgid ""
+"The document server cannot change the file with the font replacements. Your "
+"changes were not saved."
+msgstr ""
+
 #: lib/Controller/EditorController.php
 msgid ""
 "The domain in the file url does not match the domain of the Document server"
@@ -846,9 +923,19 @@ msgstr ""
 "Le domaine dans l'URL du fichier ne correspond pas au domaine de Document "
 "Server"
 
+#: specialVueFakeDummyForL10nScript.js
+msgid ""
+"The font replacements were changed somewhere else in the meantime. Your "
+"changes were not saved."
+msgstr ""
+
 #: lib/Controller/EditorController.php
 msgid "The required folder was not found"
 msgstr "Le dossier requis n'a pas été trouvé"
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "The saved font replacements take effect after the next regeneration."
+msgstr ""
 
 #: lib/DocumentService.php
 msgid ""
@@ -931,6 +1018,10 @@ msgid ""
 msgstr ""
 "Utilisez Nextcloud Office pour générer l'aperçu du document (occupe de "
 "l'espace disque)"
+
+#: specialVueFakeDummyForL10nScript.js
+msgid "Use instead"
+msgstr ""
 
 #: lib/Controller/EditorApiController.php
 #: lib/Controller/EditorController.php
