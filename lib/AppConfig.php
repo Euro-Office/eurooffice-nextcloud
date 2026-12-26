@@ -79,6 +79,19 @@ class AppConfig {
     private string $_editFormats = "editFormats";
 
     /**
+     * The config key for the format of new files
+     */
+    private string $_newFileFormat = "newFileFormat";
+
+    /**
+     * Extensions of new files per document type and format
+     */
+    private const NEW_FILE_EXTENSIONS = [
+        "ooxml" => ["document" => "docx", "spreadsheet" => "xlsx", "presentation" => "pptx"],
+        "odf" => ["document" => "odt", "spreadsheet" => "ods", "presentation" => "odp"],
+    ];
+
+    /**
      * The config key for the setting same tab
      */
     private string $_sameTab = "sameTab";
@@ -631,6 +644,31 @@ class AppConfig {
             return [];
         }
         return json_decode($value, true);
+    }
+
+    /**
+     * Save the format of new files: ooxml or odf
+     */
+    public function setNewFileFormat(string $value): void {
+        $this->logger->info("Set new file format: " . $value, ["app" => $this->appName]);
+
+        $this->appConfig->setValueString($this->appName, $this->_newFileFormat, $value);
+    }
+
+    /**
+     * Get the format of new files: ooxml (default) or odf
+     */
+    public function getNewFileFormat(): string {
+        return $this->appConfig->getValueString($this->appName, $this->_newFileFormat, "ooxml") === "odf" ? "odf" : "ooxml";
+    }
+
+    /**
+     * Get the extensions of new files by document type (document, spreadsheet, presentation)
+     *
+     * @return array<string, string>
+     */
+    public function getNewFileExtensions(): array {
+        return self::NEW_FILE_EXTENSIONS[$this->getNewFileFormat()];
     }
 
     /**
@@ -1245,6 +1283,18 @@ class AppConfig {
         foreach ($editFormats as $format => $setting) {
             if (array_key_exists($format, $result)) {
                 $result[$format]["edit"] = ($setting === true || $setting === "true");
+            }
+        }
+
+        // New ODF files must open editable in the editor, whatever the checkboxes say.
+        // OOXML keeps the stored checkboxes, so a format an admin turned off stays off
+        if ($this->getNewFileFormat() !== "odf") {
+            return $result;
+        }
+        foreach ($this->getNewFileExtensions() as $format) {
+            if (array_key_exists($format, $result)) {
+                $result[$format]["def"] = true;
+                $result[$format]["edit"] = true;
             }
         }
 

@@ -716,6 +716,7 @@ import { loadState } from '@nextcloud/initial-state'
 			if (OCA.Eurooffice.GetTemplates) {
 				OCA.Eurooffice.GetTemplates()
 			}
+			const extensions = OCA.Eurooffice.setting.newFileExtensions
 			// Document
 			addNewFileMenuEntry({
 				id: 'new-eurooffice-docx',
@@ -728,10 +729,10 @@ import { loadState } from '@nextcloud/initial-state'
 				handler: (context) => {
 					const name = t(OCA.Eurooffice.AppName, 'New document')
 					if (!isPublicShare() && OCA.Eurooffice.TemplateExist('document')) {
-						OCA.Eurooffice.OpenTemplatePicker(name, '.docx', 'document')
+						OCA.Eurooffice.OpenTemplatePicker(name, '.' + extensions.document, 'document')
 					} else {
 						const dirContext = { dir: context.path }
-						OCA.Eurooffice.CreateFileOverload(name + '.docx', dirContext, null, null, true, context)
+						OCA.Eurooffice.CreateFileOverload(name + '.' + extensions.document, dirContext, null, null, true, context)
 					}
 				},
 			})
@@ -748,10 +749,10 @@ import { loadState } from '@nextcloud/initial-state'
 				handler: (context) => {
 					const name = t(OCA.Eurooffice.AppName, 'New spreadsheet')
 					if (!isPublicShare() && OCA.Eurooffice.TemplateExist('spreadsheet')) {
-						OCA.Eurooffice.OpenTemplatePicker(name, '.xlsx', 'spreadsheet')
+						OCA.Eurooffice.OpenTemplatePicker(name, '.' + extensions.spreadsheet, 'spreadsheet')
 					} else {
 						const dirContext = { dir: context.path }
-						OCA.Eurooffice.CreateFileOverload(name + '.xlsx', dirContext, null, null, true, context)
+						OCA.Eurooffice.CreateFileOverload(name + '.' + extensions.spreadsheet, dirContext, null, null, true, context)
 					}
 				},
 			})
@@ -768,10 +769,10 @@ import { loadState } from '@nextcloud/initial-state'
 				handler: (context) => {
 					const name = t(OCA.Eurooffice.AppName, 'New presentation')
 					if (!isPublicShare() && OCA.Eurooffice.TemplateExist('presentation')) {
-						OCA.Eurooffice.OpenTemplatePicker(name, '.pptx', 'presentation')
+						OCA.Eurooffice.OpenTemplatePicker(name, '.' + extensions.presentation, 'presentation')
 					} else {
 						const dirContext = { dir: context.path }
-						OCA.Eurooffice.CreateFileOverload(name + '.pptx', dirContext, null, null, true, context)
+						OCA.Eurooffice.CreateFileOverload(name + '.' + extensions.presentation, dirContext, null, null, true, context)
 					}
 				},
 			})

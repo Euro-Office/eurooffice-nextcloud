@@ -176,6 +176,10 @@ msgstr "Mørk"
 msgid "Default editor theme"
 msgstr "Standard redigeringstema"
 
+#: templates/settings.php
+msgid "Default format for new files"
+msgstr ""
+
 #: specialVueFakeDummyForL10nScript.js
 msgid "Delete failed: {error}"
 msgstr ""
@@ -538,6 +542,14 @@ msgstr "Ikke støttet versjon"
 msgid "Notification sent successfully"
 msgstr "Varselet ble sendt"
 
+#: templates/settings.php
+msgid "ODF (.odt, .ods, .odp)"
+msgstr ""
+
+#: templates/settings.php
+msgid "OOXML (.docx, .xlsx, .pptx)"
+msgstr ""
+
 #: specialVueFakeDummyForL10nScript.js
 msgid "Ok"
 msgstr ""
@@ -745,8 +757,8 @@ msgid "Template already exists"
 msgstr "Malen finnes allerede"
 
 #: lib/Controller/TemplateController.php
-msgid "Template must be in OOXML format"
-msgstr "Malen må være i formatet OOXML"
+msgid "Template must be in OOXML or ODF format"
+msgstr ""
 
 #: lib/Controller/EditorController.php
 msgid "Template not found"
@@ -960,6 +972,9 @@ msgstr ""
 #, php-format
 msgid "{notifier} mentioned in the {file}: \"%1$s\"."
 msgstr "{notifier} nevnte deg i {file}: \"%1$s\"."
+
+#~ msgid "Template must be in OOXML format"
+#~ msgstr "Malen må være i formatet OOXML"
 
 #~ msgid "Server can't read xml"
 #~ msgstr "Serveren kan ikke lese XML"

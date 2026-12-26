@@ -177,6 +177,10 @@ msgstr "ダーク"
 msgid "Default editor theme"
 msgstr "エディターのデフォルトテーマ"
 
+#: templates/settings.php
+msgid "Default format for new files"
+msgstr ""
+
 #: specialVueFakeDummyForL10nScript.js
 msgid "Delete failed: {error}"
 msgstr ""
@@ -540,6 +544,14 @@ msgstr "サポートされていないバージョン"
 msgid "Notification sent successfully"
 msgstr "通知を送信しました"
 
+#: templates/settings.php
+msgid "ODF (.odt, .ods, .odp)"
+msgstr ""
+
+#: templates/settings.php
+msgid "OOXML (.docx, .xlsx, .pptx)"
+msgstr ""
+
 #: specialVueFakeDummyForL10nScript.js
 msgid "Ok"
 msgstr ""
@@ -746,8 +758,8 @@ msgid "Template already exists"
 msgstr "テンプレートは既に存在しています"
 
 #: lib/Controller/TemplateController.php
-msgid "Template must be in OOXML format"
-msgstr "テンプレートはOOXML形式である必要があります"
+msgid "Template must be in OOXML or ODF format"
+msgstr ""
 
 #: lib/Controller/EditorController.php
 msgid "Template not found"
@@ -962,6 +974,9 @@ msgstr ""
 #, php-format
 msgid "{notifier} mentioned in the {file}: \"%1$s\"."
 msgstr "{notifier} は あなたを {file}: \"%1$s\"に記載しました。"
+
+#~ msgid "Template must be in OOXML format"
+#~ msgstr "テンプレートはOOXML形式である必要があります"
 
 #~ msgid "Loading, please wait."
 #~ msgstr "読み込み中です...。しばらくお待ちください。"

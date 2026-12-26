@@ -134,7 +134,6 @@ OC.L10N.register(
     "Suggest a feature" : "Sugerează o funcționalitate",
     "Supported placeholders" : "Substituenți acceptați",
     "Template already exists" : "Șablonul există deja",
-    "Template must be in OOXML format" : "Șablonul trebuie să fie în format OOXML",
     "Template not found" : "Șablonul nu a fost găsit",
     "Template successfully added" : "Șablonul a fost adăugat cu succes",
     "Template successfully deleted" : "Șablonul a fost șters cu succes",

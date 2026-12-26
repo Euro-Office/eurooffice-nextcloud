@@ -110,11 +110,10 @@ class DirectEditor implements IEditor {
             return [];
         }
 
-        return [
-            new FileCreator($this->appName, $this->trans, $this->logger, "docx"),
-            new FileCreator($this->appName, $this->trans, $this->logger, "xlsx"),
-            new FileCreator($this->appName, $this->trans, $this->logger, "pptx")
-        ];
+        return array_map(
+            fn (string $extension) => new FileCreator($this->appName, $this->trans, $this->logger, $extension),
+            array_values($this->appConfig->getNewFileExtensions())
+        );
     }
 
     /**

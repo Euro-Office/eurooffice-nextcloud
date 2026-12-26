@@ -94,6 +94,40 @@ class SettingsControllerTest extends TestCase {
         $this->assertOperation(Operation::CommonSettingsUpdated, $this->events[0]);
     }
 
+    public function testSaveCommonStoresNewFileFormat(): void {
+        $appConfig = $this->createMock(AppConfig::class);
+        $appConfig->expects($this->once())->method("setNewFileFormat")->with("odf");
+        $controller = new SettingsController(
+            "eurooffice",
+            $this->createStub(IRequest::class),
+            $this->createStub(IURLGenerator::class),
+            $this->createStub(IL10N::class),
+            $appConfig,
+            $this->createStub(IMimeIconProvider::class),
+            $this->createStub(DocumentService::class),
+            $this->createStub(IEventDispatcher::class)
+        );
+
+        $controller->saveCommon([], [], true, false, false, true, false, false, false, true, true, false, true, false, false, "markup", "default-dark", "", [], "odf");
+    }
+
+    public function testSaveCommonKeepsNewFileFormatWhenNotSent(): void {
+        $appConfig = $this->createMock(AppConfig::class);
+        $appConfig->expects($this->never())->method("setNewFileFormat");
+        $controller = new SettingsController(
+            "eurooffice",
+            $this->createStub(IRequest::class),
+            $this->createStub(IURLGenerator::class),
+            $this->createStub(IL10N::class),
+            $appConfig,
+            $this->createStub(IMimeIconProvider::class),
+            $this->createStub(DocumentService::class),
+            $this->createStub(IEventDispatcher::class)
+        );
+
+        $controller->saveCommon([], [], true, false, false, true, false, false, false, true, true, false, true, false, false, "markup", "default-dark", "", []);
+    }
+
     /**
      * Saving security settings logs the switches, never the watermark text.
      */
