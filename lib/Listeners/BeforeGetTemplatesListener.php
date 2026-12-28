@@ -42,6 +42,7 @@ class BeforeGetTemplatesListener implements IEventListener {
     /**
      * Set the fields of each .docx template when Nextcloud asks for them.
      */
+    #[\Override]
     public function handle(Event $event): void {
         if (!$event instanceof BeforeGetTemplatesEvent || !$event->shouldGetFields()) {
             return;

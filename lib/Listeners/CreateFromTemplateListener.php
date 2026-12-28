@@ -97,6 +97,8 @@ class CreateFromTemplateListener implements IEventListener {
                     try {
                         $targetFile->putContent($output);
                     } finally {
+                        // putContent() may have closed the stream, which psalm cannot know
+                        /** @psalm-suppress RedundantCondition */
                         if (is_resource($output)) {
                             fclose($output);
                         }

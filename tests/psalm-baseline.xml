@@ -286,11 +286,16 @@
     <InvalidReturnType>
       <code><![CDATA[bool|null]]></code>
     </InvalidReturnType>
+    <RedundantCast>
+      <code><![CDATA[(string) $share->getId()]]></code>
+    </RedundantCast>
     <TypeDoesNotContainType>
       <code><![CDATA[$share === false]]></code>
       <code><![CDATA[$share === null || $share === false]]></code>
     </TypeDoesNotContainType>
     <UndefinedClass>
+      <code><![CDATA[PublicAuth]]></code>
+      <code><![CDATA[PublicAuth]]></code>
       <code><![CDATA[\OCA\Files_Versions\Versions\IVersion]]></code>
     </UndefinedClass>
   </file>
@@ -305,6 +310,7 @@
       <code><![CDATA[GroupFolderStorage]]></code>
       <code><![CDATA[SharingExternalStorage]]></code>
       <code><![CDATA[SharingExternalStorage]]></code>
+      <code><![CDATA[View]]></code>
       <code><![CDATA[View]]></code>
       <code><![CDATA[View]]></code>
       <code><![CDATA[View]]></code>
@@ -327,6 +333,12 @@
     <UndefinedClass>
       <code><![CDATA[Filesystem]]></code>
     </UndefinedClass>
+  </file>
+  <file src="lib/Listeners/BeforeGetTemplatesListener.php">
+    <MissingDependency>
+      <code><![CDATA[$this->rootFolder]]></code>
+      <code><![CDATA[private]]></code>
+    </MissingDependency>
   </file>
   <file src="lib/Listeners/ContentSecurityPolicyListener.php">
     <MissingOverrideAttribute>
