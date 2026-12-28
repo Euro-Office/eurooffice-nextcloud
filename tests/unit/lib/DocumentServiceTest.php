@@ -18,6 +18,7 @@ use InvalidArgumentException;
 use OCA\Eurooffice\AppConfig;
 use OCA\Eurooffice\Crypt;
 use OCA\Eurooffice\DocumentService;
+use OCA\Eurooffice\Vendor\Firebase\JWT\JWT;
 use OCP\Http\Client\LocalServerException;
 use OCP\IL10N;
 use OCP\IURLGenerator;
@@ -247,5 +248,106 @@ class DocumentServiceTest extends TestCase {
         );
 
         $this->assertSame([$expectedError, null], $documentService->checkDocServiceUrl());
+    }
+
+    /**
+     * A DocumentService that records the request to the command service
+     */
+    private function commandService(string $secret, ?array &$sent): DocumentService {
+        $appConfig = $this->createStub(AppConfig::class);
+        $appConfig->method("getDocumentServerInternalUrl")->willReturn("https://documentserver.example/");
+        $appConfig->method("getDocumentServerSecret")->willReturn($secret);
+        $appConfig->method("getJwtExpiration")->willReturn(5);
+        $appConfig->method("jwtHeader")->willReturn("Authorization");
+
+        $service = $this->getMockBuilder(DocumentService::class)
+            ->setConstructorArgs([
+                $this->createStub(IL10N::class),
+                $appConfig,
+                $this->createStub(IURLGenerator::class),
+                $this->createStub(Crypt::class),
+                $this->createStub(LoggerInterface::class),
+            ])
+            ->onlyMethods(["request"])
+            ->getMock();
+        $service->expects($this->once())
+            ->method("request")
+            ->willReturnCallback(function (string $url, string $method, array $opts) use (&$sent): string {
+                $sent = ["url" => $url, "method" => $method, "opts" => $opts];
+                return json_encode(["error" => 0]);
+            });
+
+        return $service;
+    }
+
+    /**
+     * Decode a token, checking its HS256 signature
+     */
+    private static function decodeJwt(string $jwt, string $secret): array {
+        [$header, $payload, $signature] = explode(".", $jwt);
+        $expected = rtrim(strtr(base64_encode(hash_hmac("sha256", $header . "." . $payload, $secret, true)), "+/", "-_"), "=");
+        self::assertSame($expected, $signature, "HS256 signature");
+
+        return json_decode(base64_decode(strtr($payload, "-_", "+/")), true);
+    }
+
+    public function testCommandRequestWithoutKeyIsUnchanged(): void {
+        $sent = null;
+        $this->commandService("", $sent)->commandRequest("version");
+
+        $this->assertSame("https://documentserver.example/coauthoring/CommandService.ashx", $sent["url"]);
+        $this->assertSame("post", $sent["method"]);
+        $this->assertSame(["c" => "version"], json_decode($sent["opts"]["body"], true));
+    }
+
+    public function testCommandRequestSendsKeyMetaAndShardKey(): void {
+        $sent = null;
+        $this->commandService("", $sent)->commandRequest("meta", "1234-abc", ["title" => "Plan & Budget.docx"]);
+
+        $this->assertSame("https://documentserver.example/coauthoring/CommandService.ashx?shardkey=1234-abc", $sent["url"]);
+        $this->assertSame([
+            "c" => "meta",
+            "key" => "1234-abc",
+            "meta" => ["title" => "Plan & Budget.docx"],
+        ], json_decode($sent["opts"]["body"], true));
+    }
+
+    public function testCommandRequestSignsKeyAndMeta(): void {
+        self::requireJwt();
+
+        $secret = str_repeat("s", 32);
+        $sent = null;
+        $this->commandService($secret, $sent)->commandRequest("meta", "1234-abc", ["title" => "Plan.docx"]);
+
+        $this->assertSame("https://documentserver.example/coauthoring/CommandService.ashx?shardkey=1234-abc", $sent["url"]);
+        $expected = ["c" => "meta", "key" => "1234-abc", "meta" => ["title" => "Plan.docx"]];
+
+        // In the body, as the token in it
+        $body = json_decode($sent["opts"]["body"], true);
+        $token = self::decodeJwt($body["token"], $secret);
+        foreach ($expected as $name => $value) {
+            $this->assertSame($value, $body[$name]);
+            $this->assertSame($value, $token[$name]);
+        }
+
+        // In the header, as the payload of its token
+        $header = $sent["opts"]["headers"]["Authorization"];
+        $this->assertStringStartsWith("Bearer ", $header);
+        $this->assertSame($expected, self::decodeJwt(substr($header, strlen("Bearer ")), $secret)["payload"]);
+    }
+
+    /**
+     * CI runs the suite without composer install, so the scoped copy of
+     * firebase/php-jwt in lib/Vendor can be missing. Nextcloud 35 and later
+     * bundle the same library.
+     */
+    private static function requireJwt(): void {
+        if (class_exists(JWT::class)) {
+            return;
+        }
+        if (!class_exists(\Firebase\JWT\JWT::class)) {
+            self::markTestSkipped("firebase/php-jwt is not installed");
+        }
+        class_alias(\Firebase\JWT\JWT::class, JWT::class);
     }
 }

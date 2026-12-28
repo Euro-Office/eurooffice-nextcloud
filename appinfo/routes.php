@@ -40,6 +40,8 @@ return [
        ["name" => "editor#create", "url" => "/ajax/new", "verb" => "POST"],
        ["name" => "editor#convert", "url" => "/ajax/convert", "verb" => "POST"],
        ["name" => "editor#save", "url" => "/ajax/save", "verb" => "POST"],
+       ["name" => "rename#rename", "url" => "/ajax/rename", "verb" => "POST"],
+       ["name" => "rename#path", "url" => "/ajax/path", "verb" => "GET"],
        ["name" => "editor#url", "url" => "/ajax/url", "verb" => "GET"],
        ["name" => "editor#history", "url" => "/ajax/history", "verb" => "GET"],
        ["name" => "editor#version", "url" => "/ajax/version", "verb" => "GET"],

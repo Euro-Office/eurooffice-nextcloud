@@ -197,6 +197,28 @@ class FileUtility {
     }
 
     /**
+     * The document key of the file, without creating one
+     *
+     * A file without a key has no editing session. For a federated file the key
+     * comes from the remote instance, as with getKey($file, true), which creates
+     * one there if the file has none.
+     *
+     * @param File $file - file
+     */
+    public function findKey(File $file): ?string {
+        if (RemoteInstance::isRemoteFile($file)) {
+            $key = RemoteInstance::getRemoteKey($file);
+            if (!empty($key)) {
+                return $key;
+            }
+        }
+
+        $key = $this->keyManager->get($file->getId());
+
+        return empty($key) ? null : $key;
+    }
+
+    /**
      * Generate unique identifier
      */
     private function GUID(): string {
