@@ -6,7 +6,7 @@
 
 `npm run test:e2e` builds nothing: run `npm run build` and `composer install --no-dev` first. It starts Nextcloud (`SERVER_BRANCH`, default `stable34`) with this app and a document server container, or reuses a running one.
 
-Smoke subset (edit and save, stale editor session) against a given document server image:
+Smoke subset (edit and save, stale editor session) against a given document server image. Stop running containers first, otherwise they are reused:
 
 ```sh
 DOCUMENTSERVER_IMAGE=ghcr.io/euro-office/documentserver:nightly npx playwright test --grep @smoke
