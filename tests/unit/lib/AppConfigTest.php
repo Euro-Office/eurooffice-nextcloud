@@ -71,10 +71,40 @@ class AppConfigTest extends TestCase {
         $appConfig->setDefaultFormats($submitted);
     }
 
-    private function createAppConfig(string $storedDefFormats, ?IAppConfig &$appConfig = null): AppConfig {
+    /**
+     * The Plugins tab belongs to the standard editor layout: an admin who never
+     * touched the setting must keep seeing it.
+     */
+    public function testGetShowPluginsTabDefaultsToTrueWhenUnset(): void {
+        $this->assertTrue($this->createAppConfig("")->getShowPluginsTab());
+    }
+
+    public function testGetShowPluginsTabIsFalseWhenStoredFalse(): void {
+        $appConfig = $this->createAppConfig("", $iAppConfig, ["showPluginsTab" => "false"]);
+        $iAppConfig->expects($this->never())->method("setValueString");
+
+        $this->assertFalse($appConfig->getShowPluginsTab());
+    }
+
+    /**
+     * The value is stored as a JSON-encoded boolean string, like the other
+     * boolean editor settings of this class (e.g. customizationPlugins).
+     */
+    public function testSetShowPluginsTabPersistsJsonBoolean(): void {
+        $appConfig = $this->createAppConfig("", $iAppConfig);
+        $iAppConfig->expects($this->once())->method("setValueString")->with("eurooffice", "showPluginsTab", "false");
+
+        $appConfig->setShowPluginsTab(false);
+    }
+
+    private function createAppConfig(string $storedDefFormats, ?IAppConfig &$appConfig = null, array $storedValues = []): AppConfig {
         $appConfig = $this->createMock(IAppConfig::class);
         $appConfig->method("getValueString")->willReturnCallback(
-            static fn (string $app, string $key, string $default = "") => $key === "defFormats" ? $storedDefFormats : $default
+            static fn (string $app, string $key, string $default = "") => match (true) {
+                array_key_exists($key, $storedValues) => $storedValues[$key],
+                $key === "defFormats" => $storedDefFormats,
+                default => $default,
+            }
         );
 
         $cache = $this->createMock(ICache::class);

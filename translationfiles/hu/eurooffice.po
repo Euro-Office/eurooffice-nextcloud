@@ -203,6 +203,10 @@ msgid "Display Help menu button"
 msgstr "Súgó menü gomb megjelenítése"
 
 #: templates/settings.php
+msgid "Display Plugins tab"
+msgstr ""
+
+#: templates/settings.php
 msgid "Display the header more compact"
 msgstr "A fejléc megjelenítése kompaktabb formában"
 

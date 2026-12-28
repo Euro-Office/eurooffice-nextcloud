@@ -202,6 +202,10 @@ msgid "Display Help menu button"
 msgstr "Exibir o botão do menu Ajuda"
 
 #: templates/settings.php
+msgid "Display Plugins tab"
+msgstr ""
+
+#: templates/settings.php
 msgid "Display the header more compact"
 msgstr "Exibir o cabeçalho mais compacto"
 

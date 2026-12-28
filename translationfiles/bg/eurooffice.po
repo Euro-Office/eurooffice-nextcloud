@@ -203,6 +203,10 @@ msgid "Display Help menu button"
 msgstr "Показване на бутон за меню Помощ"
 
 #: templates/settings.php
+msgid "Display Plugins tab"
+msgstr ""
+
+#: templates/settings.php
 msgid "Display the header more compact"
 msgstr "По-компактно показване на заглавната част"
 

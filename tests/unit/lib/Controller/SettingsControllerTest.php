@@ -82,9 +82,10 @@ class SettingsControllerTest extends TestCase {
 
     /**
      * Saving common settings logs the editor groups and the sharing setting.
+     * The Plugins tab switch is not logged, like the other editor switches.
      */
     public function testSaveCommonLogsAccessSettings(): void {
-        $this->controller->saveCommon([], [], true, false, false, true, false, false, false, true, true, false, true, false, false, "markup", "default-dark", "", ["admin", "editors"]);
+        $this->controller->saveCommon([], [], true, false, false, true, false, false, false, true, true, false, true, false, false, true, "markup", "default-dark", "", ["admin", "editors"]);
 
         $this->assertCount(1, $this->events);
         $this->assertSame([
