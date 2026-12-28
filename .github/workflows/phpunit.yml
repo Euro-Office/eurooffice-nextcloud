@@ -78,6 +78,11 @@ jobs:
           submodules: true
           path: nextcloud/apps/eurooffice
 
+      # Builds the scoped dependencies in lib/Vendor, which the app loads at runtime.
+      - name: Install app dependencies
+        working-directory: nextcloud/apps/eurooffice
+        run: composer install --no-dev --no-interaction --no-progress
+
       - name: Install PHPUnit
         working-directory: nextcloud/vendor-bin/phpunit
         run: composer install --no-interaction --no-progress
