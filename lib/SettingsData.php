@@ -35,7 +35,8 @@ class SettingsData implements \JsonSerializable {
             "sameTab" => $this->appConfig->getSameTab(),
             "enableSharing" => $this->appConfig->getEnableSharing(),
             "disableDownload" => $this->appConfig->getDisableDownload(),
-            "newFileExtensions" => $this->appConfig->getNewFileExtensions()
+            "newFileExtensions" => $this->appConfig->getNewFileExtensions(),
+            "localSession" => $this->appConfig->getLocalSessionSettings()
         ];
     }
 }
