@@ -37,13 +37,14 @@ export function showSavedFiles() {
 	}
 	new BroadcastChannel(CHANNEL).addEventListener('message', async ({ data: { dir, name, replaced } }) => {
 		const folder = dir.replace(/\/+$/, '')
-		// The Files app adds a new file in the top folder to any view that is open, also to Favorites
-		if (!replaced && !folder && window.OCP?.Files?.Router?.params?.view !== 'files') {
-			return
-		}
 		try {
 			const path = getRootPath() + folder + '/' + name
 			const result = await getClient().stat(path, { details: true, data: getDefaultPropfind() })
+			// The Files app adds a new file in the top folder to any view that is open, also to Favorites.
+			// Checked last, because another view may have been opened meanwhile.
+			if (!replaced && !folder && window.OCP?.Files?.Router?.params?.view !== 'files') {
+				return
+			}
 			emit(replaced ? 'files:node:updated' : 'files:node:created', resultToNode(result.data))
 		} catch (error) {
 			// The copy is saved, only the list is not up to date

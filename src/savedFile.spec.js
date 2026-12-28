@@ -40,12 +40,28 @@ describe('a saved copy in the file list', () => {
 
 	it('does not add a copy in the home folder to another view', async () => {
 		showView('favorites')
+		stat.mockResolvedValueOnce({ data: 'home copy' })
 		stat.mockResolvedValue({ data: 'copy' })
 		announceSavedFile({ dir: '/', name: 'letter.docx', replaced: false })
+		await vi.waitFor(() => expect(stat).toHaveBeenCalledOnce())
 		announceSavedFile({ dir: '/Letters', name: 'letter.docx', replaced: false })
 
-		await vi.waitFor(() => expect(emit).toHaveBeenCalled())
-		expect(stat).toHaveBeenCalledExactlyOnceWith('/files/alice/Letters/letter.docx', expect.anything())
+		await vi.waitFor(() => expect(emit).toHaveBeenCalledWith('files:node:created', { node: 'copy' }))
+		expect(emit).toHaveBeenCalledOnce()
+	})
+
+	it('does not add a copy in the home folder when another view is opened meanwhile', async () => {
+		stat.mockImplementationOnce(async () => {
+			showView('favorites')
+			return { data: 'home copy' }
+		})
+		stat.mockResolvedValue({ data: 'copy' })
+		announceSavedFile({ dir: '/', name: 'letter.docx', replaced: false })
+		await vi.waitFor(() => expect(stat).toHaveBeenCalledOnce())
+		announceSavedFile({ dir: '/Letters', name: 'letter.docx', replaced: false })
+
+		await vi.waitFor(() => expect(emit).toHaveBeenCalledWith('files:node:created', { node: 'copy' }))
+		expect(emit).toHaveBeenCalledOnce()
 	})
 
 	it('does not fail when the file lists cannot be told', () => {
