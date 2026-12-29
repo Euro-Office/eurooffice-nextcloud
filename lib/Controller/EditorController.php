@@ -574,7 +574,7 @@ class EditorController extends Controller {
      */
     #[NoAdminRequired]
     #[PublicPage]
-    public function reference(array $referenceData, string $path = "", string $link = ""): DataResponse {
+    public function reference(array $referenceData = [], string $path = "", string $link = ""): DataResponse {
         $this->logger->debug("reference: " . json_encode($referenceData) . " $path");
 
         if (!$this->appConfig->isUserAllowedToUse()) {
