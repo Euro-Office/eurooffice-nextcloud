@@ -109,7 +109,7 @@ msgstr "Aukeratu bihurtzeko formatu bat {fileName}"
 msgid "Clear"
 msgstr "Garbitu"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Comment only"
 msgstr "Iruzkinak bakarrik"
 
@@ -361,7 +361,7 @@ msgstr ""
 msgid "Font regeneration started. This may take a moment…"
 msgstr ""
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Form filling"
 msgstr "Inprimakia bete"
 
@@ -374,7 +374,7 @@ msgstr "Formatua ez da onartzen"
 msgid "From text document"
 msgstr "Testu dokumentutik"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Global filter"
 msgstr "Filtro globala"
 
@@ -598,7 +598,7 @@ msgstr "Jabearentzat soilik"
 msgid "Please check the settings to resolve the problem."
 msgstr "Egiaztatu konfigurazioa arazoa konpontzeko."
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 #: templates/settings.php
 msgid "Provide advanced document permissions using Nextcloud Office"
 msgstr "Eman baimen aurreratuak dokumentuei Nextcloud Office erabiliz"
@@ -627,7 +627,7 @@ msgstr ""
 msgid "Regeneration failed: {error}"
 msgstr ""
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Review only"
 msgstr "Berrikuspena bakarrik"
 
@@ -712,7 +712,7 @@ msgstr "Zerbitzariaren ezarpenak"
 msgid "Server settings have been successfully updated"
 msgstr ""
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Share link"
 msgstr "Partekatu esteka"
 
@@ -953,11 +953,11 @@ msgstr "Ez daukazu sortzeko behar adina baimen"
 msgid "You were mentioned in the document"
 msgstr "Dokumentuan aipatua izan zara"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "conversation"
 msgstr "elkarrizketa"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "group"
 msgstr "taldea"
 

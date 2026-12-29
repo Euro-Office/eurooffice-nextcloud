@@ -113,7 +113,7 @@ msgstr "Выберите формат для {fileName}"
 msgid "Clear"
 msgstr "Очистить"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Comment only"
 msgstr "Только комментирование"
 
@@ -370,7 +370,7 @@ msgstr ""
 msgid "Font regeneration started. This may take a moment…"
 msgstr ""
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Form filling"
 msgstr "Заполнение форм"
 
@@ -383,7 +383,7 @@ msgstr "Формат не поддерживается"
 msgid "From text document"
 msgstr "Из текстового документа"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Global filter"
 msgstr "Глобальный фильтр"
 
@@ -608,7 +608,7 @@ msgstr "Только владельцу"
 msgid "Please check the settings to resolve the problem."
 msgstr "Пожалуйста, проверьте настройки, чтобы решить проблему."
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 #: templates/settings.php
 msgid "Provide advanced document permissions using Nextcloud Office"
 msgstr ""
@@ -639,7 +639,7 @@ msgstr ""
 msgid "Regeneration failed: {error}"
 msgstr ""
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Review only"
 msgstr "Только рецензирование"
 
@@ -725,7 +725,7 @@ msgstr "Настройки сервера"
 msgid "Server settings have been successfully updated"
 msgstr "Настройки сервера успешно обновлены"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Share link"
 msgstr "Общий доступ по ссылке"
 
@@ -967,11 +967,11 @@ msgstr "У вас недостаточно прав на создание"
 msgid "You were mentioned in the document"
 msgstr "Вы были упомянуты в документе"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "conversation"
 msgstr "беседа"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "group"
 msgstr "группа"
 

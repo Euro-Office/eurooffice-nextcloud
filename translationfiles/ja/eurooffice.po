@@ -110,7 +110,7 @@ msgstr "{fileName}を変換する形式を選択してください"
 msgid "Clear"
 msgstr "消去"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Comment only"
 msgstr "コメントのみ"
 
@@ -363,7 +363,7 @@ msgstr ""
 msgid "Font regeneration started. This may take a moment…"
 msgstr ""
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Form filling"
 msgstr "フォーム入力"
 
@@ -376,7 +376,7 @@ msgstr "このフォーマットはサポートされていません"
 msgid "From text document"
 msgstr "テキスト文書から作成する"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Global filter"
 msgstr "グローバルフィルター"
 
@@ -596,7 +596,7 @@ msgstr "所有者のみ"
 msgid "Please check the settings to resolve the problem."
 msgstr "問題を解決するために設定をご確認ください。"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 #: templates/settings.php
 msgid "Provide advanced document permissions using Nextcloud Office"
 msgstr "Nextcloud Officeを利用した高度なドキュメント権限の提供"
@@ -625,7 +625,7 @@ msgstr ""
 msgid "Regeneration failed: {error}"
 msgstr ""
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Review only"
 msgstr "レビューのみ"
 
@@ -709,7 +709,7 @@ msgstr "サーバー設定"
 msgid "Server settings have been successfully updated"
 msgstr "サーバー設定が正常に更新されました"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Share link"
 msgstr "URLで共有"
 
@@ -948,11 +948,11 @@ msgstr "作成権限がありません"
 msgid "You were mentioned in the document"
 msgstr "あなたがドキュメントでメンションされました"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "conversation"
 msgstr "会話"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "group"
 msgstr "グループ"
 

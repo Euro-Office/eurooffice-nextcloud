@@ -111,7 +111,7 @@ msgstr "Triï un format per a convertir {fileName}"
 msgid "Clear"
 msgstr "Suprimeix"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Comment only"
 msgstr "Només comentari"
 
@@ -365,7 +365,7 @@ msgstr ""
 msgid "Font regeneration started. This may take a moment…"
 msgstr ""
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Form filling"
 msgstr "Emplenament de formularis"
 
@@ -378,7 +378,7 @@ msgstr "Format no suportat"
 msgid "From text document"
 msgstr "Des de document de text"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Global filter"
 msgstr "Filtre global"
 
@@ -602,7 +602,7 @@ msgstr "Només el propietari"
 msgid "Please check the settings to resolve the problem."
 msgstr "Reviseu la configuració per resoldre el problema"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 #: templates/settings.php
 msgid "Provide advanced document permissions using Nextcloud Office"
 msgstr ""
@@ -632,7 +632,7 @@ msgstr ""
 msgid "Regeneration failed: {error}"
 msgstr ""
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Review only"
 msgstr "Només revisió"
 
@@ -718,7 +718,7 @@ msgstr "Ajustos de servidor"
 msgid "Server settings have been successfully updated"
 msgstr ""
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Share link"
 msgstr "Comparteix un enllaç"
 
@@ -962,11 +962,11 @@ msgstr "No té suficient permís per a crear"
 msgid "You were mentioned in the document"
 msgstr "Has estat esmentat al document"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "conversation"
 msgstr "conversa"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "group"
 msgstr "agrupa"
 

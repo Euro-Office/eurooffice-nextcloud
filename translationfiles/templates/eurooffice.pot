@@ -118,7 +118,7 @@ msgstr ""
 msgid "Clear"
 msgstr ""
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Comment only"
 msgstr ""
 
@@ -360,7 +360,7 @@ msgstr ""
 msgid "Font regeneration started. This may take a moment…"
 msgstr ""
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Form filling"
 msgstr ""
 
@@ -372,7 +372,7 @@ msgstr ""
 msgid "From text document"
 msgstr ""
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Global filter"
 msgstr ""
 
@@ -569,7 +569,7 @@ msgstr ""
 msgid "Please check the settings to resolve the problem."
 msgstr ""
 
-#: src/share.js templates/settings.php
+#: specialVueFakeDummyForL10nScript.js templates/settings.php
 msgid "Provide advanced document permissions using Nextcloud Office"
 msgstr ""
 
@@ -597,7 +597,7 @@ msgstr ""
 msgid "Regeneration failed: {error}"
 msgstr ""
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Review only"
 msgstr ""
 
@@ -673,7 +673,7 @@ msgstr ""
 msgid "Server settings have been successfully updated"
 msgstr ""
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Share link"
 msgstr ""
 
@@ -893,11 +893,11 @@ msgstr ""
 msgid "You were mentioned in the document"
 msgstr ""
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "conversation"
 msgstr ""
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "group"
 msgstr ""
 

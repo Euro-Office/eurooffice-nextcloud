@@ -109,7 +109,7 @@ msgstr "Kies een formaat om {fileName} te converteren"
 msgid "Clear"
 msgstr "Wissen"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Comment only"
 msgstr "Alleen commentaar"
 
@@ -362,7 +362,7 @@ msgstr ""
 msgid "Font regeneration started. This may take a moment…"
 msgstr ""
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Form filling"
 msgstr "Formulier invullen"
 
@@ -375,7 +375,7 @@ msgstr "Bestandsindeling wordt niet ondersteund"
 msgid "From text document"
 msgstr "Van tekstdocument"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Global filter"
 msgstr "Globale filter"
 
@@ -597,7 +597,7 @@ msgstr "Alleen eigenaar"
 msgid "Please check the settings to resolve the problem."
 msgstr "Controleer de instellingen om het probleem op te lossen."
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 #: templates/settings.php
 msgid "Provide advanced document permissions using Nextcloud Office"
 msgstr "Geavanceerde documentrechten geven met Nextcloud Office"
@@ -626,7 +626,7 @@ msgstr ""
 msgid "Regeneration failed: {error}"
 msgstr ""
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Review only"
 msgstr "Aleen overzicht"
 
@@ -712,7 +712,7 @@ msgstr "Serverinstellingen"
 msgid "Server settings have been successfully updated"
 msgstr ""
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Share link"
 msgstr "Delen link"
 
@@ -953,11 +953,11 @@ msgstr "U heeft geen voldoende aanmaak rechten"
 msgid "You were mentioned in the document"
 msgstr "Je werd in het document genoemd."
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "conversation"
 msgstr "gesprek"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "group"
 msgstr "groep"
 

@@ -111,7 +111,7 @@ msgstr "Scegli un formato per convertire {fileName}"
 msgid "Clear"
 msgstr "Svuota"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Comment only"
 msgstr "Solo commenti"
 
@@ -370,7 +370,7 @@ msgstr ""
 msgid "Font regeneration started. This may take a moment…"
 msgstr ""
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Form filling"
 msgstr "Compilare un modulo"
 
@@ -383,7 +383,7 @@ msgstr "Il formato non è supportato"
 msgid "From text document"
 msgstr "Dal documento di testo"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Global filter"
 msgstr "Filtro globale"
 
@@ -609,7 +609,7 @@ msgstr "Solo proprietario"
 msgid "Please check the settings to resolve the problem."
 msgstr "Ti preghiamo di controllare le impostazioni per risolvere il problema."
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 #: templates/settings.php
 msgid "Provide advanced document permissions using Nextcloud Office"
 msgstr ""
@@ -639,7 +639,7 @@ msgstr ""
 msgid "Regeneration failed: {error}"
 msgstr ""
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Review only"
 msgstr "Solo revisione"
 
@@ -725,7 +725,7 @@ msgstr "Impostazioni del server"
 msgid "Server settings have been successfully updated"
 msgstr "Le impostazioni del server sono state aggiornate con successo"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Share link"
 msgstr "Condividi collegamento"
 
@@ -971,11 +971,11 @@ msgstr "Non hai sufficienti autorizzazioni per creare"
 msgid "You were mentioned in the document"
 msgstr "Sei stato menzionato nel documento"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "conversation"
 msgstr "conversazione"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "group"
 msgstr "gruppo"
 

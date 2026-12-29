@@ -109,7 +109,7 @@ msgstr "Välj det filformat som {fileName} ska konverteras till."
 msgid "Clear"
 msgstr "Rensa"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Comment only"
 msgstr "Endast kommentar"
 
@@ -360,7 +360,7 @@ msgstr ""
 msgid "Font regeneration started. This may take a moment…"
 msgstr ""
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Form filling"
 msgstr "Formulärfyllning"
 
@@ -373,7 +373,7 @@ msgstr "Formatet stöds inte"
 msgid "From text document"
 msgstr "Formulärmall från textfil"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Global filter"
 msgstr "Globalt filter"
 
@@ -594,7 +594,7 @@ msgstr "Endast ägare"
 msgid "Please check the settings to resolve the problem."
 msgstr "Kontrollera inställningarna för att åtgärda problemet."
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 #: templates/settings.php
 msgid "Provide advanced document permissions using Nextcloud Office"
 msgstr "Tillhandahåll avancerade dokumentbehörigheter med Nextcloud Office"
@@ -623,7 +623,7 @@ msgstr ""
 msgid "Regeneration failed: {error}"
 msgstr ""
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Review only"
 msgstr "Endast granskning"
 
@@ -707,7 +707,7 @@ msgstr "Serverinställningar"
 msgid "Server settings have been successfully updated"
 msgstr ""
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Share link"
 msgstr "Dela länk"
 
@@ -946,11 +946,11 @@ msgstr "Du har inte tillräcklig behörighet att skapa"
 msgid "You were mentioned in the document"
 msgstr "Du omnämndes i dokumentet"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "conversation"
 msgstr "konversation"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "group"
 msgstr "grupp"
 
