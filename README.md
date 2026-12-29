@@ -192,6 +192,27 @@ The Advanced tab allows you to grant additional access rights only to those user
 * If the **PPTX** file is shared with the Custom permission (Edit enabled, Share disabled) in the Sharing tab, you can set the given rights to only commenting (**Comment only**) in the Advanced tab.
 * If the **PDF** file is shared with the Custom permission (Edit enabled, Share disabled) in the Sharing tab, you can set the given rights to only filling out (**Form Filling**) in the Advanced tab.
 
+## Template fields 🧩
+
+When a user creates a file from a **.docx** template in their template folder (**New → Create templates folder** in Files), Nextcloud asks for the values of the template's content controls and fills them into the new file.
+
+* **Supported:** plain text and rich text content controls, and checkboxes, in the document body, headers and footers. The control's title is shown as the field name.
+* **Left unchanged:** other control types (date, drop-down list, picture and so on), controls bound to custom XML, and controls that contain tables, images, fields, notes, comments, tracked changes or page breaks.
+* **richdocuments:** when the richdocuments app is enabled for the user, it handles template fields itself and this app does not report them, so the dialog shows richdocuments' fields only.
+
+## Audit log 📝
+
+With the Nextcloud Auditing / Logging app (`admin_audit`) enabled, the following actions are written to the audit log. The secret key and watermark text are never logged. On Nextcloud 36 and later each entry carries its operation id.
+
+| Operation | Logged when |
+| --- | --- |
+| `eurooffice.server_settings.updated` | The Euro-Office Docs address, internal address, storage address, certificate verification, demo server or secret key settings were saved |
+| `eurooffice.common_settings.updated` | The common settings were saved (groups allowed to use the editor, sharing settings) |
+| `eurooffice.security_settings.updated` | The security settings were saved (watermark enabled, plugins, macros, protection) |
+| `eurooffice.version_history.cleared` | The version history of all users was cleared |
+| `eurooffice.share_permissions.updated` | Advanced permissions of a share were changed |
+| `eurooffice.document.opened` | The editor was loaded for a file (file id, path, share link, can edit). Joining an open session or reloading the editor writes a new entry |
+
 ## How it works ⚙️
 
 * When creating a new file, the user navigates to a document folder within Nextcloud and clicks the **Document**, **Spreadsheet** or **Presentation** item in the _new_ (+) menu.
@@ -268,3 +289,8 @@ When the _Log-in credentials, save in session_ authentication type is used, the 
 
 * When a file is opened for editing in Euro-Office while being simultaneously edited in other tools, changes may be overwritten or lost. To avoid conflicts and ensure smooth collaboration, we recommend using the Temporary File Lock application: https://apps.nextcloud.com/apps/files_lock. This helps prevent parallel editing and safeguards your work.
 
+## License 📄
+
+The Euro-Office app for Nextcloud is based on the original ONLYOFFICE app for Nextcloud developed by Ascensio System SIA ([ONLYOFFICE/onlyoffice-nextcloud](https://github.com/ONLYOFFICE/onlyoffice-nextcloud)). Euro-Office is not affiliated with, endorsed by, or sponsored by Ascensio System SIA. ONLYOFFICE is a trademark of Ascensio System SIA.
+
+It is licensed under the GNU Affero General Public License v3.0 (AGPL-3.0-only), see [LICENSE](LICENSE), with the additional term under Section 7(a) stated in the upstream file headers (Ascensio System SIA excludes the warranty of non-infringement of third-party rights). GUI elements (including illustrations and icon sets) and technical writing content are licensed under CC BY-SA 4.0, as stated in the upstream file headers. Licence notices for some third-party components are in [3rd-Party.license](3rd-Party.license). For the full list of dependencies, see [package.json](package.json) and [composer.json](composer.json).

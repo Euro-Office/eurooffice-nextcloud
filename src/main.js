@@ -592,7 +592,7 @@ import { loadState } from '@nextcloud/initial-state'
 					// defViewer formats open via OCA.Viewer (registered in viewer.js).
 					// This action is the direct-open fallback when the Viewer app is absent.
 					// Non-defViewer formats use this as their primary default action.
-					const isDefault = (config.def && !config.defViewer) || (config.defViewer && !OCA.Viewer)
+					const isDefault = config.def && (!config.defViewer || !OCA.Viewer)
 					if (!isDefault) return false
 
 					if (Permission.READ !== (files[0].permissions & Permission.READ)) { return false }
@@ -623,8 +623,8 @@ import { loadState } from '@nextcloud/initial-state'
 					// only controls the default click behaviour, not menu availability.
 					if (config.def && !config.defViewer) return false
 
-					// defViewer formats require write access — the action opens the full editor
-					const required = config.defViewer ? Permission.UPDATE : Permission.READ
+					// defViewer formats need content write access (W), the action opens the full editor
+					const required = config.defViewer ? Permission.WRITE : Permission.READ
 					if (required !== (files[0].permissions & required)) { return false }
 
 					return true
@@ -716,6 +716,7 @@ import { loadState } from '@nextcloud/initial-state'
 			if (OCA.Eurooffice.GetTemplates) {
 				OCA.Eurooffice.GetTemplates()
 			}
+			const extensions = OCA.Eurooffice.setting.newFileExtensions
 			// Document
 			addNewFileMenuEntry({
 				id: 'new-eurooffice-docx',
@@ -728,10 +729,10 @@ import { loadState } from '@nextcloud/initial-state'
 				handler: (context) => {
 					const name = t(OCA.Eurooffice.AppName, 'New document')
 					if (!isPublicShare() && OCA.Eurooffice.TemplateExist('document')) {
-						OCA.Eurooffice.OpenTemplatePicker(name, '.docx', 'document')
+						OCA.Eurooffice.OpenTemplatePicker(name, '.' + extensions.document, 'document')
 					} else {
 						const dirContext = { dir: context.path }
-						OCA.Eurooffice.CreateFileOverload(name + '.docx', dirContext, null, null, true, context)
+						OCA.Eurooffice.CreateFileOverload(name + '.' + extensions.document, dirContext, null, null, true, context)
 					}
 				},
 			})
@@ -748,10 +749,10 @@ import { loadState } from '@nextcloud/initial-state'
 				handler: (context) => {
 					const name = t(OCA.Eurooffice.AppName, 'New spreadsheet')
 					if (!isPublicShare() && OCA.Eurooffice.TemplateExist('spreadsheet')) {
-						OCA.Eurooffice.OpenTemplatePicker(name, '.xlsx', 'spreadsheet')
+						OCA.Eurooffice.OpenTemplatePicker(name, '.' + extensions.spreadsheet, 'spreadsheet')
 					} else {
 						const dirContext = { dir: context.path }
-						OCA.Eurooffice.CreateFileOverload(name + '.xlsx', dirContext, null, null, true, context)
+						OCA.Eurooffice.CreateFileOverload(name + '.' + extensions.spreadsheet, dirContext, null, null, true, context)
 					}
 				},
 			})
@@ -768,10 +769,10 @@ import { loadState } from '@nextcloud/initial-state'
 				handler: (context) => {
 					const name = t(OCA.Eurooffice.AppName, 'New presentation')
 					if (!isPublicShare() && OCA.Eurooffice.TemplateExist('presentation')) {
-						OCA.Eurooffice.OpenTemplatePicker(name, '.pptx', 'presentation')
+						OCA.Eurooffice.OpenTemplatePicker(name, '.' + extensions.presentation, 'presentation')
 					} else {
 						const dirContext = { dir: context.path }
-						OCA.Eurooffice.CreateFileOverload(name + '.pptx', dirContext, null, null, true, context)
+						OCA.Eurooffice.CreateFileOverload(name + '.' + extensions.presentation, dirContext, null, null, true, context)
 					}
 				},
 			})
@@ -853,9 +854,9 @@ import { loadState } from '@nextcloud/initial-state'
 				},
 			})
 
-			if ((config.def || config.defViewer)
+			if (config.def
 				&& !_oc_appswebroots.richdocuments
-				&& !(_oc_appswebroots.files_pdfviewer && extension === 'pdf')
+				&& !(config.defViewer && OCA.Viewer)
 				&& !(_oc_appswebroots.text && extension === 'txt')) {
 				const editorUrl = generateUrl('apps/' + OCA.Eurooffice.AppName + '/s/' + encodeURIComponent(getSharingToken()))
 

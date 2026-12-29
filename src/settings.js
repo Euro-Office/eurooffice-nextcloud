@@ -293,6 +293,16 @@ import axios from '@nextcloud/axios'
 			})
 		}
 
+		// New ODF files have to open in the editor and be editable, so preselect that; the admin can still untick it
+		document.getElementById('euroofficeNewFileFormat_odf')?.addEventListener('change', function() {
+			['odt', 'ods', 'odp'].forEach(function(format) {
+				['euroofficeDefFormat', 'euroofficeEditFormat'].forEach(function(prefix) {
+					const input = document.getElementById(prefix + format)
+					if (input) input.checked = true
+				})
+			})
+		})
+
 		const commonSaveButton = document.getElementById('euroofficeSave')
 		if (commonSaveButton) {
 			commonSaveButton.addEventListener('click', function() {
@@ -329,6 +339,7 @@ import axios from '@nextcloud/axios'
 				const liveViewOnShare = document.getElementById('euroofficeLiveViewOnShare')?.checked || false
 				const help = document.getElementById('euroofficeHelp')?.checked || false
 				const reviewDisplay = document.querySelector("input[type='radio'][name='reviewDisplay']:checked")?.id.replace('euroofficeReviewDisplay_', '') || ''
+				const newFileFormat = document.querySelector("input[type='radio'][name='newFileFormat']:checked")?.id.replace('euroofficeNewFileFormat_', '') || 'ooxml'
 				const theme = document.querySelector("input[type='radio'][name='theme']:checked")?.id.replace('euroofficeTheme_', '') || ''
 				const unknownAuthorInput = document.getElementById('euroofficeUnknownAuthor')
 				const unknownAuthor = unknownAuthorInput ? unknownAuthorInput.value.trim() : ''
@@ -351,6 +362,7 @@ import axios from '@nextcloud/axios'
 					liveViewOnShare,
 					help,
 					reviewDisplay,
+					newFileFormat,
 					theme,
 					unknownAuthor,
 				})

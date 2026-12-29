@@ -21,7 +21,7 @@
  *
  */
 
-/* global _oc_appswebroots */
+import { getSharingToken, isPublicShare } from '@nextcloud/sharing/public'
 
 /**
  * @param {object} OCA Nextcloud OCA object
@@ -48,7 +48,7 @@
 				attrs: {
 					id: 'euroofficeViewerFrame',
 					scrolling: 'no',
-					src: self.url + '&inframe=true&inviewer=true',
+					src: self.url,
 				},
 				on: {
 					load() {
@@ -72,11 +72,14 @@
 		},
 		data() {
 			return {
-				url: OC.generateUrl('/apps/' + OCA.Eurooffice.AppName + '/{fileId}?filePath={filePath}',
-					{
-						fileId: this.fileid,
-						filePath: this.filename,
-					}),
+				url: isPublicShare()
+					? OC.generateUrl('/apps/' + OCA.Eurooffice.AppName + '/s/{shareToken}?fileId={fileId}&inframe=true&inviewer=true',
+						{ shareToken: getSharingToken(), fileId: this.fileid })
+					: OC.generateUrl('/apps/' + OCA.Eurooffice.AppName + '/{fileId}?filePath={filePath}&inframe=true&inviewer=true',
+						{
+							fileId: this.fileid,
+							filePath: this.filename,
+						}),
 			}
 		},
 	}
@@ -84,17 +87,7 @@
 	if (OCA.Viewer) {
 
 		const mimes = Object.values(OCA.Eurooffice.setting.formats)
-			.filter(format => format.def)
-			.filter(format => {
-				// Don't collide with files_pdfviewer (bundled, enabled by default).
-				// Exception: if the admin has explicitly enabled EO as the default PDF
-				// viewer (format.def === true), register anyway so EO takes priority.
-				if (!format.def && typeof _oc_appswebroots !== 'undefined' && _oc_appswebroots.files_pdfviewer) {
-					const formatMimes = [].concat(format.mime)
-					if (formatMimes.includes('application/pdf')) return false
-				}
-				return true
-			})
+			.filter(format => format.def && (format.defViewer || !isPublicShare()))
 			.map(format => format.mime)
 			.flat()
 		OCA.Viewer.registerHandler({

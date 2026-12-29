@@ -359,29 +359,29 @@ class FileVersions {
 
     /**
      * Clear all version history
+     *
+     * @return bool - false if some history could not be removed
      */
-    public static function clearHistory(): void {
+    public static function clearHistory(): bool {
         $logger = \OCP\Log\logger('eurooffice');
 
         $userDatabase = new Database();
         $userIds = $userDatabase->getUsers();
 
+        $cleared = true;
         $view = new View("/");
-        $groupFolderView = new View("/" . self::$groupFolderName);
-
         foreach ($userIds as $userId) {
-            $path = $userId . "/" . self::$appName;
-
-            if ($view->file_exists($path)) {
-                $view->unlink($path);
-            }
-
-            if ($groupFolderView->file_exists($path)) {
-                $groupFolderView->unlink($path);
-            }
+            $cleared = self::removeFolder($view, $userId . "/" . self::$appName) && $cleared;
         }
+        $cleared = self::removeFolder(new View("/" . self::$groupFolderName), self::$appName) && $cleared;
 
-        $logger->debug("clear all history", ["app" => self::$appName]);
+        $logger->debug("clear all history", ["app" => self::$appName, "cleared" => $cleared]);
+
+        return $cleared;
+    }
+
+    private static function removeFolder(View $view, string $path): bool {
+        return !$view->file_exists($path) || $view->unlink($path);
     }
 
     /**

@@ -18,3 +18,6 @@
 /vendor-bin/
 /tests/
 /phpunit.xml
+/vitest.config.mjs
+/playwright/
+/playwright.config.mjs

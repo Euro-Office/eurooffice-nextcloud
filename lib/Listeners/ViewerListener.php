@@ -26,11 +26,16 @@
 namespace OCA\Eurooffice\Listeners;
 
 use OCA\Eurooffice\AppConfig;
+use OCA\Eurooffice\FileUtility;
 use OCA\Eurooffice\SettingsData;
 use OCA\Viewer\Event\LoadViewer;
 use OCP\AppFramework\Services\IInitialState;
+use OCP\Collaboration\Reference\RenderReferenceEvent;
 use OCP\EventDispatcher\Event;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\EventDispatcher\IEventListener;
+use OCP\IRequest;
+use OCP\IUserSession;
 use OCP\Server;
 use OCP\Util;
 
@@ -41,7 +46,11 @@ class ViewerListener implements IEventListener {
 
     public function __construct(
         private readonly AppConfig $appConfig,
-        private readonly IInitialState $initialState
+        private readonly IInitialState $initialState,
+        private readonly IEventDispatcher $eventDispatcher,
+        private readonly IRequest $request,
+        private readonly FileUtility $fileUtility,
+        private readonly IUserSession $userSession
     ) {}
 
     public function handle(Event $event): void {
@@ -51,14 +60,45 @@ class ViewerListener implements IEventListener {
 
         if (!empty($this->appConfig->getDocumentServerUrl())
             && $this->appConfig->settingsAreSuccessful()
-            && $this->appConfig->isUserAllowedToUse()) {
+            && $this->isAllowedToUse()) {
             Util::addScript("eurooffice", "eurooffice-viewer", "viewer");
             Util::addScript("eurooffice", "eurooffice-listener", "viewer");
+            // Ask Nextcloud to publish its reference providers into this page.
+            // Nothing else does it for us: without this event the provider list
+            // and the apps' picker components are simply absent, so the editor's
+            // "/" menu has nothing to offer. The Text app dispatches it the same
+            // way, next to loading its own bundle.
+            $this->eventDispatcher->dispatchTyped(new RenderReferenceEvent());
+            // Styles for the bundle above; it renders the Smart Picker modal, which
+            // is unstyled and full-frame without them.
+            Util::addStyle("eurooffice", "eurooffice-listener");
 
             Util::addStyle("eurooffice", "viewer");
             Util::addStyle("eurooffice", "format");
 
             $this->initialState->provideLazyInitialState("settings", fn() => Server::get(SettingsData::class));
         }
+    }
+
+    /**
+     * Whether the current user may use the app, or for an anonymous visitor
+     * of a public share page, the sharer. Same rule as EditorController::index()
+     */
+    private function isAllowedToUse(): bool {
+        if ($this->userSession->isLoggedIn()) {
+            return $this->appConfig->isUserAllowedToUse();
+        }
+
+        if (!str_starts_with((string)$this->request->getPathInfo(), "/s/")) {
+            return false;
+        }
+
+        $shareToken = $this->request->getParam("token");
+        if (!is_string($shareToken) || $shareToken === "") {
+            return false;
+        }
+
+        [$share] = $this->fileUtility->getShare($shareToken);
+        return $share !== null && $this->appConfig->isUserAllowedToUse($share->getSharedBy());
     }
 }

@@ -27,6 +27,7 @@ namespace OCA\Eurooffice\Controller;
 
 use OCA\DAV\CalDAV\TimezoneService;
 use OCA\Eurooffice\AppConfig;
+use OCA\Eurooffice\AuditLog\Operation;
 use OCA\Eurooffice\Crypt;
 use OCA\Eurooffice\DocumentService;
 use OCA\Eurooffice\ExtraPermissions;
@@ -38,6 +39,7 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\OCSController;
 use OCP\Constants;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
@@ -87,7 +89,8 @@ class EditorApiController extends OCSController {
         private readonly FileUtility $fileUtility,
         private readonly IAvatarManager $avatarManager,
         private readonly ExtraPermissions $extraPermissions,
-        private readonly IFactory $l10nFactory
+        private readonly IFactory $l10nFactory,
+        private readonly IEventDispatcher $eventDispatcher
     ) {
         parent::__construct($appName, $request);
     }
@@ -401,10 +404,11 @@ class EditorApiController extends OCSController {
                 }
             }
 
+            $newFileExtensions = $this->appConfig->getNewFileExtensions();
             $createName = match ($params["documentType"]) {
-                "word" => $this->trans->t("New document") . ".docx",
-                "cell" => $this->trans->t("New spreadsheet") . ".xlsx",
-                "slide" => $this->trans->t("New presentation") . ".pptx",
+                "word" => $this->trans->t("New document") . "." . $newFileExtensions["document"],
+                "cell" => $this->trans->t("New spreadsheet") . "." . $newFileExtensions["spreadsheet"],
+                "slide" => $this->trans->t("New presentation") . "." . $newFileExtensions["presentation"],
                 "pdf" => $this->trans->t("New PDF form") . ".pdf",
                 default => null,
             };
@@ -501,6 +505,16 @@ class EditorApiController extends OCSController {
             $token = JWT::encode($params, $this->appConfig->getDocumentServerSecret(), "HS256");
             $params["token"] = $token;
         }
+
+        $this->eventDispatcher->dispatchTyped(Operation::DocumentOpened->event(
+            "Euro-Office editor was opened for file %s at %s, share link %s, can edit %s",
+            [
+                "fileId" => $file->getId(),
+                "path" => $file->getPath(),
+                "shareLink" => empty($shareToken) ? "no" : "yes",
+                "canEdit" => ($params["document"]["permissions"]["edit"] ?? false) ? "yes" : "no",
+            ]
+        ));
 
         $this->logger->debug("Config is generated for: $fileId with key $key");
 

@@ -31,6 +31,7 @@ use OCP\AppFramework\Bootstrap\IBootstrap;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent as HttpBeforeTemplateRenderedEvent;
 use OCP\DirectEditing\RegisterDirectEditorEvent;
+use OCP\Files\Template\BeforeGetTemplatesEvent;
 use OCP\Files\Template\FileCreatedFromTemplateEvent;
 use OCP\Files\Template\RegisterTemplateCreatorEvent;
 use OCP\Security\CSP\AddContentSecurityPolicyEvent;
@@ -40,6 +41,7 @@ use OCA\Files_Versions\Events\VersionRestoredEvent;
 use OCA\Viewer\Event\LoadViewer;
 use OCA\Eurooffice\AppConfig;
 use OCA\Eurooffice\Controller\JobListController;
+use OCA\Eurooffice\Listeners\BeforeGetTemplatesListener;
 use OCA\Eurooffice\Listeners\CreateFromTemplateListener;
 use OCA\Eurooffice\Listeners\FilesListener;
 use OCA\Eurooffice\Listeners\FileSharingListener;
@@ -47,9 +49,11 @@ use OCA\Eurooffice\Listeners\DirectEditorListener;
 use OCA\Eurooffice\Listeners\RegisterTemplateCreatorListener;
 use OCA\Eurooffice\Listeners\ViewerListener;
 use OCA\Eurooffice\Listeners\WidgetListener;
+use OCA\Eurooffice\Events\DocumentConflictEvent;
 use OCA\Eurooffice\Events\DocumentUnsavedEvent;
 use OCA\Eurooffice\Hooks;
 use OCA\Eurooffice\Listeners\ContentSecurityPolicyListener;
+use OCA\Eurooffice\Listeners\DocumentConflictListener;
 use OCA\Eurooffice\Listeners\DocumentUnsavedListener;
 use OCA\Eurooffice\Listeners\FileListener;
 use OCA\Eurooffice\Listeners\FileVersionsListener;
@@ -80,14 +84,17 @@ class Application extends App implements IBootstrap {
         // Set the leeway for the JWT library in case the system clock is a second off
         JWT::$leeway = $this->appConfig->getJwtLeeway();
 
+        $context->registerEventListener(BeforeGetTemplatesEvent::class, BeforeGetTemplatesListener::class);
         $context->registerEventListener(FileCreatedFromTemplateEvent::class, CreateFromTemplateListener::class);
         $context->registerEventListener(LoadAdditionalScriptsEvent::class, FilesListener::class);
         $context->registerEventListener(RegisterDirectEditorEvent::class, DirectEditorListener::class);
-        $context->registerEventListener(LoadViewer::class, ViewerListener::class);
+        // Register before files_pdfviewer: Viewer keeps the first handler per mime
+        $context->registerEventListener(LoadViewer::class, ViewerListener::class, 10);
         $context->registerEventListener(AddContentSecurityPolicyEvent::class, ContentSecurityPolicyListener::class);
         $context->registerEventListener(BeforeTemplateRenderedEvent::class, FileSharingListener::class);
         $context->registerEventListener(HttpBeforeTemplateRenderedEvent::class, WidgetListener::class);
         $context->registerEventListener(DocumentUnsavedEvent::class, DocumentUnsavedListener::class);
+        $context->registerEventListener(DocumentConflictEvent::class, DocumentConflictListener::class);
         $context->registerEventListener(NodeDeletedEvent::class, FileListener::class);
         $context->registerEventListener(NodeWrittenEvent::class, FileListener::class);
         $context->registerEventListener(ShareDeletedEvent::class, ShareListener::class);
