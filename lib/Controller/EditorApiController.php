@@ -760,7 +760,7 @@ class EditorApiController extends OCSController {
                 "themingName" => Server::get(\OCA\Theming\ThemingDefaults::class)->getName()
             ];
             if (str_contains($watermarkTemplate, "{classification}")) {
-                $replacements["classification"] = $this->getClassification($user?->getUID() ?? $file->getOwner()?->getUID(), $file);
+                $replacements["classification"] = $this->getClassification($isPublic ? $file->getOwner()?->getUID() : $user?->getUID(), $file);
             }
             $watermarkTemplate = preg_replace_callback("/{(.+?)}/", fn($matches) => array_key_exists($matches[1], $replacements) ? (string) $replacements[$matches[1]] : $matches[0], $watermarkTemplate);
 

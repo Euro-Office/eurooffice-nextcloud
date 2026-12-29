@@ -43,8 +43,10 @@ use OCP\IUserManager;
 use OCP\IUserSession;
 use OCP\L10N\IFactory;
 use OCP\Log\Audit\CriticalActionPerformedEvent;
+use OCP\Share\IShare;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\TestWith;
 use Psr\Log\LoggerInterface;
 use Test\TestCase;
 
@@ -103,7 +105,12 @@ class EditorApiControllerTest extends TestCase {
         $this->assertSame("|alice", $this->watermarkText("{classification}|{userId}"));
     }
 
-    public function testWatermarkShowsSensitivityLabels(): void {
+    /**
+     * Alice is signed in and views a file of bob. A share link reads the labels as bob, even with alice signed in.
+     */
+    #[TestWith(["", "alice"])]
+    #[TestWith(["share-token", "bob"])]
+    public function testWatermarkShowsSensitivityLabels(string $shareToken, string $labelReader): void {
         if (!interface_exists(ILabelManager::class)) {
             $this->markTestSkipped("The label API needs Nextcloud 36");
         }
@@ -121,8 +128,8 @@ class EditorApiControllerTest extends TestCase {
         $labelManager = $this->createMock(ILabelManager::class);
         $labelManager->method("isAvailable")->willReturn(true);
         $labelManager->expects($this->once())->method("getAssignedLabels")
-            ->willReturnCallback(function (Actor $actor, ResourceReference $resource) use ($label): array {
-                $this->assertSame("alice", $actor->principal->id);
+            ->willReturnCallback(function (Actor $actor, ResourceReference $resource) use ($label, $labelReader): array {
+                $this->assertSame($labelReader, $actor->principal->id);
                 $this->assertSame("files:node/42", $resource->key());
                 return [
                     $label(LabelType::Sensitivity, "Confidential", 2),
@@ -132,20 +139,21 @@ class EditorApiControllerTest extends TestCase {
             });
         $this->overwriteService(ILabelManager::class, $labelManager);
 
-        $this->assertSame("Internal, Confidential", $this->watermarkText("{classification}"));
+        $this->assertSame("Internal, Confidential", $this->watermarkText("{classification}", $shareToken));
     }
 
-    private function watermarkText(string $template): string {
+    private function watermarkText(string $template, string $shareToken = ""): string {
         $controller = $this->createController([
             "enabled" => true,
             "text" => $template,
+            "linkAll" => true,
             "shareAll" => true,
             "shareRead" => false,
             "allGroups" => false,
             "allTags" => false,
         ], $this->createStub(IEventDispatcher::class));
 
-        $response = $controller->config(42);
+        $response = $controller->config(42, shareToken: $shareToken);
 
         $this->assertInstanceOf(JSONResponse::class, $response);
         return $response->getData()["document"]["options"]["watermark_on_draw"]["paragraphs"][0]["runs"][0]["text"];
@@ -156,7 +164,10 @@ class EditorApiControllerTest extends TestCase {
         $user->method("getUID")->willReturn("alice");
         $userSession = $this->createStub(IUserSession::class);
         $userSession->method("getUser")->willReturn($user);
+        $owner = $this->createStub(IUser::class);
+        $owner->method("getUID")->willReturn("bob");
         $file = $this->createStub(File::class);
+        $file->method("getOwner")->willReturn($owner);
         $file->method("getId")->willReturn(42);
         $file->method("getName")->willReturn("report.docx");
         $file->method("getPath")->willReturn("/alice/files/report.docx");
@@ -168,6 +179,8 @@ class EditorApiControllerTest extends TestCase {
         $folder->method("getById")->willReturn([$file]);
         $root = $this->createStub(IRootFolder::class);
         $root->method("getUserFolder")->willReturn($folder);
+        $fileUtility = $this->createStub(FileUtility::class);
+        $fileUtility->method("getFileByToken")->willReturn([$file, null, $this->createStub(IShare::class)]);
         $appConfig = $this->createStub(AppConfig::class);
         $appConfig->method("isUserAllowedToUse")->willReturn(true);
         $appConfig->method("getWatermarkSettings")->willReturn($watermarkSettings);
@@ -193,7 +206,7 @@ class EditorApiControllerTest extends TestCase {
             $tagManager,
             $this->createStub(ILockManager::class),
             $timezoneService,
-            $this->createStub(FileUtility::class),
+            $fileUtility,
             $this->createStub(IAvatarManager::class),
             $this->createStub(ExtraPermissions::class),
             $this->createStub(IFactory::class),
