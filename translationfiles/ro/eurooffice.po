@@ -110,7 +110,7 @@ msgstr "Alege un format pentru conversia {fileName}"
 msgid "Clear"
 msgstr "Golește"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Comment only"
 msgstr "Doar comentarii"
 
@@ -365,7 +365,7 @@ msgstr ""
 msgid "Font regeneration started. This may take a moment…"
 msgstr ""
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Form filling"
 msgstr "Completarea formularelor"
 
@@ -378,7 +378,7 @@ msgstr "Formatul nu este acceptat"
 msgid "From text document"
 msgstr "Din document text"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Global filter"
 msgstr "Filtru global"
 
@@ -599,7 +599,7 @@ msgstr "Doar proprietarul"
 msgid "Please check the settings to resolve the problem."
 msgstr "Verifică setările pentru a rezolva problema."
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 #: templates/settings.php
 msgid "Provide advanced document permissions using Nextcloud Office"
 msgstr "Oferă permisiuni avansate pentru documente folosind Nextcloud Office"
@@ -628,7 +628,7 @@ msgstr ""
 msgid "Regeneration failed: {error}"
 msgstr ""
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Review only"
 msgstr "Doar revizuire"
 
@@ -714,7 +714,7 @@ msgstr "Setări de server"
 msgid "Server settings have been successfully updated"
 msgstr "Setările de server au fost actualizate cu succes"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Share link"
 msgstr "Link de partajare"
 
@@ -956,11 +956,11 @@ msgstr "Nu ai suficiente permisiuni pentru a crea"
 msgid "You were mentioned in the document"
 msgstr "Ai fost menționat în document"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "conversation"
 msgstr "conversație"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "group"
 msgstr "grup"
 

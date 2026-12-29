@@ -111,7 +111,7 @@ msgstr "Изберете формат за конвертиране {fileName}"
 msgid "Clear"
 msgstr "Изчисти"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Comment only"
 msgstr "Cамо коментар"
 
@@ -365,7 +365,7 @@ msgstr ""
 msgid "Font regeneration started. This may take a moment…"
 msgstr ""
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Form filling"
 msgstr "Попълване на формуляр"
 
@@ -378,7 +378,7 @@ msgstr "Форматът не се поддържа"
 msgid "From text document"
 msgstr "От текстов документ"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Global filter"
 msgstr "Световен филтър"
 
@@ -602,7 +602,7 @@ msgstr "Само собственик"
 msgid "Please check the settings to resolve the problem."
 msgstr "Моля, проверете настройките, за да разрешите проблема."
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 #: templates/settings.php
 msgid "Provide advanced document permissions using Nextcloud Office"
 msgstr ""
@@ -632,7 +632,7 @@ msgstr ""
 msgid "Regeneration failed: {error}"
 msgstr ""
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Review only"
 msgstr "Cамо преглед"
 
@@ -718,7 +718,7 @@ msgstr "Настройки на сървъра"
 msgid "Server settings have been successfully updated"
 msgstr ""
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Share link"
 msgstr "Връзка за споделяне"
 
@@ -959,11 +959,11 @@ msgstr "Нямате права за създаване"
 msgid "You were mentioned in the document"
 msgstr "Бяхте споменати в документа"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "conversation"
 msgstr "разговор"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "group"
 msgstr "група"
 

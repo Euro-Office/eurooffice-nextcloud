@@ -110,7 +110,7 @@ msgstr "Vælg et format til at konvertere {fileName}"
 msgid "Clear"
 msgstr "Klar"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Comment only"
 msgstr "Kun kommentar"
 
@@ -365,7 +365,7 @@ msgstr "Skrifttyperne blev genereret."
 msgid "Font regeneration started. This may take a moment…"
 msgstr "Genereringen af skrifttyper er gået i gang. Det kan tage et øjeblik…"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Form filling"
 msgstr "Formular udfyldning"
 
@@ -378,7 +378,7 @@ msgstr "Format er ikke understøttet"
 msgid "From text document"
 msgstr "Fra tekstdokument"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Global filter"
 msgstr "Globalt filter"
 
@@ -600,7 +600,7 @@ msgstr "Kun ejer"
 msgid "Please check the settings to resolve the problem."
 msgstr "Kontrollér indstillingerne for at løse problemet."
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 #: templates/settings.php
 msgid "Provide advanced document permissions using Nextcloud Office"
 msgstr "Giv avancerede dokumenttilladelser ved brug af Nextcloud Office"
@@ -629,7 +629,7 @@ msgstr "Der opstod en fejl under genereringen: {error}"
 msgid "Regeneration failed: {error}"
 msgstr "Genereringen mislykkedes: {error}"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Review only"
 msgstr "Kun anmeldelse"
 
@@ -715,7 +715,7 @@ msgstr "Serverindstillinger"
 msgid "Server settings have been successfully updated"
 msgstr "Serverindstillingerne er opdateret"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Share link"
 msgstr "Del link"
 
@@ -960,11 +960,11 @@ msgstr "Du har ikke tilladelse nok til at oprette"
 msgid "You were mentioned in the document"
 msgstr "Du blev nævnt i dokumentet"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "conversation"
 msgstr "samtale"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "group"
 msgstr "gruppe"
 

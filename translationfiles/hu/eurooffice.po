@@ -111,7 +111,7 @@ msgstr "Formátum kiválasztása a konvertáláshoz {fileName}"
 msgid "Clear"
 msgstr "Törlés"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Comment only"
 msgstr "Csak megjegyzés"
 
@@ -367,7 +367,7 @@ msgstr ""
 msgid "Font regeneration started. This may take a moment…"
 msgstr ""
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Form filling"
 msgstr "Űrlap kitöltés"
 
@@ -380,7 +380,7 @@ msgstr "A formátum nem támogatott."
 msgid "From text document"
 msgstr "Szöveges dokumentumból"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Global filter"
 msgstr "Globális szűrő"
 
@@ -604,7 +604,7 @@ msgstr "Csak a tulajdonos számára"
 msgid "Please check the settings to resolve the problem."
 msgstr "Kérjük, ellenőrizze a beállításokat a probléma megoldása érdekében."
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 #: templates/settings.php
 msgid "Provide advanced document permissions using Nextcloud Office"
 msgstr ""
@@ -634,7 +634,7 @@ msgstr ""
 msgid "Regeneration failed: {error}"
 msgstr ""
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Review only"
 msgstr "Csak felülvizsgálat"
 
@@ -720,7 +720,7 @@ msgstr "Szerver beállítások"
 msgid "Server settings have been successfully updated"
 msgstr "A szerver beállítások frissítése sikeresen megtörtént."
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Share link"
 msgstr "Hivatkozás megosztása"
 
@@ -966,11 +966,11 @@ msgstr "Nincs elegendő jogosultsága a létrehozáshoz."
 msgid "You were mentioned in the document"
 msgstr "A dokumentumban említést tettek Rólad."
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "conversation"
 msgstr "beszélgetés"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "group"
 msgstr "csoport"
 

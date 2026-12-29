@@ -109,7 +109,7 @@ msgstr "转换 {fileName} 为选中的格式"
 msgid "Clear"
 msgstr "清除"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Comment only"
 msgstr "仅评论"
 
@@ -362,7 +362,7 @@ msgstr ""
 msgid "Font regeneration started. This may take a moment…"
 msgstr ""
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Form filling"
 msgstr "表单填报"
 
@@ -375,7 +375,7 @@ msgstr "格式不支持"
 msgid "From text document"
 msgstr "从文本文件"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Global filter"
 msgstr "全局过滤器"
 
@@ -588,7 +588,7 @@ msgstr "仅限所有者"
 msgid "Please check the settings to resolve the problem."
 msgstr "请检查设置以解决问题。"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 #: templates/settings.php
 msgid "Provide advanced document permissions using Nextcloud Office"
 msgstr "使用Nextcloud Office 提供高级文档权限"
@@ -617,7 +617,7 @@ msgstr ""
 msgid "Regeneration failed: {error}"
 msgstr ""
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Review only"
 msgstr "仅审阅"
 
@@ -701,7 +701,7 @@ msgstr "服务器设置"
 msgid "Server settings have been successfully updated"
 msgstr "服务器设置已成功更新"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "Share link"
 msgstr "共享链接"
 
@@ -931,11 +931,11 @@ msgstr "没有足够权限创建文档"
 msgid "You were mentioned in the document"
 msgstr "您在文档中被提及"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "conversation"
 msgstr "会话"
 
-#: src/share.js
+#: specialVueFakeDummyForL10nScript.js
 msgid "group"
 msgstr "分组"
 
