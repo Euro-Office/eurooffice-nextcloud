@@ -250,16 +250,16 @@ class DocumentService {
 
             usleep((int)(min($pollDelay, $remaining) * 1000000));
 
+            // Each request is capped to what is left of the budget, so a slow
+            // one can't push the method past the deadline. With less than a
+            // second left no other request is started: a shorter timeout
+            // would end as a connection error instead of the -2 timeout.
             $remaining = $deadline - microtime(true);
-            if ($remaining <= 0) {
+            if ($remaining < 1) {
                 break;
             }
 
-            // Capped to whatever is left of the budget so a slow request
-            // can't by itself push the method past the deadline - without
-            // this, a request starting even one second before the deadline
-            // could still run for its full CONVERT_REQUEST_TIMEOUT.
-            $opts["timeout"] = min(self::CONVERT_REQUEST_TIMEOUT, max(1, $remaining));
+            $opts["timeout"] = min(self::CONVERT_REQUEST_TIMEOUT, $remaining);
             $responseData = $this->pollConvertStatus($urlToConverter, $opts, $lastException);
             // While DocumentServer is failing (502/503/504, connection errors)
             // keep the original cadence instead of hammering it.

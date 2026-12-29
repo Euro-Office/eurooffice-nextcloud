@@ -165,6 +165,39 @@ class DocumentServiceTest extends TestCase {
     }
 
     /**
+     * A request can't be given less than a second, so starting one with less
+     * than that left would let it run past the deadline.
+     */
+    public function testStartsNoRequestWithLessThanASecondLeft(): void {
+        $appConfig = $this->createStub(AppConfig::class);
+        $appConfig->method("getDocumentServerInternalUrl")->willReturn("https://documentserver.example/");
+        $appConfig->method("getConverterPollTimeout")->willReturn(1);
+        $appConfig->method("getDocumentServerSecret")->willReturn("");
+        $appConfig->method("useDemo")->willReturn(false);
+
+        $service = $this->getMockBuilder(DocumentService::class)
+            ->setConstructorArgs([
+                $this->createStub(IL10N::class),
+                $appConfig,
+                $this->createStub(IURLGenerator::class),
+                $this->createStub(Crypt::class),
+                $this->createStub(LoggerInterface::class),
+            ])
+            ->onlyMethods(["request"])
+            ->getMock();
+        $service->expects($this->once())->method("request")->willReturn(json_encode(["endConvert" => false]));
+
+        $response = $service->sendRequestToConvertService(
+            "https://nextcloud.example/document.docx",
+            "docx",
+            "pdf",
+            "revision"
+        );
+
+        $this->assertSame(-2, $response["error"]);
+    }
+
+    /**
      * A transient failure followed by a successful response must return
      * that response normally - the earlier failure must not leak into the
      * result, and a later timeout in the same call (not exercised here)
