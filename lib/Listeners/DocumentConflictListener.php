@@ -30,6 +30,7 @@ class DocumentConflictListener implements IEventListener {
         private readonly NotificationIManager $notificationManager,
     ) {}
 
+    #[\Override]
     public function handle(Event $event): void {
         if (!$event instanceof DocumentConflictEvent) {
             return;

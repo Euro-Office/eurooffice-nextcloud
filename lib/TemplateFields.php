@@ -175,6 +175,8 @@ class TemplateFields {
             libxml_clear_errors();
             libxml_use_internal_errors($libxmlErrors);
             // Drop pending changes, so the archive does not rewrite the file when it is freed
+            // psalm does not see in "finally" that $zip is still null when open() failed
+            /** @psalm-suppress TypeDoesNotContainType */
             $zip?->unchangeAll();
         }
     }
@@ -188,7 +190,7 @@ class TemplateFields {
         $extra = [];
         for ($i = 0; $i < $zip->numFiles; $i++) {
             $name = $zip->getNameIndex($i);
-            if (preg_match("#^word/(header|footer)\d*\.xml$#", $name)) {
+            if (is_string($name) && preg_match("#^word/(header|footer)\d*\.xml$#", $name)) {
                 $extra[] = $name;
             }
         }
@@ -415,7 +417,8 @@ class TemplateFields {
         if ($checkbox instanceof DOMElement) {
             $state = $xpath->query("w14:checked", $checkbox)->item(0);
             if (!$state instanceof DOMElement) {
-                $state = $checkbox->insertBefore($dom->createElementNS(self::NS_W14, "w14:checked"), $checkbox->firstChild);
+                $state = $dom->createElementNS(self::NS_W14, "w14:checked");
+                $checkbox->insertBefore($state, $checkbox->firstChild);
             }
             $state->setAttributeNS(self::NS_W14, "w14:val", $checked ? "1" : "0");
         }
