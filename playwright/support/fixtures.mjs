@@ -9,7 +9,7 @@ import { readFile } from 'node:fs/promises'
 
 /**
  * A fresh user per test, logged in, with a helper to upload a file from the
- * repository into their root folder.
+ * repository into their root folder that returns the new file id.
  */
 export const test = base.extend({
 	// eslint-disable-next-line no-empty-pattern
@@ -27,10 +27,11 @@ export const test = base.extend({
 	upload: async ({ account, page }, use) => {
 		await use(async (path, target) => {
 			const data = await readFile(new URL(`../../${path}`, import.meta.url))
-			await page.request.put(`../remote.php/dav/files/${account.userId}/${target}`, {
+			const response = await page.request.put(`../remote.php/dav/files/${account.userId}/${target}`, {
 				data,
 				failOnStatusCode: true,
 			})
+			return parseInt(response.headers()['oc-fileid'])
 		})
 	},
 })
