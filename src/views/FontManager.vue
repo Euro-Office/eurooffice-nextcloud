@@ -66,6 +66,13 @@
 					</NcButton>
 				</li>
 			</ul>
+
+			<!-- Only once the AdminPanel has answered: nothing can be typed that its answer then removes -->
+			<FontReplacements
+				v-if="!loading"
+				ref="replacements"
+				:regenerating="regenerating"
+				@regenerate="triggerRegenerate" />
 		</template>
 	</div>
 </template>
@@ -77,14 +84,17 @@ import { t } from '@nextcloud/l10n'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
+import FontReplacements from './FontReplacements.vue'
 
 const POLL_INTERVAL_MS = 2000
+// Without an answer the page would wait forever. The controller gives up after 30 seconds.
+const POLL_TIMEOUT_MS = 45000
 const ALLOWED_EXTENSIONS = new Set(['.ttf', '.otf', '.ttc', '.woff', '.woff2'])
 
 export default {
 	name: 'FontManager',
 
-	components: { NcButton, NcLoadingIcon, NcNoteCard },
+	components: { FontReplacements, NcButton, NcLoadingIcon, NcNoteCard },
 
 	data() {
 		return {
@@ -103,10 +113,15 @@ export default {
 		// Timer handle is not reactive — declare here rather than in data()
 		// to avoid Vue 3's dev-mode warning about _-prefixed properties.
 		this._pollTimer = null
+		// Which regeneration is followed: an answer about an earlier one is outdated
+		this._poll = 0
 	},
 
-	mounted() {
-		this.loadFonts()
+	async mounted() {
+		const poll = this._poll
+		await this.loadFonts()
+		// unless the page was closed in the meantime
+		if (this.available && poll === this._poll) this.resumePolling()
 	},
 
 	beforeUnmount() {
@@ -120,6 +135,9 @@ export default {
 			try {
 				const res = await axios.get(generateUrl('/apps/eurooffice/ajax/fonts'))
 				if (res.data.available === false) {
+					// Once the fonts are listed, the AdminPanel is only out of reach for a moment:
+					// the page stays, with what was typed in it
+					if (!this.loading) throw new Error(t('eurooffice', 'Custom font management requires the AdminPanel service to be enabled on the document server.'))
 					this.available = false
 				} else {
 					this.available = true
@@ -131,6 +149,11 @@ export default {
 			} finally {
 				this.loading = false
 			}
+		},
+
+		reloadReplacements() {
+			// whether a replacement is missing depends on the uploaded fonts
+			this.$refs.replacements?.load()
 		},
 
 		onFileSelected(event) {
@@ -162,6 +185,7 @@ export default {
 				})
 				this.showStatus(t('eurooffice', '"{name}" uploaded successfully.', { name: file.name }), 'success')
 				await this.loadFonts()
+				this.reloadReplacements()
 			} catch (e) {
 				const msg = e.response?.data?.error || e.message
 				this.showStatus(t('eurooffice', 'Upload failed: {error}', { error: msg }), 'error')
@@ -177,6 +201,7 @@ export default {
 				await axios.delete(generateUrl('/apps/eurooffice/ajax/fonts/{name}', { name }))
 				this.showStatus(t('eurooffice', '"{name}" deleted.', { name }), 'success')
 				await this.loadFonts()
+				this.reloadReplacements()
 			} catch (e) {
 				const msg = e.response?.data?.error || e.message
 				this.showStatus(t('eurooffice', 'Delete failed: {error}', { error: msg }), 'error')
@@ -189,32 +214,61 @@ export default {
 			if (this.regenerating) return
 			this.regenerating = true
 			this.clearStatus()
+			const poll = this._poll
 			try {
 				await axios.post(generateUrl('/apps/eurooffice/ajax/fonts/regenerate'))
+				// the page was closed in the meantime
+				if (poll !== this._poll) return
 				this.showStatus(t('eurooffice', 'Font regeneration started. This may take a moment…'), 'info')
 				this.startPolling()
 			} catch (e) {
 				const msg = e.response?.data?.error || e.message
 				this.showStatus(t('eurooffice', 'Regeneration failed: {error}', { error: msg }), 'error')
 				this.regenerating = false
+				// another one may be running already
+				if (poll === this._poll) this.resumePolling()
 			}
 		},
 
 		startPolling() {
 			this.stopPolling()
-			this._pollTimer = setInterval(() => this.pollStatus(), POLL_INTERVAL_MS)
+			const poll = this._poll
+			const askLater = () => {
+				this._pollTimer = setTimeout(async () => {
+					await this.pollStatus(poll)
+					if (poll === this._poll) askLater()
+				}, POLL_INTERVAL_MS)
+			}
+			askLater()
+		},
+
+		async resumePolling() {
+			// a regeneration may still be running, started before this page was opened
+			const poll = this._poll
+			try {
+				const res = await axios.get(generateUrl('/apps/eurooffice/ajax/fonts/status'))
+				if (poll !== this._poll) return
+				if (res.data.status === 'running' && !this.regenerating) {
+					this.regenerating = true
+					this.startPolling()
+				}
+			} catch {
+				// nothing to resume
+			}
 		},
 
 		stopPolling() {
+			this._poll++
 			if (this._pollTimer !== null) {
-				clearInterval(this._pollTimer)
+				clearTimeout(this._pollTimer)
 				this._pollTimer = null
 			}
 		},
 
-		async pollStatus() {
+		async pollStatus(poll) {
 			try {
-				const res = await axios.get(generateUrl('/apps/eurooffice/ajax/fonts/status'))
+				const res = await axios.get(generateUrl('/apps/eurooffice/ajax/fonts/status'), { timeout: POLL_TIMEOUT_MS })
+				if (poll !== this._poll) return
 				const { status, error } = res.data
 				if (status === 'running') return
 				this.stopPolling()
