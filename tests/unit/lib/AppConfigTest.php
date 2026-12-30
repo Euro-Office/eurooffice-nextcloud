@@ -17,6 +17,8 @@ use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IAppConfig;
 use OCP\IConfig;
+use OCP\IUser;
+use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Log\LoggerInterface;
@@ -27,6 +29,7 @@ class AppConfigTest extends TestCase {
 
     protected function tearDown(): void {
         $this->restoreService(IAppManager::class);
+        $this->restoreService(IUserSession::class);
         parent::tearDown();
     }
 
@@ -137,6 +140,39 @@ class AppConfigTest extends TestCase {
         foreach (["docx", "xlsx", "pptx"] as $format) {
             $this->assertFalse($formats[$format]["def"], "$format def");
         }
+    }
+
+    public static function customizationThemeProvider(): array {
+        return [
+            "nothing stored" => ["theme-system", [], "theme-system"],
+            "dark in enabled themes" => ["theme-system", ["enabled-themes" => '["dark"]'], "default-dark"],
+            "font theme before the color theme" => ["theme-system", ["enabled-themes" => '["opendyslexic","dark"]'], "default-dark"],
+            "dark high contrast in enabled themes" => ["theme-system", ["enabled-themes" => '["dark-highcontrast"]'], "default-dark"],
+            "invalid enabled themes" => ["theme-system", ["enabled-themes" => "dark"], "theme-system"],
+            "color schema dark" => ["theme-system", ["color_schema" => "dark", "enabled-themes" => '["default"]'], "default-dark"],
+            "color schema light" => ["theme-system", ["color_schema" => "light", "enabled-themes" => '["default"]'], "default-light"],
+            "color schema wins over enabled themes" => ["theme-system", ["color_schema" => "default", "enabled-themes" => '["dark"]'], "theme-system"],
+            "theme set by the administrator" => ["default-light", ["color_schema" => "dark"], "default-light"],
+        ];
+    }
+
+    #[DataProvider("customizationThemeProvider")]
+    public function testCustomizationTheme(string $adminTheme, array $userValues, string $expected): void {
+        $user = $this->createMock(IUser::class);
+        $user->method("getUID")->willReturn("admin");
+        $userSession = $this->createMock(IUserSession::class);
+        $userSession->method("getUser")->willReturn($user);
+        $this->overwriteService(IUserSession::class, $userSession);
+
+        $iAppConfig = $this->createMock(IAppConfig::class);
+        $iAppConfig->method("getValueString")->willReturn($adminTheme);
+        $config = $this->createMock(IConfig::class);
+        $config->method("getUserValue")->willReturnCallback(
+            static fn (string $userId, string $app, string $key, string $default = "") => $userValues[$key] ?? $default
+        );
+        $appConfig = new AppConfig("eurooffice", $iAppConfig, $config, $this->createMock(LoggerInterface::class), $this->createMock(ICacheFactory::class));
+
+        $this->assertSame($expected, $appConfig->getCustomizationTheme());
     }
 
     private function createAppConfig(string $storedDefFormats, ?IAppConfig &$appConfig = null): AppConfig {
