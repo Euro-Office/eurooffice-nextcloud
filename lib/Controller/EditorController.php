@@ -55,6 +55,9 @@ use OCP\Collaboration\Reference\RenderReferenceEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Constants;
 use OCP\Files\File;
+use OCP\Files\Folder;
+use OCP\Files\IFilenameValidator;
+use OCP\Files\InvalidPathException;
 use OCP\Files\IRootFolder;
 use OCP\Files\NotPermittedException;
 use OCP\IAvatarManager;
@@ -65,6 +68,7 @@ use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use OCP\Lock\LockedException;
 use OCP\Server;
 use OCP\Share\IManager;
 use OCP\Share\IShare;
@@ -98,6 +102,7 @@ class EditorController extends Controller {
         private readonly IInitialState $initialState,
         private readonly IAppManager $appManager,
         private readonly IEventDispatcher $eventDispatcher,
+        private readonly IFilenameValidator $filenameValidator,
     ) {
         parent::__construct($appName, $request);
     }
@@ -748,11 +753,13 @@ class EditorController extends Controller {
      * @param string $name - file name
      * @param string $dir - folder path
      * @param string $url - file url
+     * @param ?int $replaceId - identifier of the file with that name to replace instead of saving under a free name
+     * @param ?int $fileId - identifier of the open document, which is never replaced
      *
      * @return DataResponse
      */
     #[NoAdminRequired]
-    public function save(string $name, string $dir, string $url): DataResponse {
+    public function save(string $name, string $dir, string $url, ?int $replaceId = null, ?int $fileId = null): DataResponse {
         $this->logger->debug("Save: $name");
 
         if (!$this->appConfig->isUserAllowedToUse()) {
@@ -772,10 +779,23 @@ class EditorController extends Controller {
             return new DataResponse(["error" => $this->trans->t("The required folder was not found")]);
         }
 
-        if (!($folder->isCreatable() && $folder->isUpdateable())) {
+        try {
+            $this->filenameValidator->validateFilename($name);
+        } catch (InvalidPathException $e) {
+            return new DataResponse(["error" => $e->getMessage() ?: $this->trans->t("Can't create file")]);
+        }
+
+        $existing = $this->getFileToReplace($folder, $name, $replaceId, $fileId);
+        if ($existing !== null) {
+            if (!$existing->isUpdateable()) {
+                $this->logger->error("File for overwriting without permission: $dir/$name");
+                return new DataResponse(["error" => $this->trans->t("Not permitted")]);
+            }
+        } elseif (!($folder->isCreatable() && $folder->isUpdateable())) {
             $this->logger->error("Folder for saving file without permission: $dir");
             return new DataResponse(["error" => $this->trans->t("You don't have enough permission to create")]);
         }
+
         $documentServerUrl = $this->appConfig->getDocumentServerUrl();
 
         if (empty($documentServerUrl)) {
@@ -801,18 +821,52 @@ class EditorController extends Controller {
             return new DataResponse(["error" => $this->trans->t("Download failed")]);
         }
 
-        $name = $folder->getNonExistingName($name);
-
         try {
-            $file = $folder->newFile($name);
+            // Again, because another file may have got the name during the download
+            $existing = $this->getFileToReplace($folder, $name, $replaceId, $fileId);
+            if ($existing !== null) {
+                if ($newData === "") {
+                    $this->logger->error("Empty file for overwriting: $dir/$name");
+                    return new DataResponse(["error" => $this->trans->t("Download failed")]);
+                }
 
-            $file->putContent($newData);
-        } catch (NotPermittedException $e) {
+                // Keeps the file's id, shares and versions. An editor session open on it
+                // saves its changes as a conflict copy from now on, see EditSessionGuard.
+                $file = $existing;
+                $file->putContent($newData);
+            } else {
+                $name = $folder->getNonExistingName($name);
+                // In one step, so no empty file is left behind when there is not enough space
+                $file = $folder->newFile($name, $newData);
+            }
+        } catch (LockedException $e) {
+            $this->logger->error("File for saving is locked: $name", ["exception" => $e]);
+            return new DataResponse(["error" => $this->trans->t("The file is locked and cannot be replaced")]);
+        } catch (\Exception $e) {
             $this->logger->error("Can't save file: $name", ["exception" => $e]);
             return new DataResponse(["error" => $this->trans->t("Can't create file")]);
         }
 
         return new DataResponse(Helper::formatFileInfo($file->getFileInfo()));
+    }
+
+    /**
+     * The file a copy may replace: only the one the user chose. Not another file that
+     * got its name since, and not the open document, so nothing when that is unknown.
+     *
+     * @param Folder $folder - folder to save in
+     * @param string $name - file name
+     * @param ?int $replaceId - identifier of the file the user chose to replace
+     * @param ?int $openFileId - identifier of the open document
+     */
+    private function getFileToReplace(Folder $folder, string $name, ?int $replaceId, ?int $openFileId): ?File {
+        if ($replaceId === null || empty($openFileId) || $replaceId === $openFileId || !$folder->nodeExists($name)) {
+            return null;
+        }
+
+        $file = $folder->get($name);
+
+        return $file instanceof File && $file->getId() === $replaceId ? $file : null;
     }
 
     /**

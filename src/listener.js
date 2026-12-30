@@ -23,6 +23,7 @@
 
 /* global OC, OCP, t */
 
+import { askSaveTarget } from './saveAs.js'
 import { describeRegistry, handleSmartPickerRequest, hasProviderRegistry, listProviders } from './smartpicker.js'
 
 /**
@@ -72,21 +73,16 @@ import { describeRegistry, handleSmartPickerRequest, hasProviderRegistry, listPr
 		}
 	}
 
-	OCA.Eurooffice.onRequestSaveAs = function(saveData) {
+	OCA.Eurooffice.onRequestSaveAs = async function(saveData) {
+		const target = await askSaveTarget(saveData)
+		if (!target) {
+			return
+		}
 
-		OC.dialogs.filepicker(t(OCA.Eurooffice.AppName, 'Save as'),
-			function(fileDir) {
-				saveData.dir = fileDir
-				const frame = document.querySelector(OCA.Eurooffice.frameSelector)
-				if (frame && frame.contentWindow) {
-					frame.contentWindow.OCA.Eurooffice.editorSaveAs(saveData)
-				}
-			},
-			false,
-			'httpd/unix-directory',
-			true,
-			OC.dialogs.FILEPICKER_TYPE_CHOOSE,
-			saveData.dir)
+		const frame = document.querySelector(OCA.Eurooffice.frameSelector)
+		if (frame && frame.contentWindow) {
+			frame.contentWindow.OCA.Eurooffice.editorSaveAs(target)
+		}
 	}
 
 	OCA.Eurooffice.onRequestInsertImage = function(imageMimes) {
