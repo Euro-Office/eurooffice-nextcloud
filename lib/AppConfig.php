@@ -960,18 +960,16 @@ class AppConfig {
             $user = \OCP\Server::get(\OCP\IUserSession::class)->getUser();
 
             if ($user !== null) {
-                $themingMode = $this->config->getUserValue($user->getUID(), "theming", "enabled-themes", "");
+                // Nextcloud 36 stores the color scheme on its own, older versions among the enabled themes
+                $colorSchema = $this->config->getUserValue($user->getUID(), "theming", "color_schema", "");
+                $themes = $colorSchema !== ""
+                    ? [$colorSchema]
+                    : json_decode($this->config->getUserValue($user->getUID(), "theming", "enabled-themes", ""), true);
 
-                if ($themingMode !== "") {
-                    try {
-                        $themingModeArray = json_decode($themingMode, true);
-                        $themingMode = $themingModeArray[0] ?? "";
-
-                        if (isset($validThemes[$themingMode])) {
-                            return $validThemes[$themingMode];
-                        }
-                    } catch (Exception $e) {
-                        $this->logger->error("Error decoding theming mode: " . $e->getMessage());
+                foreach (is_array($themes) ? $themes : [] as $theme) {
+                    $theme = str_replace("-highcontrast", "", (string)$theme);
+                    if (isset($validThemes[$theme])) {
+                        return $validThemes[$theme];
                     }
                 }
             }
