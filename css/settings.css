@@ -31,7 +31,7 @@
     margin-top: 16px;
 }
 
-.section-eurooffice input:not([type="checkbox"]):not([type="radio"]):not(.eurooffice-picker-mount input) {
+.section-eurooffice input:not([type="checkbox"]):not([type="radio"]):not(.eurooffice-picker-mount input):not(.font-replacements input) {
     display: block;
     width: 250px;
 }
