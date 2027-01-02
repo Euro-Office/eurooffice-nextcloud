@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OCA\Eurooffice;
 
+use DOMDocument;
+use DOMXPath;
 use ZipArchive;
 
 /**
@@ -55,8 +57,8 @@ class OoxmlTemplate {
     }
 
     /**
-     * Turn a local file into a regular document. Files that are not OOXML
-     * templates are left as they are.
+     * Turn a local file into a regular document. A file that already is one is
+     * left as it is.
      */
     public static function convertFile(string $path): void {
         $zip = new ZipArchive();
@@ -64,24 +66,57 @@ class OoxmlTemplate {
             throw new \RuntimeException("Not a valid OOXML file");
         }
 
-        $types = $zip->getFromName("[Content_Types].xml");
-        if ($types === false) {
-            $zip->close();
-            throw new \RuntimeException("Not a valid OOXML file");
-        }
-
-        $converted = $types;
-        foreach (self::MIMETYPES as $template => $document) {
-            $converted = str_replace($template . ".main+xml", $document . ".main+xml", $converted);
-        }
-        if ($converted !== $types && !$zip->addFromString("[Content_Types].xml", $converted)) {
+        try {
+            $converted = self::convertTypes((string)$zip->getFromName("[Content_Types].xml"));
+            if ($converted !== null && !$zip->addFromString("[Content_Types].xml", $converted)) {
+                throw new \RuntimeException("Could not convert the template");
+            }
+        } catch (\Throwable $e) {
             $zip->unchangeAll();
             $zip->close();
-            throw new \RuntimeException("Could not convert the template");
+            throw $e;
         }
         if (!$zip->close()) {
             throw new \RuntimeException("Could not write the document");
         }
+    }
+
+    /**
+     * Change the main part's content type from template to document.
+     *
+     * @return string|null the new XML, or null when the main part already is a document
+     */
+    private static function convertTypes(string $xml): ?string {
+        $libxmlErrors = libxml_use_internal_errors(true);
+        try {
+            $dom = new DOMDocument();
+            if ($xml === "" || !$dom->loadXML($xml, LIBXML_NONET)) {
+                throw new \RuntimeException("Not a valid OOXML file");
+            }
+        } finally {
+            libxml_clear_errors();
+            libxml_use_internal_errors($libxmlErrors);
+        }
+
+        $isDocument = false;
+        $converted = false;
+        foreach ((new DOMXPath($dom))->query("//@ContentType") as $type) {
+            $mimetype = preg_replace("/\.main\+xml$/", "", $type->value, 1, $isMain);
+            if ($isMain === 0) {
+                continue;
+            }
+            if (isset(self::MIMETYPES[$mimetype])) {
+                $type->value = self::MIMETYPES[$mimetype] . ".main+xml";
+                $converted = true;
+            } elseif (in_array($mimetype, self::MIMETYPES, true)) {
+                $isDocument = true;
+            }
+        }
+        if (!$converted && !$isDocument) {
+            throw new \RuntimeException("The file has no main part of a known type");
+        }
+
+        return $converted ? $dom->saveXML() : null;
     }
 
     /**
