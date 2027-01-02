@@ -32,6 +32,7 @@ use OCA\Eurooffice\Crypt;
 use OCA\Eurooffice\DocumentService;
 use OCA\Eurooffice\ExtraPermissions;
 use OCA\Eurooffice\FileUtility;
+use OCA\Eurooffice\OoxmlTemplate;
 use OCA\Eurooffice\TemplateManager;
 use OCA\Eurooffice\Vendor\Firebase\JWT\JWT;
 use OCP\AppFramework\Http\JSONResponse;
@@ -413,12 +414,17 @@ class EditorApiController extends OCSController {
                 $params["editorConfig"]["createUrl"] = $createUrl;
             }
 
-            $templatesList = TemplateManager::getGlobalTemplates($file->getMimeType());
+            $mimetype = OoxmlTemplate::documentMimetype($file->getMimeType());
+            $templatesList = TemplateManager::getGlobalTemplates($mimetype);
+            $templateMimetype = OoxmlTemplate::templateMimetype($mimetype);
+            if ($templateMimetype !== null) {
+                $templatesList = array_merge($templatesList, TemplateManager::getGlobalTemplates($templateMimetype));
+            }
             if (!empty($templatesList)) {
                 $templates = [];
                 foreach ($templatesList as $templateItem) {
                     $createParam["templateId"] = $templateItem->getId();
-                    $createParam["name"] = $templateItem->getName();
+                    $createParam["name"] = OoxmlTemplate::documentName($templateItem->getName());
 
                     $templates[] = [
                         "image" => "",

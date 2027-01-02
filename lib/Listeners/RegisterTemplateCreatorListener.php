@@ -27,6 +27,7 @@ namespace OCA\Eurooffice\Listeners;
 
 use OCA\Eurooffice\AppConfig;
 use OCA\Eurooffice\AppInfo\Application;
+use OCA\Eurooffice\OoxmlTemplate;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\Files\Template\RegisterTemplateCreatorEvent;
@@ -59,7 +60,7 @@ class RegisterTemplateCreatorListener implements IEventListener {
 
         $templateManager->registerTemplateFileCreator(function () use ($appName, $imgDir, $extensions): TemplateFileCreator {
             $wordTemplate = new TemplateFileCreator($appName, $this->l10n->t('New document'), '.' . $extensions['document']);
-            $wordTemplate->addMimetype($this->appConfig->getMimeType($extensions['document']));
+            $this->addMimetypes($wordTemplate, $extensions['document']);
             $wordTemplate->setIconSvgInline(file_get_contents($imgDir . '/new-docx.svg'));
             $wordTemplate->setRatio(21 / 29.7);
             return $wordTemplate;
@@ -67,7 +68,7 @@ class RegisterTemplateCreatorListener implements IEventListener {
 
         $templateManager->registerTemplateFileCreator(function () use ($appName, $imgDir, $extensions): TemplateFileCreator {
             $cellTemplate = new TemplateFileCreator($appName, $this->l10n->t('New spreadsheet'), '.' . $extensions['spreadsheet']);
-            $cellTemplate->addMimetype($this->appConfig->getMimeType($extensions['spreadsheet']));
+            $this->addMimetypes($cellTemplate, $extensions['spreadsheet']);
             $cellTemplate->setIconSvgInline(file_get_contents($imgDir . '/new-xlsx.svg'));
             $cellTemplate->setRatio(21 / 29.7);
             return $cellTemplate;
@@ -75,10 +76,22 @@ class RegisterTemplateCreatorListener implements IEventListener {
 
         $templateManager->registerTemplateFileCreator(function () use ($appName, $imgDir, $extensions): TemplateFileCreator {
             $slideTemplate = new TemplateFileCreator($appName, $this->l10n->t('New presentation'), '.' . $extensions['presentation']);
-            $slideTemplate->addMimetype($this->appConfig->getMimeType($extensions['presentation']));
+            $this->addMimetypes($slideTemplate, $extensions['presentation']);
             $slideTemplate->setIconSvgInline(file_get_contents($imgDir . '/new-pptx.svg'));
             $slideTemplate->setRatio(16 / 9);
             return $slideTemplate;
         });
+    }
+
+    /**
+     * Offer templates in the format of the new file, and for OOXML the template format too
+     */
+    private function addMimetypes(TemplateFileCreator $creator, string $extension): void {
+        $mimetype = $this->appConfig->getMimeType($extension);
+        $creator->addMimetype($mimetype);
+        $templateMimetype = OoxmlTemplate::templateMimetype($mimetype);
+        if ($templateMimetype !== null) {
+            $creator->addMimetype($templateMimetype);
+        }
     }
 }

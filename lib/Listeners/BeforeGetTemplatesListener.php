@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OCA\Eurooffice\Listeners;
 
+use OCA\Eurooffice\OoxmlTemplate;
 use OCA\Eurooffice\TemplateFields;
 use OCP\App\IAppManager;
 use OCP\EventDispatcher\Event;
@@ -40,7 +41,7 @@ class BeforeGetTemplatesListener implements IEventListener {
     ) {}
 
     /**
-     * Set the fields of each .docx template when Nextcloud asks for them.
+     * Set the fields of each .docx and .dotx template when Nextcloud asks for them.
      */
     public function handle(Event $event): void {
         if (!$event instanceof BeforeGetTemplatesEvent || !$event->shouldGetFields()) {
@@ -57,7 +58,7 @@ class BeforeGetTemplatesListener implements IEventListener {
             try {
                 // Inside the try: a storage that fails here must not break the whole template list
                 $file = $fileId > 0 ? $this->rootFolder->getFirstNodeById($fileId) : null;
-                if (!$file instanceof File || $file->getMimeType() !== TemplateFields::MIMETYPE) {
+                if (!$file instanceof File || OoxmlTemplate::documentMimetype($file->getMimeType()) !== TemplateFields::MIMETYPE) {
                     continue;
                 }
 

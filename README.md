@@ -194,7 +194,7 @@ The Advanced tab allows you to grant additional access rights only to those user
 
 ## Template fields 🧩
 
-When a user creates a file from a **.docx** template in their template folder (**New → Create templates folder** in Files), Nextcloud asks for the values of the template's content controls and fills them into the new file.
+When a user creates a file from a **.docx** or **.dotx** template in their template folder (**New → Create templates folder** in Files), Nextcloud asks for the values of the template's content controls and fills them into the new file.
 
 * **Supported:** plain text and rich text content controls, and checkboxes, in the document body, headers and footers. The control's title is shown as the field name.
 * **Left unchanged:** other control types (date, drop-down list, picture and so on), controls bound to custom XML, and controls that contain tables, images, fields, notes, comments, tracked changes or page breaks.

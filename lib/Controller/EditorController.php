@@ -37,6 +37,7 @@ use OCA\Eurooffice\EmailManager;
 use OCA\Eurooffice\FileUtility;
 use OCA\Eurooffice\FileVersions;
 use OCA\Eurooffice\KeyManager;
+use OCA\Eurooffice\OoxmlTemplate;
 use OCA\Eurooffice\TemplateManager;
 use OCA\Eurooffice\Vendor\Firebase\JWT\JWT;
 use OCP\App\IAppManager;
@@ -170,7 +171,16 @@ class EditorController extends Controller {
         if (!empty($templateId)) {
             $templateFile = TemplateManager::getTemplate($templateId);
             if ($templateFile !== null) {
-                $template = $templateFile->getContent();
+                if (OoxmlTemplate::documentMimetype($templateFile->getMimeType()) === $templateFile->getMimeType()) {
+                    $template = $templateFile->getContent();
+                } else {
+                    try {
+                        $template = OoxmlTemplate::convert($templateFile->fopen("rb"));
+                    } catch (\Throwable $e) {
+                        $this->logger->error("Can't convert template: $templateId", ["exception" => $e]);
+                        return new DataResponse(["error" => $this->trans->t("Can't create file")]);
+                    }
+                }
             }
         } elseif (!empty($targetId)) {
             $targetFile = $userFolder->getById($targetId)[0];
