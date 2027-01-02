@@ -27,17 +27,26 @@ class RegisterTemplateCreatorListenerTest extends TestCase {
             "ooxml" => [
                 ["document" => "docx", "spreadsheet" => "xlsx", "presentation" => "pptx"],
                 [
-                    ".docx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                    ".xlsx" => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                    ".pptx" => "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+                    ".docx" => [
+                        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                        "application/vnd.openxmlformats-officedocument.wordprocessingml.template",
+                    ],
+                    ".xlsx" => [
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.template",
+                    ],
+                    ".pptx" => [
+                        "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+                        "application/vnd.openxmlformats-officedocument.presentationml.template",
+                    ],
                 ],
             ],
             "odf" => [
                 ["document" => "odt", "spreadsheet" => "ods", "presentation" => "odp"],
                 [
-                    ".odt" => "application/vnd.oasis.opendocument.text",
-                    ".ods" => "application/vnd.oasis.opendocument.spreadsheet",
-                    ".odp" => "application/vnd.oasis.opendocument.presentation",
+                    ".odt" => ["application/vnd.oasis.opendocument.text"],
+                    ".ods" => ["application/vnd.oasis.opendocument.spreadsheet"],
+                    ".odp" => ["application/vnd.oasis.opendocument.presentation"],
                 ],
             ],
         ];
@@ -51,7 +60,7 @@ class RegisterTemplateCreatorListenerTest extends TestCase {
         $appConfig->method("settingsAreSuccessful")->willReturn(true);
         $appConfig->method("isUserAllowedToUse")->willReturn(true);
         $appConfig->method("getNewFileExtensions")->willReturn($extensions);
-        $appConfig->method("getMimeType")->willReturnCallback(static fn (string $ext) => $mimes[$ext]);
+        $appConfig->method("getMimeType")->willReturnCallback(static fn (string $ext) => $mimes[$ext][0]);
         $l10n = $this->createStub(IL10N::class);
         $l10n->method("t")->willReturnArgument(0);
 
@@ -68,7 +77,7 @@ class RegisterTemplateCreatorListenerTest extends TestCase {
             $creator = $factory();
             $this->assertInstanceOf(TemplateFileCreator::class, $creator);
             $data = $creator->jsonSerialize();
-            $registered[$data["extension"]] = $data["mimetypes"][0];
+            $registered[$data["extension"]] = $data["mimetypes"];
         }
         $this->assertSame($expected, $registered);
     }

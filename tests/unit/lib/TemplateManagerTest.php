@@ -128,6 +128,14 @@ class TemplateManagerTest extends TestCase {
         $this->assertTrue(TemplateManager::isTemplateType("template" . strtoupper($ext)));
     }
 
+    public function testOoxmlTemplateFormatsAreAcceptedAndMapToTheirDocumentType(): void {
+        $prefix = "application/vnd.openxmlformats-officedocument.";
+        foreach (["dotx" => ["wordprocessingml", "document"], "xltx" => ["spreadsheetml", "spreadsheet"], "potx" => ["presentationml", "presentation"]] as $ext => [$format, $type]) {
+            $this->assertTrue(TemplateManager::isTemplateType("template." . $ext));
+            $this->assertSame($type, TemplateManager::getTypeTemplate($prefix . $format . ".template"));
+        }
+    }
+
     public function testOdfTemplatesMapToTheirDocumentType(): void {
         $this->assertSame("document", TemplateManager::getTypeTemplate("application/vnd.oasis.opendocument.text"));
         $this->assertSame("spreadsheet", TemplateManager::getTypeTemplate("application/vnd.oasis.opendocument.spreadsheet"));

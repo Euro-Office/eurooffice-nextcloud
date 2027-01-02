@@ -30,6 +30,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\Files\Template\FileCreatedFromTemplateEvent;
 
+use OCA\Eurooffice\OoxmlTemplate;
 use OCA\Eurooffice\TemplateFields;
 use OCA\Eurooffice\TemplateManager;
 use Psr\Log\LoggerInterface;
@@ -45,7 +46,8 @@ class CreateFromTemplateListener implements IEventListener {
     ) {}
 
     /**
-     * Write the empty template for a new blank file, or fill a .docx template
+     * Write the empty template for a new blank file, or turn a copy of a .dotx,
+     * .xltx or .potx template into a regular document and fill a text template
      * with the values from Nextcloud's template dialog.
      */
     public function handle(Event $event): void {
@@ -70,17 +72,21 @@ class CreateFromTemplateListener implements IEventListener {
 
         // Values from Nextcloud's template dialog; see BeforeGetTemplatesListener
         $fields = $event->getTemplateFields();
-        if (!empty($fields) && $template->getMimeType() === TemplateFields::MIMETYPE
-            && !$this->appManager->isEnabledForUser("richdocuments")) {
+        $mimetype = OoxmlTemplate::documentMimetype($template->getMimeType());
+        $convert = $mimetype !== $template->getMimeType() && $mimetype === $targetFile->getMimeType();
+        $fill = !empty($fields) && $mimetype === TemplateFields::MIMETYPE
+            && !$this->appManager->isEnabledForUser("richdocuments");
+        if ($convert || $fill) {
             try {
                 $path = tempnam(sys_get_temp_dir(), "eotf");
                 if ($path === false) {
                     throw new \RuntimeException("Could not create a temporary file");
                 }
                 try {
-                    $input = $template->fopen("rb");
+                    // The new file is a copy of the template; richdocuments may have filled it already
+                    $input = $targetFile->fopen("rb");
                     if (!is_resource($input)) {
-                        throw new \RuntimeException("Could not open the template");
+                        throw new \RuntimeException("Could not open the copy of the template");
                     }
                     try {
                         if (file_put_contents($path, $input) === false) {
@@ -89,7 +95,12 @@ class CreateFromTemplateListener implements IEventListener {
                     } finally {
                         fclose($input);
                     }
-                    TemplateFields::fill($path, $fields);
+                    if ($convert) {
+                        OoxmlTemplate::convertFile($path);
+                    }
+                    if ($fill) {
+                        TemplateFields::fill($path, $fields);
+                    }
                     $output = fopen($path, "rb");
                     if ($output === false) {
                         throw new \RuntimeException("Could not open the filled template");
@@ -105,10 +116,10 @@ class CreateFromTemplateListener implements IEventListener {
                     unlink($path);
                 }
             } catch (\Throwable $e) {
-                // Remove the unfilled copy; Nextcloud then reports that the file could not be created
-                $this->logger->error("Could not fill the template fields of " . $targetFile->getName(), ["exception" => $e]);
+                // Remove the unfinished copy; Nextcloud then reports that the file could not be created
+                $this->logger->error("Could not create " . $targetFile->getName() . " from the template", ["exception" => $e]);
                 $targetFile->delete();
-                throw new \RuntimeException("Could not fill the template fields", 0, $e);
+                throw new \RuntimeException("Could not create the file from the template", 0, $e);
             }
         }
     }

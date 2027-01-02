@@ -130,7 +130,7 @@ class TemplateManager {
      */
     public static function getTypeTemplate(string $mime): string
     {
-        return match ($mime) {
+        return match (OoxmlTemplate::documentMimetype($mime)) {
             "application/vnd.openxmlformats-officedocument.wordprocessingml.document" => "document",
             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" => "spreadsheet",
             "application/vnd.openxmlformats-officedocument.presentationml.presentation" => "presentation",
@@ -160,7 +160,7 @@ class TemplateManager {
     public static function isTemplateType(string $name): bool {
         $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
         return match ($ext) {
-            "docx", "xlsx", "pptx", "odt", "ods", "odp" => true,
+            "docx", "xlsx", "pptx", "dotx", "xltx", "potx", "odt", "ods", "odp" => true,
             default => false,
         };
     }
